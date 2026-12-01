@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A sair - Mini Passageiros</title>
+</head>
+<body>
+    <p>A sair...</p>
+    <script>
+        // Limpar tokens do localStorage para evitar enviar token antigo/expirado após novo login
+        try {
+            localStorage.removeItem('mini_passageiros_api_key');
+            localStorage.removeItem('token');
+        } catch (e) {}
+        window.location.href = '/';
+    </script>
+</body>
+</html>

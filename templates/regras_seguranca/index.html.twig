@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regras de Segurança - Mini Passageiros</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/regras_seguranca.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    <style>
+        /* Estilos do botão expansível */
+        .btn-lista {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background-color: #f5f5f5;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-size: 15px;
+            color: #333;
+            width: 48px;
+            height: 48px;
+            overflow: hidden;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .btn-lista .icon-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 19px;
+            position: relative;
+            flex-shrink: 0;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .btn-lista .icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .icon-heart {
+            width: 20px;
+            height: 19px;
+            opacity: 1;
+        }
+
+        .icon-checkmark {
+            width: 14px;
+            height: 16px;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+
+        .btn-lista .icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .btn-lista:hover {
+                background-color: var(--lista-btn-color, #10b981);
+                transition: all 0.3s ease;
+            }
+
+            .btn-lista:hover .icon-heart svg path {
+                stroke: white;
+                fill: white;
+                transition: stroke 0.3s ease, fill 0.3s ease;
+            }
+
+            .btn-lista.ativo:hover {
+                background-color: var(--lista-btn-color, #10b981);
+            }
+
+            .btn-lista.ativo:hover .icon-heart svg path {
+                stroke: transparent;
+                fill: transparent;
+            }
+        }
+
+        .btn-lista .icon-heart svg path {
+            stroke: #9CA3AF;
+            fill: transparent;
+            transition: stroke 0.3s ease, fill 0.3s ease;
+        }
+
+        .btn-lista .texto {
+            opacity: 0;
+            width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-weight: 500;
+            margin-left: 0;
+            font-size: 15px;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-lista.ativo {
+            background-color: var(--lista-btn-color, #10b981);
+            color: white;
+            width: 168px;
+            justify-content: flex-start;
+            padding: 12px 18px;
+            gap: 14px;
+        }
+
+        .btn-lista.ativo .icon-heart {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+
+        .btn-lista.ativo .icon-checkmark {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .btn-lista.ativo .texto {
+            opacity: 1;
+            width: auto;
+            margin-left: 0;
+        }
+
+        .btn-lista.ativo .icon-container {
+            width: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <!-- Main Content Wrapper -->
+            <div class="regras-seguranca-wrapper">
+                <div class="regras-seguranca-container">
+                    <!-- Main Layout -->
+                    <div class="regras-main-layout">
+                        <!-- Left Panel Wrapper -->
+                        <div class="regras-left-panel-wrapper">
+                            <div class="regras-header-wrapper">
+                                <!-- Header Section -->
+                                <div class="regras-header-section">
+                                    <div class="regras-header-left">
+                                        <div class="regras-header-content">
+                                            <button class="regras-back-button" onclick="window.history.back()">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16" fill="none">
+                                                    <path d="M0.293701 7.29365C-0.0969238 7.68428 -0.0969238 8.31865 0.293701 8.70928L5.2937 13.7093C5.68433 14.0999 6.3187 14.0999 6.70933 13.7093C7.09995 13.3187 7.09995 12.6843 6.70933 12.2937L3.41245 8.9999H13C13.5531 8.9999 14 8.55303 14 7.9999C14 7.44678 13.5531 6.9999 13 6.9999H3.41558L6.7062 3.70615C7.09683 3.31553 7.09683 2.68115 6.7062 2.29053C6.31558 1.8999 5.6812 1.8999 5.29058 2.29053L0.290576 7.29053L0.293701 7.29365Z" fill="#9CA3AF"/>
+                                                </svg>
+                                            </button>
+                                            <div class="regras-header-title-wrapper">
+                                                <h1 class="regras-main-title">Regras de Segurança</h1>
+                                                <div class="regras-header-subtitle">
+                                                    <span class="regras-header-subtitle-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                            <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                          </svg>
+                                                        5º Ano
+                                                    </span>
+                                                    <span class="regras-header-subtitle-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                            <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                          </svg>
+                                                        Cidadania
+                                                    </span>
+                                                    <span class="regras-header-subtitle-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="18" viewBox="0 0 22 18" fill="none">
+                                                            <path d="M22 18H0V0H22V18Z" stroke="#E5E7EB"/>
+                                                            <path d="M5.75 5.375C5.75 4.6166 6.42266 4 7.25 4H15.5C16.3273 4 17 4.6166 17 5.375V11.5625C17 12.3209 16.3273 12.9375 15.5 12.9375H9.89375C9.61719 12.3896 9.19297 11.917 8.66562 11.5625H11V10.875C11 10.4947 11.3352 10.1875 11.75 10.1875H13.25C13.6648 10.1875 14 10.4947 14 10.875V11.5625H15.5V5.375H7.25V6.42988C6.80937 6.1957 6.29609 6.0625 5.75 6.0625V5.375ZM5.75 6.75C6.04547 6.75 6.33806 6.80335 6.61104 6.907C6.88402 7.01065 7.13206 7.16257 7.34099 7.35409C7.54992 7.54561 7.71566 7.77298 7.82873 8.02322C7.9418 8.27345 8 8.54165 8 8.8125C8 9.08335 7.9418 9.35155 7.82873 9.60178C7.71566 9.85202 7.54992 10.0794 7.34099 10.2709C7.13206 10.4624 6.88402 10.6144 6.61104 10.718C6.33806 10.8217 6.04547 10.875 5.75 10.875C5.45453 10.875 5.16194 10.8217 4.88896 10.718C4.61598 10.6144 4.36794 10.4624 4.15901 10.2709C3.95008 10.0794 3.78434 9.85202 3.67127 9.60178C3.5582 9.35155 3.5 9.08335 3.5 8.8125C3.5 8.54165 3.5582 8.27345 3.67127 8.02322C3.78434 7.77298 3.95008 7.54561 4.15901 7.35409C4.36794 7.16257 4.61598 7.01065 4.88896 6.907C5.16194 6.80335 5.45453 6.75 5.75 6.75ZM5.12422 11.5625H6.37344C8.10078 11.5625 9.5 12.8451 9.5 14.4264C9.5 14.7422 9.22109 15 8.87422 15H2.62578C2.27891 15 2 14.7443 2 14.4264C2 12.8451 3.39922 11.5625 5.12422 11.5625Z" fill="#6B7280"/>
+                                                          </svg>
+                                                        Profª Ana Paula
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="regras-header-right">
+                                        <button class="btn-lista" id="regras-header-list-btn">
+                                            <div class="icon-container">
+                                                <div class="icon icon-heart">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 19" fill="none">
+                                                        <path d="M17.513 9.58341L10.013 17.0114L2.513 9.58341C2.0183 9.10202 1.62864 8.52342 1.36854 7.88404C1.10845 7.24466 0.983558 6.55836 1.00173 5.86834C1.01991 5.17832 1.18076 4.49954 1.47415 3.87474C1.76755 3.24994 2.18713 2.69266 2.70648 2.23799C3.22583 1.78331 3.8337 1.4411 4.49181 1.23289C5.14991 1.02468 5.844 0.954991 6.53036 1.02821C7.21673 1.10143 7.8805 1.31596 8.47987 1.65831C9.07925 2.00066 9.60124 2.46341 10.013 3.01741C10.4265 2.46743 10.9491 2.00873 11.5481 1.67001C12.1471 1.3313 12.8095 1.11986 13.4939 1.04893C14.1784 0.977998 14.8701 1.04911 15.5258 1.2578C16.1815 1.46649 16.787 1.80828 17.3045 2.26177C17.8221 2.71526 18.2404 3.27069 18.5334 3.8933C18.8264 4.51591 18.9877 5.19229 19.0073 5.88012C19.0269 6.56794 18.9043 7.2524 18.6471 7.89066C18.39 8.52891 18.0039 9.10723 17.513 9.58941" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    </svg>
+                                                </div>
+                                                <div class="icon icon-checkmark">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 16" fill="none">
+                                                        <path d="M13.7063 3.2937C14.0969 3.68433 14.0969 4.3187 13.7063 4.70933L5.70627 12.7093C5.31565 13.1 4.68127 13.1 4.29065 12.7093L0.290649 8.70933C-0.0999756 8.3187 -0.0999756 7.68433 0.290649 7.2937C0.681274 6.90308 1.31565 6.90308 1.70627 7.2937L5.00002 10.5843L12.2938 3.2937C12.6844 2.90308 13.3188 2.90308 13.7094 3.2937H13.7063Z" fill="white"/>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                            <span class="texto">Na minha lista</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Progress Indicator -->
+                                <div class="regras-progress">
+                                    <div class="regras-progress-bar-container">
+                                        <div class="regras-progress-bar-fill"></div>
+                                    </div>
+                                    <p class="regras-progress-text">3 de 8 atividades concluídas</p>
+                                </div>
+                            </div>
+
+                            <!-- Left Panel - Activity List -->
+                            <div class="regras-activity-list">
+                            <!-- Activity Item - Completed -->
+                            <div class="regras-activity-item active" data-activity="1">
+                                <div class="regras-activity-icon completed">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="9" viewBox="0 0 13 9" fill="none">
+  <path d="M11.9931 0.256348C12.3349 0.598145 12.3349 1.15322 11.9931 1.49502L4.99307 8.49502C4.65127 8.83682 4.09619 8.83682 3.75439 8.49502L0.254395 4.99502C-0.0874023 4.65322 -0.0874023 4.09814 0.254395 3.75635C0.596191 3.41455 1.15127 3.41455 1.49307 3.75635L4.3751 6.63564L10.7571 0.256348C11.0989 -0.0854492 11.654 -0.0854492 11.9958 0.256348H11.9931Z" fill="white"/>
+</svg>
+                                </div>
+                                <div class="regras-activity-content">
+                                    <h3 class="regras-activity-title">Sinais de Segurança no Autocarro</h3>
+                                    <p class="regras-activity-description">Aprende a identificar e compreender os sinais de segurança...</p>
+                                    <div class="regras-activity-meta-wrapper">
+                                        <div class="regras-activity-meta">
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                5º Ano
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                Cidadania
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="11" viewBox="0 0 15 11" fill="none">
+  <path d="M3.75 1.375C3.75 0.616602 4.42266 0 5.25 0H13.5C14.3273 0 15 0.616602 15 1.375V7.5625C15 8.3209 14.3273 8.9375 13.5 8.9375H7.89375C7.61719 8.38965 7.19297 7.91699 6.66562 7.5625H9V6.875C9 6.49473 9.33516 6.1875 9.75 6.1875H11.25C11.6648 6.1875 12 6.49473 12 6.875V7.5625H13.5V1.375H5.25V2.42988C4.80937 2.1957 4.29609 2.0625 3.75 2.0625V1.375ZM3.75 2.75C4.04547 2.75 4.33806 2.80335 4.61104 2.907C4.88402 3.01065 5.13206 3.16257 5.34099 3.35409C5.54992 3.54561 5.71566 3.77298 5.82873 4.02322C5.9418 4.27345 6 4.54165 6 4.8125C6 5.08335 5.9418 5.35155 5.82873 5.60178C5.71566 5.85202 5.54992 6.07939 5.34099 6.27091C5.13206 6.46243 4.88402 6.61435 4.61104 6.718C4.33806 6.82165 4.04547 6.875 3.75 6.875C3.45453 6.875 3.16194 6.82165 2.88896 6.718C2.61598 6.61435 2.36794 6.46243 2.15901 6.27091C1.95008 6.07939 1.78434 5.85202 1.67127 5.60178C1.5582 5.35155 1.5 5.08335 1.5 4.8125C1.5 4.54165 1.5582 4.27345 1.67127 4.02322C1.78434 3.77298 1.95008 3.54561 2.15901 3.35409C2.36794 3.16257 2.61598 3.01065 2.88896 2.907C3.16194 2.80335 3.45453 2.75 3.75 2.75ZM3.12422 7.5625H4.37344C6.10078 7.5625 7.5 8.84512 7.5 10.4264C7.5 10.7422 7.22109 11 6.87422 11H0.625781C0.278906 11 0 10.7443 0 10.4264C0 8.84512 1.39922 7.5625 3.12422 7.5625Z" fill="#6B7280"/>
+</svg>
+                                                Profª Ana Paula
+                                            </span>
+                                        </div>
+                                        <span class="regras-activity-tag portugues">Português</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Activity Item - Completed -->
+                            <div class="regras-activity-item" data-activity="2">
+                                <div class="regras-activity-icon completed">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="9" viewBox="0 0 13 9" fill="none">
+  <path d="M11.9931 0.256348C12.3349 0.598145 12.3349 1.15322 11.9931 1.49502L4.99307 8.49502C4.65127 8.83682 4.09619 8.83682 3.75439 8.49502L0.254395 4.99502C-0.0874023 4.65322 -0.0874023 4.09814 0.254395 3.75635C0.596191 3.41455 1.15127 3.41455 1.49307 3.75635L4.3751 6.63564L10.7571 0.256348C11.0989 -0.0854492 11.654 -0.0854492 11.9958 0.256348H11.9931Z" fill="white"/>
+</svg>
+                                </div>
+                                <div class="regras-activity-content">
+                                    <h3 class="regras-activity-title">Comportamento Adequado em Viagens</h3>
+                                    <p class="regras-activity-description">Descobre as melhores práticas para ser um passageiro exemplar...</p>
+                                    <div class="regras-activity-meta-wrapper">
+                                        <div class="regras-activity-meta">
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                5º Ano
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                Cidadania
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="11" viewBox="0 0 15 11" fill="none">
+                                                    <path d="M3.75 1.375C3.75 0.616602 4.42266 0 5.25 0H13.5C14.3273 0 15 0.616602 15 1.375V7.5625C15 8.3209 14.3273 8.9375 13.5 8.9375H7.89375C7.61719 8.38965 7.19297 7.91699 6.66562 7.5625H9V6.875C9 6.49473 9.33516 6.1875 9.75 6.1875H11.25C11.6648 6.1875 12 6.49473 12 6.875V7.5625H13.5V1.375H5.25V2.42988C4.80937 2.1957 4.29609 2.0625 3.75 2.0625V1.375ZM3.75 2.75C4.04547 2.75 4.33806 2.80335 4.61104 2.907C4.88402 3.01065 5.13206 3.16257 5.34099 3.35409C5.54992 3.54561 5.71566 3.77298 5.82873 4.02322C5.9418 4.27345 6 4.54165 6 4.8125C6 5.08335 5.9418 5.35155 5.82873 5.60178C5.71566 5.85202 5.54992 6.07939 5.34099 6.27091C5.13206 6.46243 4.88402 6.61435 4.61104 6.718C4.33806 6.82165 4.04547 6.875 3.75 6.875C3.45453 6.875 3.16194 6.82165 2.88896 6.718C2.61598 6.61435 2.36794 6.46243 2.15901 6.27091C1.95008 6.07939 1.78434 5.85202 1.67127 5.60178C1.5582 5.35155 1.5 5.08335 1.5 4.8125C1.5 4.54165 1.5582 4.27345 1.67127 4.02322C1.78434 3.77298 1.95008 3.54561 2.15901 3.35409C2.36794 3.16257 2.61598 3.01065 2.88896 2.907C3.16194 2.80335 3.45453 2.75 3.75 2.75ZM3.12422 7.5625H4.37344C6.10078 7.5625 7.5 8.84512 7.5 10.4264C7.5 10.7422 7.22109 11 6.87422 11H0.625781C0.278906 11 0 10.7443 0 10.4264C0 8.84512 1.39922 7.5625 3.12422 7.5625Z" fill="#6B7280"/>
+                                                  </svg>
+                                                Profª Ana Paula
+                                            </span>
+                                        </div>
+                                        <span class="regras-activity-tag portugues">Português</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Activity Item - Completed -->
+                            <div class="regras-activity-item" data-activity="3">
+                                <div class="regras-activity-icon completed">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="9" viewBox="0 0 13 9" fill="none">
+  <path d="M11.9931 0.256348C12.3349 0.598145 12.3349 1.15322 11.9931 1.49502L4.99307 8.49502C4.65127 8.83682 4.09619 8.83682 3.75439 8.49502L0.254395 4.99502C-0.0874023 4.65322 -0.0874023 4.09814 0.254395 3.75635C0.596191 3.41455 1.15127 3.41455 1.49307 3.75635L4.3751 6.63564L10.7571 0.256348C11.0989 -0.0854492 11.654 -0.0854492 11.9958 0.256348H11.9931Z" fill="white"/>
+</svg>
+                                </div>
+                                <div class="regras-activity-content">
+                                    <h3 class="regras-activity-title">Situações de Emergência</h3>
+                                    <p class="regras-activity-description">O que fazer em caso de emergência durante uma viagem...</p>
+                                    <div class="regras-activity-meta-wrapper">
+                                        <div class="regras-activity-meta">
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                5º Ano
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                Cidadania
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="11" viewBox="0 0 15 11" fill="none">
+  <path d="M3.75 1.375C3.75 0.616602 4.42266 0 5.25 0H13.5C14.3273 0 15 0.616602 15 1.375V7.5625C15 8.3209 14.3273 8.9375 13.5 8.9375H7.89375C7.61719 8.38965 7.19297 7.91699 6.66562 7.5625H9V6.875C9 6.49473 9.33516 6.1875 9.75 6.1875H11.25C11.6648 6.1875 12 6.49473 12 6.875V7.5625H13.5V1.375H5.25V2.42988C4.80937 2.1957 4.29609 2.0625 3.75 2.0625V1.375ZM3.75 2.75C4.04547 2.75 4.33806 2.80335 4.61104 2.907C4.88402 3.01065 5.13206 3.16257 5.34099 3.35409C5.54992 3.54561 5.71566 3.77298 5.82873 4.02322C5.9418 4.27345 6 4.54165 6 4.8125C6 5.08335 5.9418 5.35155 5.82873 5.60178C5.71566 5.85202 5.54992 6.07939 5.34099 6.27091C5.13206 6.46243 4.88402 6.61435 4.61104 6.718C4.33806 6.82165 4.04547 6.875 3.75 6.875C3.45453 6.875 3.16194 6.82165 2.88896 6.718C2.61598 6.61435 2.36794 6.46243 2.15901 6.27091C1.95008 6.07939 1.78434 5.85202 1.67127 5.60178C1.5582 5.35155 1.5 5.08335 1.5 4.8125C1.5 4.54165 1.5582 4.27345 1.67127 4.02322C1.78434 3.77298 1.95008 3.54561 2.15901 3.35409C2.36794 3.16257 2.61598 3.01065 2.88896 2.907C3.16194 2.80335 3.45453 2.75 3.75 2.75ZM3.12422 7.5625H4.37344C6.10078 7.5625 7.5 8.84512 7.5 10.4264C7.5 10.7422 7.22109 11 6.87422 11H0.625781C0.278906 11 0 10.7443 0 10.4264C0 8.84512 1.39922 7.5625 3.12422 7.5625Z" fill="#6B7280"/>
+</svg>
+                                                Profª Ana Paula
+                                            </span>
+                                        </div>
+                                        <span class="regras-activity-tag portugues">Português</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Activity Item - Next -->
+                            <div class="regras-activity-item" data-activity="4">
+                                <div class="regras-activity-icon next">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                                <div class="regras-activity-content">
+                                    <h3 class="regras-activity-title">Equipamentos de Proteção</h3>
+                                    <p class="regras-activity-description">Conhece os equipamentos que te mantém seguro durante as viagens...</p>
+                                    <div class="regras-activity-meta-wrapper">
+                                        <div class="regras-activity-meta">
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                5º Ano
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                Cidadania
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="11" viewBox="0 0 15 11" fill="none">
+  <path d="M3.75 1.375C3.75 0.616602 4.42266 0 5.25 0H13.5C14.3273 0 15 0.616602 15 1.375V7.5625C15 8.3209 14.3273 8.9375 13.5 8.9375H7.89375C7.61719 8.38965 7.19297 7.91699 6.66562 7.5625H9V6.875C9 6.49473 9.33516 6.1875 9.75 6.1875H11.25C11.6648 6.1875 12 6.49473 12 6.875V7.5625H13.5V1.375H5.25V2.42988C4.80937 2.1957 4.29609 2.0625 3.75 2.0625V1.375ZM3.75 2.75C4.04547 2.75 4.33806 2.80335 4.61104 2.907C4.88402 3.01065 5.13206 3.16257 5.34099 3.35409C5.54992 3.54561 5.71566 3.77298 5.82873 4.02322C5.9418 4.27345 6 4.54165 6 4.8125C6 5.08335 5.9418 5.35155 5.82873 5.60178C5.71566 5.85202 5.54992 6.07939 5.34099 6.27091C5.13206 6.46243 4.88402 6.61435 4.61104 6.718C4.33806 6.82165 4.04547 6.875 3.75 6.875C3.45453 6.875 3.16194 6.82165 2.88896 6.718C2.61598 6.61435 2.36794 6.46243 2.15901 6.27091C1.95008 6.07939 1.78434 5.85202 1.67127 5.60178C1.5582 5.35155 1.5 5.08335 1.5 4.8125C1.5 4.54165 1.5582 4.27345 1.67127 4.02322C1.78434 3.77298 1.95008 3.54561 2.15901 3.35409C2.36794 3.16257 2.61598 3.01065 2.88896 2.907C3.16194 2.80335 3.45453 2.75 3.75 2.75ZM3.12422 7.5625H4.37344C6.10078 7.5625 7.5 8.84512 7.5 10.4264C7.5 10.7422 7.22109 11 6.87422 11H0.625781C0.278906 11 0 10.7443 0 10.4264C0 8.84512 1.39922 7.5625 3.12422 7.5625Z" fill="#6B7280"/>
+</svg>
+                                                Profª Ana Paula
+                                            </span>
+                                        </div>
+                                        <span class="regras-activity-tag matematica">Matemática</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Activity Item - Locked -->
+                            <div class="regras-activity-item" data-activity="5">
+                                <div class="regras-activity-icon locked">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <path d="M6.66675 9.16667V5.83333C6.66675 4.94928 7.01794 4.10143 7.64306 3.47631C8.26818 2.85119 9.11603 2.5 10.0001 2.5C10.8841 2.5 11.732 2.85119 12.3571 3.47631C12.9822 4.10143 13.3334 4.94928 13.3334 5.83333V9.16667M4.16675 10.8333C4.16675 10.3913 4.34234 9.96738 4.6549 9.65482C4.96746 9.34226 5.39139 9.16667 5.83341 9.16667H14.1667C14.6088 9.16667 15.0327 9.34226 15.3453 9.65482C15.6578 9.96738 15.8334 10.3913 15.8334 10.8333V15.8333C15.8334 16.2754 15.6578 16.6993 15.3453 17.0118C15.0327 17.3244 14.6088 17.5 14.1667 17.5H5.83341C5.39139 17.5 4.96746 17.3244 4.6549 17.0118C4.34234 16.6993 4.16675 16.2754 4.16675 15.8333V10.8333ZM9.16675 13.3333C9.16675 13.5543 9.25455 13.7663 9.41083 13.9226C9.56711 14.0789 9.77907 14.1667 10.0001 14.1667C10.2211 14.1667 10.4331 14.0789 10.5893 13.9226C10.7456 13.7663 10.8334 13.5543 10.8334 13.3333C10.8334 13.1123 10.7456 12.9004 10.5893 12.7441C10.4331 12.5878 10.2211 12.5 10.0001 12.5C9.77907 12.5 9.56711 12.5878 9.41083 12.7441C9.25455 12.9004 9.16675 13.1123 9.16675 13.3333Z" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+                                </div>
+                                <div class="regras-activity-content">
+                                    <h3 class="regras-disable-title">Regras de Circulação Pedonal</h3>
+                                    <p class="regras-activity-description">Como circular em segurança nas estações e paragens...</p>
+                                    <div class="regras-activity-meta-wrapper">
+                                        <div class="regras-activity-meta">
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                5º Ano
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                Cidadania
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="11" viewBox="0 0 15 11" fill="none">
+  <path d="M3.75 1.375C3.75 0.616602 4.42266 0 5.25 0H13.5C14.3273 0 15 0.616602 15 1.375V7.5625C15 8.3209 14.3273 8.9375 13.5 8.9375H7.89375C7.61719 8.38965 7.19297 7.91699 6.66562 7.5625H9V6.875C9 6.49473 9.33516 6.1875 9.75 6.1875H11.25C11.6648 6.1875 12 6.49473 12 6.875V7.5625H13.5V1.375H5.25V2.42988C4.80937 2.1957 4.29609 2.0625 3.75 2.0625V1.375ZM3.75 2.75C4.04547 2.75 4.33806 2.80335 4.61104 2.907C4.88402 3.01065 5.13206 3.16257 5.34099 3.35409C5.54992 3.54561 5.71566 3.77298 5.82873 4.02322C5.9418 4.27345 6 4.54165 6 4.8125C6 5.08335 5.9418 5.35155 5.82873 5.60178C5.71566 5.85202 5.54992 6.07939 5.34099 6.27091C5.13206 6.46243 4.88402 6.61435 4.61104 6.718C4.33806 6.82165 4.04547 6.875 3.75 6.875C3.45453 6.875 3.16194 6.82165 2.88896 6.718C2.61598 6.61435 2.36794 6.46243 2.15901 6.27091C1.95008 6.07939 1.78434 5.85202 1.67127 5.60178C1.5582 5.35155 1.5 5.08335 1.5 4.8125C1.5 4.54165 1.5582 4.27345 1.67127 4.02322C1.78434 3.77298 1.95008 3.54561 2.15901 3.35409C2.36794 3.16257 2.61598 3.01065 2.88896 2.907C3.16194 2.80335 3.45453 2.75 3.75 2.75ZM3.12422 7.5625H4.37344C6.10078 7.5625 7.5 8.84512 7.5 10.4264C7.5 10.7422 7.22109 11 6.87422 11H0.625781C0.278906 11 0 10.7443 0 10.4264C0 8.84512 1.39922 7.5625 3.12422 7.5625Z" fill="#6B7280"/>
+</svg>
+                                                Profª Ana Paula
+                                            </span>
+                                        </div>
+                                        <span class="regras-activity-tag matematica">Matemática</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Activity Item - Locked -->
+                            <div class="regras-activity-item" data-activity="6">
+                                <div class="regras-activity-icon locked">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <path d="M6.66675 9.16667V5.83333C6.66675 4.94928 7.01794 4.10143 7.64306 3.47631C8.26818 2.85119 9.11603 2.5 10.0001 2.5C10.8841 2.5 11.732 2.85119 12.3571 3.47631C12.9822 4.10143 13.3334 4.94928 13.3334 5.83333V9.16667M4.16675 10.8333C4.16675 10.3913 4.34234 9.96738 4.6549 9.65482C4.96746 9.34226 5.39139 9.16667 5.83341 9.16667H14.1667C14.6088 9.16667 15.0327 9.34226 15.3453 9.65482C15.6578 9.96738 15.8334 10.3913 15.8334 10.8333V15.8333C15.8334 16.2754 15.6578 16.6993 15.3453 17.0118C15.0327 17.3244 14.6088 17.5 14.1667 17.5H5.83341C5.39139 17.5 4.96746 17.3244 4.6549 17.0118C4.34234 16.6993 4.16675 16.2754 4.16675 15.8333V10.8333ZM9.16675 13.3333C9.16675 13.5543 9.25455 13.7663 9.41083 13.9226C9.56711 14.0789 9.77907 14.1667 10.0001 14.1667C10.2211 14.1667 10.4331 14.0789 10.5893 13.9226C10.7456 13.7663 10.8334 13.5543 10.8334 13.3333C10.8334 13.1123 10.7456 12.9004 10.5893 12.7441C10.4331 12.5878 10.2211 12.5 10.0001 12.5C9.77907 12.5 9.56711 12.5878 9.41083 12.7441C9.25455 12.9004 9.16675 13.1123 9.16675 13.3333Z" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+                                </div>
+                                <div class="regras-activity-content">
+                                    <h3 class="regras-disable-title">Comunicação com Condutores</h3>
+                                    <p class="regras-activity-description">Como comunicar de forma respeitosa e eficaz...</p>
+                                    <div class="regras-activity-meta-wrapper">
+                                        <div class="regras-activity-meta">
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                5º Ano
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                Cidadania
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="11" viewBox="0 0 15 11" fill="none">
+  <path d="M3.75 1.375C3.75 0.616602 4.42266 0 5.25 0H13.5C14.3273 0 15 0.616602 15 1.375V7.5625C15 8.3209 14.3273 8.9375 13.5 8.9375H7.89375C7.61719 8.38965 7.19297 7.91699 6.66562 7.5625H9V6.875C9 6.49473 9.33516 6.1875 9.75 6.1875H11.25C11.6648 6.1875 12 6.49473 12 6.875V7.5625H13.5V1.375H5.25V2.42988C4.80937 2.1957 4.29609 2.0625 3.75 2.0625V1.375ZM3.75 2.75C4.04547 2.75 4.33806 2.80335 4.61104 2.907C4.88402 3.01065 5.13206 3.16257 5.34099 3.35409C5.54992 3.54561 5.71566 3.77298 5.82873 4.02322C5.9418 4.27345 6 4.54165 6 4.8125C6 5.08335 5.9418 5.35155 5.82873 5.60178C5.71566 5.85202 5.54992 6.07939 5.34099 6.27091C5.13206 6.46243 4.88402 6.61435 4.61104 6.718C4.33806 6.82165 4.04547 6.875 3.75 6.875C3.45453 6.875 3.16194 6.82165 2.88896 6.718C2.61598 6.61435 2.36794 6.46243 2.15901 6.27091C1.95008 6.07939 1.78434 5.85202 1.67127 5.60178C1.5582 5.35155 1.5 5.08335 1.5 4.8125C1.5 4.54165 1.5582 4.27345 1.67127 4.02322C1.78434 3.77298 1.95008 3.54561 2.15901 3.35409C2.36794 3.16257 2.61598 3.01065 2.88896 2.907C3.16194 2.80335 3.45453 2.75 3.75 2.75ZM3.12422 7.5625H4.37344C6.10078 7.5625 7.5 8.84512 7.5 10.4264C7.5 10.7422 7.22109 11 6.87422 11H0.625781C0.278906 11 0 10.7443 0 10.4264C0 8.84512 1.39922 7.5625 3.12422 7.5625Z" fill="#6B7280"/>
+</svg>
+                                                Profª Ana Paula
+                                            </span>
+                                        </div>
+                                        <span class="regras-activity-tag matematica">Matemática</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Activity Item - Locked -->
+                            <div class="regras-activity-item" data-activity="7">
+                                <div class="regras-activity-icon locked">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <path d="M6.66675 9.16667V5.83333C6.66675 4.94928 7.01794 4.10143 7.64306 3.47631C8.26818 2.85119 9.11603 2.5 10.0001 2.5C10.8841 2.5 11.732 2.85119 12.3571 3.47631C12.9822 4.10143 13.3334 4.94928 13.3334 5.83333V9.16667M4.16675 10.8333C4.16675 10.3913 4.34234 9.96738 4.6549 9.65482C4.96746 9.34226 5.39139 9.16667 5.83341 9.16667H14.1667C14.6088 9.16667 15.0327 9.34226 15.3453 9.65482C15.6578 9.96738 15.8334 10.3913 15.8334 10.8333V15.8333C15.8334 16.2754 15.6578 16.6993 15.3453 17.0118C15.0327 17.3244 14.6088 17.5 14.1667 17.5H5.83341C5.39139 17.5 4.96746 17.3244 4.6549 17.0118C4.34234 16.6993 4.16675 16.2754 4.16675 15.8333V10.8333ZM9.16675 13.3333C9.16675 13.5543 9.25455 13.7663 9.41083 13.9226C9.56711 14.0789 9.77907 14.1667 10.0001 14.1667C10.2211 14.1667 10.4331 14.0789 10.5893 13.9226C10.7456 13.7663 10.8334 13.5543 10.8334 13.3333C10.8334 13.1123 10.7456 12.9004 10.5893 12.7441C10.4331 12.5878 10.2211 12.5 10.0001 12.5C9.77907 12.5 9.56711 12.5878 9.41083 12.7441C9.25455 12.9004 9.16675 13.1123 9.16675 13.3333Z" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+                                </div>
+                                <div class="regras-activity-content">
+                                    <h3 class="regras-disable-title">Segurança Pessoal em Viagens</h3>
+                                    <p class="regras-activity-description">Protege os teus pertences e mantém-te seguro...</p>
+                                    <div class="regras-activity-meta-wrapper">
+                                        <div class="regras-activity-meta">
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                5º Ano
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                Cidadania
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="11" viewBox="0 0 15 11" fill="none">
+  <path d="M3.75 1.375C3.75 0.616602 4.42266 0 5.25 0H13.5C14.3273 0 15 0.616602 15 1.375V7.5625C15 8.3209 14.3273 8.9375 13.5 8.9375H7.89375C7.61719 8.38965 7.19297 7.91699 6.66562 7.5625H9V6.875C9 6.49473 9.33516 6.1875 9.75 6.1875H11.25C11.6648 6.1875 12 6.49473 12 6.875V7.5625H13.5V1.375H5.25V2.42988C4.80937 2.1957 4.29609 2.0625 3.75 2.0625V1.375ZM3.75 2.75C4.04547 2.75 4.33806 2.80335 4.61104 2.907C4.88402 3.01065 5.13206 3.16257 5.34099 3.35409C5.54992 3.54561 5.71566 3.77298 5.82873 4.02322C5.9418 4.27345 6 4.54165 6 4.8125C6 5.08335 5.9418 5.35155 5.82873 5.60178C5.71566 5.85202 5.54992 6.07939 5.34099 6.27091C5.13206 6.46243 4.88402 6.61435 4.61104 6.718C4.33806 6.82165 4.04547 6.875 3.75 6.875C3.45453 6.875 3.16194 6.82165 2.88896 6.718C2.61598 6.61435 2.36794 6.46243 2.15901 6.27091C1.95008 6.07939 1.78434 5.85202 1.67127 5.60178C1.5582 5.35155 1.5 5.08335 1.5 4.8125C1.5 4.54165 1.5582 4.27345 1.67127 4.02322C1.78434 3.77298 1.95008 3.54561 2.15901 3.35409C2.36794 3.16257 2.61598 3.01065 2.88896 2.907C3.16194 2.80335 3.45453 2.75 3.75 2.75ZM3.12422 7.5625H4.37344C6.10078 7.5625 7.5 8.84512 7.5 10.4264C7.5 10.7422 7.22109 11 6.87422 11H0.625781C0.278906 11 0 10.7443 0 10.4264C0 8.84512 1.39922 7.5625 3.12422 7.5625Z" fill="#6B7280"/>
+</svg>
+                                                Profª Ana Paula
+                                            </span>
+                                        </div>
+                                        <span class="regras-activity-tag portugues">Português</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Activity Item - Locked -->
+                            <div class="regras-activity-item" data-activity="8">
+                                <div class="regras-activity-icon locked">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <path d="M6.66675 9.16667V5.83333C6.66675 4.94928 7.01794 4.10143 7.64306 3.47631C8.26818 2.85119 9.11603 2.5 10.0001 2.5C10.8841 2.5 11.732 2.85119 12.3571 3.47631C12.9822 4.10143 13.3334 4.94928 13.3334 5.83333V9.16667M4.16675 10.8333C4.16675 10.3913 4.34234 9.96738 4.6549 9.65482C4.96746 9.34226 5.39139 9.16667 5.83341 9.16667H14.1667C14.6088 9.16667 15.0327 9.34226 15.3453 9.65482C15.6578 9.96738 15.8334 10.3913 15.8334 10.8333V15.8333C15.8334 16.2754 15.6578 16.6993 15.3453 17.0118C15.0327 17.3244 14.6088 17.5 14.1667 17.5H5.83341C5.39139 17.5 4.96746 17.3244 4.6549 17.0118C4.34234 16.6993 4.16675 16.2754 4.16675 15.8333V10.8333ZM9.16675 13.3333C9.16675 13.5543 9.25455 13.7663 9.41083 13.9226C9.56711 14.0789 9.77907 14.1667 10.0001 14.1667C10.2211 14.1667 10.4331 14.0789 10.5893 13.9226C10.7456 13.7663 10.8334 13.5543 10.8334 13.3333C10.8334 13.1123 10.7456 12.9004 10.5893 12.7441C10.4331 12.5878 10.2211 12.5 10.0001 12.5C9.77907 12.5 9.56711 12.5878 9.41083 12.7441C9.25455 12.9004 9.16675 13.1123 9.16675 13.3333Z" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+                                </div>
+                                <div class="regras-activity-content">
+                                    <h3 class="regras-disable-title">Avaliação Final de Segurança</h3>
+                                    <p class="regras-activity-description">Testa todos os conhecimentos adquiridos no percurso...</p>
+                                    <div class="regras-activity-meta-wrapper">
+                                        <div class="regras-activity-meta">
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                5º Ano
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                Cidadania
+                                            </span>
+                                            <span class="regras-activity-meta-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="11" viewBox="0 0 15 11" fill="none">
+  <path d="M3.75 1.375C3.75 0.616602 4.42266 0 5.25 0H13.5C14.3273 0 15 0.616602 15 1.375V7.5625C15 8.3209 14.3273 8.9375 13.5 8.9375H7.89375C7.61719 8.38965 7.19297 7.91699 6.66562 7.5625H9V6.875C9 6.49473 9.33516 6.1875 9.75 6.1875H11.25C11.6648 6.1875 12 6.49473 12 6.875V7.5625H13.5V1.375H5.25V2.42988C4.80937 2.1957 4.29609 2.0625 3.75 2.0625V1.375ZM3.75 2.75C4.04547 2.75 4.33806 2.80335 4.61104 2.907C4.88402 3.01065 5.13206 3.16257 5.34099 3.35409C5.54992 3.54561 5.71566 3.77298 5.82873 4.02322C5.9418 4.27345 6 4.54165 6 4.8125C6 5.08335 5.9418 5.35155 5.82873 5.60178C5.71566 5.85202 5.54992 6.07939 5.34099 6.27091C5.13206 6.46243 4.88402 6.61435 4.61104 6.718C4.33806 6.82165 4.04547 6.875 3.75 6.875C3.45453 6.875 3.16194 6.82165 2.88896 6.718C2.61598 6.61435 2.36794 6.46243 2.15901 6.27091C1.95008 6.07939 1.78434 5.85202 1.67127 5.60178C1.5582 5.35155 1.5 5.08335 1.5 4.8125C1.5 4.54165 1.5582 4.27345 1.67127 4.02322C1.78434 3.77298 1.95008 3.54561 2.15901 3.35409C2.36794 3.16257 2.61598 3.01065 2.88896 2.907C3.16194 2.80335 3.45453 2.75 3.75 2.75ZM3.12422 7.5625H4.37344C6.10078 7.5625 7.5 8.84512 7.5 10.4264C7.5 10.7422 7.22109 11 6.87422 11H0.625781C0.278906 11 0 10.7443 0 10.4264C0 8.84512 1.39922 7.5625 3.12422 7.5625Z" fill="#6B7280"/>
+</svg>
+                                                Profª Ana Paula
+                                            </span>
+                                        </div>
+                                        <span class="regras-activity-tag matematica">Matemática</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+
+                        <!-- Right Panel - Activity Details -->
+                        <div class="regras-activity-details">
+                            <div class="regras-activity-details-content">
+                                <div class="regras-detail-header">
+                                    <div class="regras-detail-header-top">
+                                        <div class="regras-detail-header-left">
+                                            <h2 class="regras-detail-title">Sinais de Segurança no Autocarro</h2>
+                                            <div class="regras-activity-meta-wrapper" id="regras-detail-meta">
+                                                <div class="regras-activity-meta">
+                                                    <span class="regras-activity-meta-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                            <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                        5º Ano
+                                                    </span>
+                                                    <span class="regras-activity-meta-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                            <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                        Cidadania
+                                                    </span>
+                                                    <span class="regras-activity-meta-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="11" viewBox="0 0 15 11" fill="none">
+          <path d="M3.75 1.375C3.75 0.616602 4.42266 0 5.25 0H13.5C14.3273 0 15 0.616602 15 1.375V7.5625C15 8.3209 14.3273 8.9375 13.5 8.9375H7.89375C7.61719 8.38965 7.19297 7.91699 6.66562 7.5625H9V6.875C9 6.49473 9.33516 6.1875 9.75 6.1875H11.25C11.6648 6.1875 12 6.49473 12 6.875V7.5625H13.5V1.375H5.25V2.42988C4.80937 2.1957 4.29609 2.0625 3.75 2.0625V1.375ZM3.75 2.75C4.04547 2.75 4.33806 2.80335 4.61104 2.907C4.88402 3.01065 5.13206 3.16257 5.34099 3.35409C5.54992 3.54561 5.71566 3.77298 5.82873 4.02322C5.9418 4.27345 6 4.54165 6 4.8125C6 5.08335 5.9418 5.35155 5.82873 5.60178C5.71566 5.85202 5.54992 6.07939 5.34099 6.27091C5.13206 6.46243 4.88402 6.61435 4.61104 6.718C4.33806 6.82165 4.04547 6.875 3.75 6.875C3.45453 6.875 3.16194 6.82165 2.88896 6.718C2.61598 6.61435 2.36794 6.46243 2.15901 6.27091C1.95008 6.07939 1.78434 5.85202 1.67127 5.60178C1.5582 5.35155 1.5 5.08335 1.5 4.8125C1.5 4.54165 1.5582 4.27345 1.67127 4.02322C1.78434 3.77298 1.95008 3.54561 2.15901 3.35409C2.36794 3.16257 2.61598 3.01065 2.88896 2.907C3.16194 2.80335 3.45453 2.75 3.75 2.75ZM3.12422 7.5625H4.37344C6.10078 7.5625 7.5 8.84512 7.5 10.4264C7.5 10.7422 7.22109 11 6.87422 11H0.625781C0.278906 11 0 10.7443 0 10.4264C0 8.84512 1.39922 7.5625 3.12422 7.5625Z" fill="#6B7280"/>
+        </svg>
+                                                        Profª Ana Paula
+                                                    </span>
+                                                </div>
+                                                <span class="regras-activity-tag portugues" id="regras-detail-tag">Português</span>
+                                            </div>
+                                        </div>
+                                        <div class="regras-detail-header-right">
+                                            <button class="btn-lista" id="regras-list-btn">
+                                                <div class="icon-container">
+                                                    <div class="icon icon-heart">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 19" fill="none">
+                                                            <path d="M17.513 9.58341L10.013 17.0114L2.513 9.58341C2.0183 9.10202 1.62864 8.52342 1.36854 7.88404C1.10845 7.24466 0.983558 6.55836 1.00173 5.86834C1.01991 5.17832 1.18076 4.49954 1.47415 3.87474C1.76755 3.24994 2.18713 2.69266 2.70648 2.23799C3.22583 1.78331 3.8337 1.4411 4.49181 1.23289C5.14991 1.02468 5.844 0.954991 6.53036 1.02821C7.21673 1.10143 7.8805 1.31596 8.47987 1.65831C9.07925 2.00066 9.60124 2.46341 10.013 3.01741C10.4265 2.46743 10.9491 2.00873 11.5481 1.67001C12.1471 1.3313 12.8095 1.11986 13.4939 1.04893C14.1784 0.977998 14.8701 1.04911 15.5258 1.2578C16.1815 1.46649 16.787 1.80828 17.3045 2.26177C17.8221 2.71526 18.2404 3.27069 18.5334 3.8933C18.8264 4.51591 18.9877 5.19229 19.0073 5.88012C19.0269 6.56794 18.9043 7.2524 18.6471 7.89066C18.39 8.52891 18.0039 9.10723 17.513 9.58941" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                    </div>
+                                                    <div class="icon icon-checkmark">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 16" fill="none">
+                                                            <path d="M13.7063 3.2937C14.0969 3.68433 14.0969 4.3187 13.7063 4.70933L5.70627 12.7093C5.31565 13.1 4.68127 13.1 4.29065 12.7093L0.290649 8.70933C-0.0999756 8.3187 -0.0999756 7.68433 0.290649 7.2937C0.681274 6.90308 1.31565 6.90308 1.70627 7.2937L5.00002 10.5843L12.2938 3.2937C12.6844 2.90308 13.3188 2.90308 13.7094 3.2937H13.7063Z" fill="white"/>
+                                                        </svg>
+                                                    </div>
+                                                </div>
+                                                <span class="texto">Na minha lista</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Banner -->
+                                <div class="regras-detail-banner">
+                                    <div class="regras-detail-banner-bus"></div>
+                                </div>
+
+                                <!-- Description -->
+                                <p class="regras-detail-description" id="regras-detail-description">
+                                    Aprende a identificar e compreender os diferentes sinais de segurança que encontras nos autocarros. Esta atividade vai ajudar-te a ser um passageiro mais consciente e seguro.
+                                </p>
+
+                                <!-- Learning Objectives -->
+                                <div class="regras-learning-section">
+                                    <h3 class="regras-learning-title">O que vais aprender:</h3>
+                                    <ul class="regras-learning-list" id="regras-learning-list">
+                                        <li class="regras-learning-item">
+                                            <div class="regras-learning-icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="10" viewBox="0 0 14 10" fill="none">
+                                                    <path d="M13.7063 0.292969C14.0969 0.683594 14.0969 1.31797 13.7063 1.70859L5.70627 9.70859C5.31565 10.0992 4.68127 10.0992 4.29065 9.70859L0.290649 5.70859C-0.0999756 5.31797 -0.0999756 4.68359 0.290649 4.29297C0.681274 3.90234 1.31565 3.90234 1.70627 4.29297L5.00002 7.58359L12.2938 0.292969C12.6844 -0.0976562 13.3188 -0.0976562 13.7094 0.292969H13.7063Z" fill="#22C55E"/>
+                                                  </svg>
+                                            </div>
+                                            <p class="regras-learning-text">Identificar sinais de emergência</p>
+                                        </li>
+                                        <li class="regras-learning-item">
+                                            <div class="regras-learning-icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="10" viewBox="0 0 14 10" fill="none">
+                                                    <path d="M13.7063 0.292969C14.0969 0.683594 14.0969 1.31797 13.7063 1.70859L5.70627 9.70859C5.31565 10.0992 4.68127 10.0992 4.29065 9.70859L0.290649 5.70859C-0.0999756 5.31797 -0.0999756 4.68359 0.290649 4.29297C0.681274 3.90234 1.31565 3.90234 1.70627 4.29297L5.00002 7.58359L12.2938 0.292969C12.6844 -0.0976562 13.3188 -0.0976562 13.7094 0.292969H13.7063Z" fill="#22C55E"/>
+                                                  </svg>
+                                            </div>
+                                            <p class="regras-learning-text">Localizar saídas de emergência</p>
+                                        </li>
+                                        <li class="regras-learning-item">
+                                            <div class="regras-learning-icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="10" viewBox="0 0 14 10" fill="none">
+                                                    <path d="M13.7063 0.292969C14.0969 0.683594 14.0969 1.31797 13.7063 1.70859L5.70627 9.70859C5.31565 10.0992 4.68127 10.0992 4.29065 9.70859L0.290649 5.70859C-0.0999756 5.31797 -0.0999756 4.68359 0.290649 4.29297C0.681274 3.90234 1.31565 3.90234 1.70627 4.29297L5.00002 7.58359L12.2938 0.292969C12.6844 -0.0976562 13.3188 -0.0976562 13.7094 0.292969H13.7063Z" fill="#22C55E"/>
+                                                  </svg>
+                                            </div>
+                                            <p class="regras-learning-text">Compreender símbolos de segurança</p>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <!-- Score Section -->
+                                <div class="regras-score-section" id="regras-score-section">
+                                    <div class="regras-score-display">
+                                        <span class="regras-score-title">Pontuação obtida:</span>
+                                        <div class="regras-score-right">
+                                            <div class="regras-score-stars" id="regras-score-stars">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="16" viewBox="0 0 17 16" fill="none">
+                                                  <path d="M9.14864 0.5625C8.98301 0.21875 8.63301 0 8.24864 0C7.86426 0 7.51739 0.21875 7.34864 0.5625L5.33926 4.69688L0.851764 5.35938C0.476764 5.41563 0.164264 5.67812 0.0486389 6.0375C-0.0669861 6.39687 0.0267638 6.79375 0.295514 7.05937L3.55176 10.2812L2.78301 14.8344C2.72051 15.2094 2.87676 15.5906 3.18614 15.8125C3.49551 16.0344 3.90489 16.0625 4.24239 15.8844L8.25176 13.7437L12.2611 15.8844C12.5986 16.0625 13.008 16.0375 13.3174 15.8125C13.6268 15.5875 13.783 15.2094 13.7205 14.8344L12.9486 10.2812L16.2049 7.05937C16.4736 6.79375 16.5705 6.39687 16.4518 6.0375C16.333 5.67812 16.0236 5.41563 15.6486 5.35938L11.158 4.69688L9.14864 0.5625Z" fill="#FFD300"/>
+                                                </svg>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="16" viewBox="0 0 17 16" fill="none">
+                                                    <path d="M9.14864 0.5625C8.98301 0.21875 8.63301 0 8.24864 0C7.86426 0 7.51739 0.21875 7.34864 0.5625L5.33926 4.69688L0.851764 5.35938C0.476764 5.41563 0.164264 5.67812 0.0486389 6.0375C-0.0669861 6.39687 0.0267638 6.79375 0.295514 7.05937L3.55176 10.2812L2.78301 14.8344C2.72051 15.2094 2.87676 15.5906 3.18614 15.8125C3.49551 16.0344 3.90489 16.0625 4.24239 15.8844L8.25176 13.7437L12.2611 15.8844C12.5986 16.0625 13.008 16.0375 13.3174 15.8125C13.6268 15.5875 13.783 15.2094 13.7205 14.8344L12.9486 10.2812L16.2049 7.05937C16.4736 6.79375 16.5705 6.39687 16.4518 6.0375C16.333 5.67812 16.0236 5.41563 15.6486 5.35938L11.158 4.69688L9.14864 0.5625Z" fill="#FFD300"/>
+                                                  </svg>
+                                                  <svg xmlns="http://www.w3.org/2000/svg" width="17" height="16" viewBox="0 0 17 16" fill="none">
+                                                    <path d="M9.14864 0.5625C8.98301 0.21875 8.63301 0 8.24864 0C7.86426 0 7.51739 0.21875 7.34864 0.5625L5.33926 4.69688L0.851764 5.35938C0.476764 5.41563 0.164264 5.67812 0.0486389 6.0375C-0.0669861 6.39687 0.0267638 6.79375 0.295514 7.05937L3.55176 10.2812L2.78301 14.8344C2.72051 15.2094 2.87676 15.5906 3.18614 15.8125C3.49551 16.0344 3.90489 16.0625 4.24239 15.8844L8.25176 13.7437L12.2611 15.8844C12.5986 16.0625 13.008 16.0375 13.3174 15.8125C13.6268 15.5875 13.783 15.2094 13.7205 14.8344L12.9486 10.2812L16.2049 7.05937C16.4736 6.79375 16.5705 6.39687 16.4518 6.0375C16.333 5.67812 16.0236 5.41563 15.6486 5.35938L11.158 4.69688L9.14864 0.5625Z" fill="#FFD300"/>
+                                                  </svg>
+                                            </div>
+                                            <span class="regras-score-value" id="regras-score-value">85/100</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Button -->
+                                <button class="regras-action-button" id="regras-action-button">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                        <path d="M16.6667 5L7.50008 14.1667L3.33341 10" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Atividade Concluída</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/assets/js/home.js"></script>
+    <script>
+        // Estado global das atividades
+        const activitiesState = {
+            completed: [1, 2, 3],
+            inList: [1, 4], // Lista do card de detalhes
+            inListHeader: [1], // Lista do header (independente)
+            progress: {
+                completed: 3,
+                total: 8
+            }
+        };
+
+        // Dados completos das atividades
+        const activitiesData = {
+            1: {
+                title: "Sinais de Segurança no Autocarro",
+                description: "Aprende a identificar e compreender os diferentes sinais de segurança que encontras nos autocarros. Esta atividade vai ajudar-te a ser um passageiro mais consciente e seguro.",
+                tag: "Português",
+                tagClass: "portugues",
+                objectives: [
+                    "Identificar sinais de emergência",
+                    "Localizar saídas de emergência",
+                    "Compreender símbolos de segurança"
+                ],
+                showScore: true,
+                score: "85/100",
+                stars: 3,
+                buttonText: "Atividade Concluída",
+                buttonType: "completed",
+                status: "completed"
+            },
+            2: {
+                title: "Comportamento Adequado em Viagens",
+                description: "Descobre as melhores práticas para ser um passageiro exemplar durante as viagens de transporte público. Aprende sobre respeito, cortesia e responsabilidade.",
+                tag: "Português",
+                tagClass: "portugues",
+                objectives: [
+                    "Regras de comportamento durante a viagem",
+                    "Respeito pelos outros passageiros",
+                    "Cuidado com os espaços públicos"
+                ],
+                showScore: true,
+                score: "92/100",
+                stars: 4,
+                buttonText: "Atividade Concluída",
+                buttonType: "completed",
+                status: "completed"
+            },
+            3: {
+                title: "Situações de Emergência",
+                description: "O que fazer em caso de emergência durante uma viagem. Aprende os procedimentos corretos e mantém a calma em situações inesperadas.",
+                tag: "Português",
+                tagClass: "portugues",
+                objectives: [
+                    "Procedimentos em caso de emergência",
+                    "Como manter a calma",
+                    "Comunicação com o condutor"
+                ],
+                showScore: true,
+                score: "78/100",
+                stars: 3,
+                buttonText: "Atividade Concluída",
+                buttonType: "completed",
+                status: "completed"
+            },
+            4: {
+                title: "Equipamentos de Proteção",
+                description: "Conhece os diferentes equipamentos de proteção e segurança disponíveis nos transportes públicos e aprende como utilizá-los corretamente para garantir uma viagem segura.",
+                tag: "Matemática",
+                tagClass: "matematica",
+                objectives: [
+                    "Como usar cintos de segurança corretamente",
+                    "Utilização das barras de apoio",
+                    "Equipamentos de emergência disponíveis"
+                ],
+                showScore: false,
+                score: "",
+                stars: 0,
+                buttonText: "Ver Atividade",
+                buttonType: "view",
+                status: "next"
+            },
+            5: {
+                title: "Regras de Circulação Pedonal",
+                description: "Como circular em segurança nas estações e paragens. Aprende a mover-te com segurança em espaços públicos de transporte.",
+                tag: "Matemática",
+                tagClass: "matematica",
+                objectives: [
+                    "Sinais nas estações e paragens",
+                    "Navegação segura em espaços públicos",
+                    "Distância de segurança dos veículos"
+                ],
+                showScore: false,
+                score: "",
+                stars: 0,
+                buttonText: "Bloqueada",
+                buttonType: "locked",
+                status: "locked"
+            },
+            6: {
+                title: "Comunicação com Condutores",
+                description: "Como comunicar de forma respeitosa e eficaz com os condutores. Aprende a pedir informação e reportar problemas adequadamente.",
+                tag: "Matemática",
+                tagClass: "matematica",
+                objectives: [
+                    "Como pedir informação ao condutor",
+                    "Reportar problemas ou emergências",
+                    "Comunicação respeitosa e clara"
+                ],
+                showScore: false,
+                score: "",
+                stars: 0,
+                buttonText: "Bloqueada",
+                buttonType: "locked",
+                status: "locked"
+            },
+            7: {
+                title: "Segurança Pessoal em Viagens",
+                description: "Protege os teus pertences e mantém-te seguro durante as viagens. Aprende estratégias para garantir a tua segurança pessoal.",
+                tag: "Português",
+                tagClass: "portugues",
+                objectives: [
+                    "Proteção de pertences pessoais",
+                    "Atenção ao ambiente",
+                    "Identificação de situações suspeitas"
+                ],
+                showScore: false,
+                score: "",
+                stars: 0,
+                buttonText: "Bloqueada",
+                buttonType: "locked",
+                status: "locked"
+            },
+            8: {
+                title: "Avaliação Final de Segurança",
+                description: "Testa todos os conhecimentos adquiridos no percurso de aprendizagem sobre segurança no transporte público.",
+                tag: "Matemática",
+                tagClass: "matematica",
+                objectives: [
+                    "Revisão de todos os conceitos",
+                    "Aplicação prática dos conhecimentos",
+                    "Avaliação final de competências"
+                ],
+                showScore: false,
+                score: "",
+                stars: 0,
+                buttonText: "Bloqueada",
+                buttonType: "locked",
+                status: "locked"
+            }
+        };
+
+        // Função para atualizar a barra de progresso
+        function updateProgress() {
+            const progressFill = document.querySelector('.regras-progress-bar-fill');
+            const progressText = document.querySelector('.regras-progress-text');
+            const percentage = (activitiesState.progress.completed / activitiesState.progress.total) * 100;
+            
+            if (progressFill) {
+                progressFill.style.width = `${percentage}%`;
+            }
+            
+            if (progressText) {
+                progressText.textContent = `${activitiesState.progress.completed} de ${activitiesState.progress.total} atividades concluídas`;
+            }
+        }
+
+        // Função para atualizar o card de detalhes
+        function updateActivityDetails(activityId) {
+            const data = activitiesData[activityId];
+            if (!data) {
+                console.warn(`Dados não encontrados para atividade ${activityId}`);
+                return;
+            }
+
+            // Atualizar título
+            const titleElement = document.querySelector('.regras-detail-title');
+            if (titleElement) titleElement.textContent = data.title;
+            
+            // Atualizar tag
+            const badge = document.getElementById('regras-detail-tag');
+            if (badge) {
+                badge.textContent = data.tag;
+                badge.className = `regras-activity-tag ${data.tagClass}`;
+            }
+            
+            // Atualizar descrição
+            const descElement = document.getElementById('regras-detail-description');
+            if (descElement) descElement.textContent = data.description;
+            
+            // Atualizar objetivos de aprendizagem
+            const learningList = document.getElementById('regras-learning-list');
+            if (learningList) {
+                learningList.innerHTML = '';
+                if (data.objectives && data.objectives.length > 0) {
+                    data.objectives.forEach(obj => {
+                        const li = document.createElement('li');
+                        li.className = 'regras-learning-item';
+                        li.innerHTML = `
+                            <div class="regras-learning-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="10" viewBox="0 0 14 10" fill="none">
+                                    <path d="M13.7063 0.292969C14.0969 0.683594 14.0969 1.31797 13.7063 1.70859L5.70627 9.70859C5.31565 10.0992 4.68127 10.0992 4.29065 9.70859L0.290649 5.70859C-0.0999756 5.31797 -0.0999756 4.68359 0.290649 4.29297C0.681274 3.90234 1.31565 3.90234 1.70627 4.29297L5.00002 7.58359L12.2938 0.292969C12.6844 -0.0976562 13.3188 -0.0976562 13.7094 0.292969H13.7063Z" fill="#22C55E"/>
+                                </svg>
+                            </div>
+                            <p class="regras-learning-text">${obj}</p>
+                        `;
+                        learningList.appendChild(li);
+                    });
+                }
+            }
+            
+            // Atualizar seção de pontuação
+            const scoreSection = document.getElementById('regras-score-section');
+            if (scoreSection) {
+                if (data.showScore && data.stars > 0) {
+                    scoreSection.style.display = 'block';
+                    const starsContainer = document.getElementById('regras-score-stars');
+                    if (starsContainer) {
+                        starsContainer.innerHTML = '';
+                        for (let i = 0; i < data.stars; i++) {
+                            const starHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="16" viewBox="0 0 17 16" fill="none"><path d="M9.14864 0.5625C8.98301 0.21875 8.63301 0 8.24864 0C7.86426 0 7.51739 0.21875 7.34864 0.5625L5.33926 4.69688L0.851764 5.35938C0.476764 5.41563 0.164264 5.67812 0.0486389 6.0375C-0.0669861 6.39687 0.0267638 6.79375 0.295514 7.05937L3.55176 10.2812L2.78301 14.8344C2.72051 15.2094 2.87676 15.5906 3.18614 15.8125C3.49551 16.0344 3.90489 16.0625 4.24239 15.8844L8.25176 13.7437L12.2611 15.8844C12.5986 16.0625 13.008 16.0375 13.3174 15.8125C13.6268 15.5875 13.783 15.2094 13.7205 14.8344L12.9486 10.2812L16.2049 7.05937C16.4736 6.79375 16.5705 6.39687 16.4518 6.0375C16.333 5.67812 16.0236 5.41563 15.6486 5.35938L11.158 4.69688L9.14864 0.5625Z" fill="#FFD300"/></svg>';
+                            starsContainer.insertAdjacentHTML('beforeend', starHTML);
+                        }
+                    }
+                    const scoreValue = document.getElementById('regras-score-value');
+                    if (scoreValue) scoreValue.textContent = data.score;
+                } else {
+                    scoreSection.style.display = 'none';
+                }
+            }
+            
+            // Função auxiliar para atualizar botão de lista do card de detalhes
+            function updateListButton(button) {
+                if (!button) return;
+                
+                const isInList = activitiesState.inList.includes(activityId);
+                
+                if (data.buttonType === 'locked') {
+                    button.style.display = 'none';
+                } else {
+                    button.style.display = 'inline-flex';
+                    if (isInList || data.status === 'completed') {
+                        button.classList.add('ativo');
+                    } else {
+                        button.classList.remove('ativo');
+                    }
+                }
+            }
+
+            // Função auxiliar para atualizar botão de lista do header
+            function updateHeaderListButton(button) {
+                if (!button) return;
+                
+                const isInListHeader = activitiesState.inListHeader.includes(activityId);
+                
+                if (data.buttonType === 'locked') {
+                    button.style.display = 'none';
+                } else {
+                    button.style.display = 'inline-flex';
+                    if (isInListHeader || data.status === 'completed') {
+                        button.classList.add('ativo');
+                    } else {
+                        button.classList.remove('ativo');
+                    }
+                }
+            }
+
+            // Atualizar botão "Na minha lista" no card de detalhes
+            const listButton = document.getElementById('regras-list-btn');
+            updateListButton(listButton);
+            
+            // Atualizar botão "Na minha lista" no header (independente)
+            const headerListButton = document.getElementById('regras-header-list-btn');
+            updateHeaderListButton(headerListButton);
+            
+            // Atualizar botão de ação
+            const actionButton = document.getElementById('regras-action-button');
+            if (actionButton) {
+                actionButton.innerHTML = '';
+                actionButton.onclick = null;
+                
+                if (data.buttonType === 'view') {
+                    actionButton.className = 'regras-action-button regras-view-button';
+                    actionButton.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 12 14" fill="none">
+                            <path d="M2.28125 0.220552C1.81875 -0.0638228 1.2375 -0.0731978 0.765625 0.192427C0.29375 0.458052 0 0.958052 0 1.5018V12.5018C0 13.0456 0.29375 13.5456 0.765625 13.8112C1.2375 14.0768 1.81875 14.0643 2.28125 13.7831L11.2812 8.28305C11.7281 8.01118 12 7.5268 12 7.0018C12 6.4768 11.7281 5.99555 11.2812 5.72055L2.28125 0.220552Z" fill="black"/>
+                        </svg>
+                        <span>${data.buttonText}</span>
+                    `;
+                    actionButton.onclick = function() {
+                        window.location.href = '/dash/atividades/detalhes/1';
+                    };
+                } else if (data.buttonType === 'locked') {
+                    actionButton.className = 'regras-action-button regras-locked-button';
+                    actionButton.style.opacity = '0.6';
+                    actionButton.style.cursor = 'not-allowed';
+                    actionButton.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M6.66675 9.16667V5.83333C6.66675 4.94928 7.01794 4.10143 7.64306 3.47631C8.26818 2.85119 9.11603 2.5 10.0001 2.5C10.8841 2.5 11.732 2.85119 12.3571 3.47631C12.9822 4.10143 13.3334 4.94928 13.3334 5.83333V9.16667M4.16675 10.8333C4.16675 10.3913 4.34234 9.96738 4.6549 9.65482C4.96746 9.34226 5.39139 9.16667 5.83341 9.16667H14.1667C14.6088 9.16667 15.0327 9.34226 15.3453 9.65482C15.6578 9.96738 15.8334 10.3913 15.8334 10.8333V15.8333C15.8334 16.2754 15.6578 16.6993 15.3453 17.0118C15.0327 17.3244 14.6088 17.5 14.1667 17.5H5.83341C5.39139 17.5 4.96746 17.3244 4.6549 17.0118C4.34234 16.6993 4.16675 16.2754 4.16675 15.8333V10.8333Z" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>${data.buttonText}</span>
+                    `;
+                } else {
+                    actionButton.className = 'regras-action-button';
+                    actionButton.style.opacity = '1';
+                    actionButton.style.cursor = 'default';
+                    actionButton.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M16.6667 5L7.50008 14.1667L3.33341 10" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>${data.buttonText}</span>
+                    `;
+                }
+            }
+        }
+
+        // Função para toggle "Na minha lista" do card de detalhes
+        function toggleInList(activityId) {
+            const index = activitiesState.inList.indexOf(activityId);
+            if (index > -1) {
+                activitiesState.inList.splice(index, 1);
+            } else {
+                activitiesState.inList.push(activityId);
+            }
+        }
+
+        // Função para toggle "Na minha lista" do header
+        function toggleInListHeader(activityId) {
+            const index = activitiesState.inListHeader.indexOf(activityId);
+            if (index > -1) {
+                activitiesState.inListHeader.splice(index, 1);
+            } else {
+                activitiesState.inListHeader.push(activityId);
+            }
+        }
+
+        // Função para animar o toggle do botão "Na minha lista" - simplificada (CSS cuida da animação)
+        function animateListButtonToggle(button, isAdding) {
+            if (!button) return;
+            
+            // Toggle da classe ativo (o CSS cuida da animação)
+            if (isAdding) {
+                button.classList.add('ativo');
+            } else {
+                button.classList.remove('ativo');
+            }
+        }
+
+        // Inicialização quando o DOM estiver pronto
+        document.addEventListener('DOMContentLoaded', function() {
+            // Atualizar progresso inicial
+            updateProgress();
+            
+            // Ativar item da lista ao clicar
+            document.querySelectorAll('.regras-activity-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const activityId = parseInt(this.getAttribute('data-activity'));
+                    const data = activitiesData[activityId];
+                    
+                    // Se a atividade estiver bloqueada, não fazer nada ou mostrar mensagem
+                    if (data && data.status === 'locked') {
+                        return; // Não permite clicar em atividades bloqueadas
+                    }
+                    
+                    // Remover active de todos
+                    document.querySelectorAll('.regras-activity-item').forEach(i => i.classList.remove('active'));
+                    // Adicionar active ao clicado
+                    this.classList.add('active');
+                    
+                    // Atualizar detalhes
+                    updateActivityDetails(activityId);
+                });
+            });
+
+            // Event listener para o botão "Na minha lista" no card de detalhes
+            const listButton = document.getElementById('regras-list-btn');
+            if (listButton) {
+                listButton.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const activeItem = document.querySelector('.regras-activity-item.active');
+                    if (activeItem) {
+                        const activityId = parseInt(activeItem.getAttribute('data-activity'));
+                        const data = activitiesData[activityId];
+                        if (data && data.status !== 'locked') {
+                            const isCurrentlyInList = activitiesState.inList.includes(activityId);
+                            const isAdding = !isCurrentlyInList;
+                            
+                            // Atualizar estado apenas do card de detalhes
+                            toggleInList(activityId);
+                            
+                            // Atualizar botão (o CSS cuida da animação)
+                            updateListButton(this);
+                        }
+                    }
+                });
+            }
+
+            // Event listener para o botão "Na minha lista" no header (independente)
+            const headerListButton = document.getElementById('regras-header-list-btn');
+            if (headerListButton) {
+                headerListButton.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const activeItem = document.querySelector('.regras-activity-item.active');
+                    if (activeItem) {
+                        const activityId = parseInt(activeItem.getAttribute('data-activity'));
+                        const data = activitiesData[activityId];
+                        if (data && data.status !== 'locked') {
+                            const isCurrentlyInListHeader = activitiesState.inListHeader.includes(activityId);
+                            const isAdding = !isCurrentlyInListHeader;
+                            
+                            // Atualizar estado apenas do header
+                            toggleInListHeader(activityId);
+                            
+                            // Atualizar botão (o CSS cuida da animação)
+                            updateHeaderListButton(this);
+                        }
+                    }
+                });
+            }
+            
+            // Inicializar com a primeira atividade
+            updateActivityDetails(1);
+        });
+    </script>
+</body>
+
+</html>

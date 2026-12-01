@@ -1,0 +1,684 @@
+/* ============================================================================
+   atividade-preview.css
+   ----------------------------------------------------------------------------
+   Estilos do componente reutilizavel `MpAtividadePreview` (botao "olho" + modal
+   de pre-visualizacao de atividade).
+
+   Originalmente embebido em `assets/css/professores-minhas-atividades.css`;
+   extraido para permitir reuso em qualquer pagina que inclua o partial
+   `templates/partials/atividade-preview-modal.html.twig`.
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   Botao "olho" — posicionado dentro de items de lista que tenham
+   `position: relative`. Visibilidade controlada por data-visible-on:
+     - "hover"  (default): aparece em hover/focus-within do item pai.
+     - "always": sempre visivel (variante legada usada no percurso).
+   ---------------------------------------------------------------------------- */
+.prof-modal-percurso__eye {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #6b7280;
+    opacity: 0;
+    transition: opacity 160ms ease, background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    cursor: pointer;
+    padding: 0;
+    line-height: 0;
+    z-index: 2;
+}
+
+.prof-modal-percurso__eye svg {
+    pointer-events: none;
+}
+
+/* Variante "always": sempre visivel (caso uso no percurso). */
+.prof-modal-percurso__eye[data-visible-on="always"] {
+    opacity: 1;
+}
+
+/* Containers conhecidos que mostram o olho em hover/focus.
+   Adicionar aqui novos containers sempre que se plugar o componente em mais
+   uma pagina. */
+.prof-modal-percurso__item:hover .prof-modal-percurso__eye,
+.prof-modal-percurso__item:focus-within .prof-modal-percurso__eye,
+.prof-modal-percurso__selected-item:hover .prof-modal-percurso__eye,
+.prof-modal-percurso__selected-item:focus-within .prof-modal-percurso__eye,
+.prof-modal-atribuir__item:hover .prof-modal-percurso__eye,
+.prof-modal-atribuir__item:focus-within .prof-modal-percurso__eye,
+.prof-modal-percurso__eye:focus-visible {
+    opacity: 1;
+}
+
+.prof-modal-percurso__eye:hover {
+    background: #fef3c7;
+    color: #ca8a04;
+    border-color: #fde68a;
+}
+
+.prof-modal-percurso__eye:active {
+    transform: translateY(-50%) scale(0.94);
+}
+
+.prof-modal-percurso__eye:focus-visible {
+    outline: 2px solid #f59e0b;
+    outline-offset: 2px;
+}
+
+@media (hover: none) {
+    .prof-modal-percurso__eye {
+        opacity: 0.55;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prof-modal-percurso__eye {
+        transition: none;
+    }
+}
+
+/* Painel de ordem do percurso (sortable): garante position relative para o
+   olho posicionado em absolute, e desloca o olho para evitar o botao remover. */
+.prof-modal-percurso__selected-item {
+    position: relative;
+}
+.prof-modal-percurso__selected-item .prof-modal-percurso__eye {
+    right: 44px;
+}
+
+/* No item da lista "Atribuir atividade" ha um checkbox a esquerda e padding
+   confortavel; deslocamos um pouco para nao colidir com o texto longo. */
+.prof-modal-atribuir__item {
+    position: relative;
+}
+.prof-modal-atribuir__item .prof-modal-percurso__eye {
+    right: 12px;
+}
+/* Garante que o titulo/meta nao passe por baixo do olho. */
+.prof-modal-atribuir__item:hover .prof-modal-atribuir__item-title,
+.prof-modal-atribuir__item:focus-within .prof-modal-atribuir__item-title {
+    padding-right: 36px;
+}
+
+html[data-mp-theme="dark"] .prof-modal-percurso__eye {
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .prof-modal-percurso__eye:hover {
+    background: rgba(202, 138, 4, 0.16);
+    color: #fde68a;
+    border-color: rgba(253, 230, 138, 0.32);
+}
+
+/* ============================================================================
+   Modal de pre-visualizacao de atividade
+   Espelha a identidade visual de `.prof-modal-percurso`:
+   - cabecalho com pictograma amarelo (#fff7d6) 44x44
+   - tipografia Inter, sem uppercase nos titulos
+   - botoes da paleta (amarelo #ffd700 + branco com borda)
+   - banner 16:9 opcional (so quando ha imagem_principal)
+   ============================================================================ */
+
+.prof-modal-preview .modal-content {
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    overflow: hidden;
+    background: #fff;
+}
+
+.prof-modal-preview__header {
+    padding: 18px 22px;
+    border-bottom: 1px solid #eef0f3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.prof-modal-preview__identidade {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.prof-modal-preview__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #fff7d6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #ca8a04;
+}
+
+.prof-modal-preview__icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.prof-modal-preview__title {
+    font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #111827;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.prof-modal-preview__subtitle {
+    font-size: 0.82rem;
+    color: #6b7280;
+    margin: 2px 0 0;
+}
+
+.prof-modal-preview__body {
+    padding: 18px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.prof-modal-preview__banner {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 200px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff7d6;
+    flex-shrink: 0;
+}
+
+.prof-modal-preview__banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.prof-modal-preview__lead {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.prof-modal-preview__nome {
+    font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #111827;
+    margin: 0;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.prof-modal-preview__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.prof-modal-preview__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fff7d6;
+    color: #92400e;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.prof-modal-preview__chip i {
+    font-size: 0.72rem;
+    opacity: 0.8;
+}
+
+/* Chip de disciplina: cores oficiais (mesma paleta das classes .disciplina-* de respostas.css). */
+.prof-modal-preview__chip.disciplina-portugues   { background: #DBEAFE; color: #1E40AF; }
+.prof-modal-preview__chip.disciplina-matematica  { background: #DCFCE1; color: #007D08; }
+.prof-modal-preview__chip.disciplina-visual      { background: #EDE9FE; color: #6B21A8; }
+.prof-modal-preview__chip.disciplina-fisica      { background: #FAEDFF; color: #AC21A0; }
+.prof-modal-preview__chip.disciplina-ingles      { background: #DCFFFF; color: #05888F; }
+.prof-modal-preview__chip.disciplina-historia    { background: #FEF3C7; color: #92400E; }
+.prof-modal-preview__chip.disciplina-ciencias    { background: #FCE7F3; color: #9F1239; }
+.prof-modal-preview__chip.disciplina-tecnologica { background: #E0E7FF; color: #3730A3; }
+.prof-modal-preview__chip.disciplina-musical     { background: #FED7AA; color: #9A3412; }
+
+/* Chips secundarios: menos peso visual para criar hierarquia. */
+.prof-modal-preview__chip--ano {
+    background: #f1f5f9;
+    color: #475569;
+}
+.prof-modal-preview__chip--prof {
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #e5e7eb;
+}
+
+.prof-modal-preview__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.prof-modal-preview__skeleton .ph-line {
+    height: 14px;
+    background: #f3f4f6;
+    border-radius: 6px;
+    animation: prof-modal-preview-ph 1.2s infinite ease-in-out;
+}
+
+.prof-modal-preview__skeleton .ph-line.short {
+    width: 60%;
+}
+
+.prof-modal-preview__skeleton .ph-block {
+    height: 80px;
+    background: #f8fafc;
+    border-radius: 12px;
+    animation: prof-modal-preview-ph 1.2s infinite ease-in-out;
+}
+
+@keyframes prof-modal-preview-ph {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prof-modal-preview__skeleton .ph-line,
+    .prof-modal-preview__skeleton .ph-block {
+        animation: none;
+    }
+}
+
+.prof-modal-preview__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.prof-modal-preview__section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.prof-modal-preview__section-title {
+    font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #374151;
+    text-transform: none;
+    letter-spacing: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.prof-modal-preview__section-title i {
+    color: #ca8a04;
+    font-size: 0.88rem;
+}
+
+.prof-modal-preview__count {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #9ca3af;
+    margin-left: 2px;
+}
+
+.prof-modal-preview__resumo {
+    background: #fafafa;
+    border: 1px solid #f1f5f9;
+    border-radius: 12px;
+    padding: 12px 14px;
+    max-height: 360px;
+    overflow: auto;
+    color: #374151;
+    line-height: 1.55;
+    font-size: 0.95rem;
+}
+
+.prof-modal-preview__resumo img,
+.prof-modal-preview__resumo video {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+.prof-modal-preview__resumo--empty {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #6b7280;
+    font-style: normal;
+    background: #fafafa;
+    border: 1px dashed #e5e7eb;
+    padding: 14px 16px;
+}
+.prof-modal-preview__resumo--empty i {
+    color: #cbd5e1;
+    font-size: 1rem;
+}
+
+.prof-modal-preview__empty {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 22px 18px;
+    border: 1px dashed #e5e7eb;
+    border-radius: 14px;
+    background: #fafafa;
+    color: #374151;
+}
+.prof-modal-preview__empty-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #fff7d6;
+    color: #92400e;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+.prof-modal-preview__empty-title {
+    margin: 0 0 4px 0;
+    font-weight: 800;
+    font-size: 1rem;
+    color: #111827;
+}
+.prof-modal-preview__empty-desc {
+    margin: 0 0 12px 0;
+    color: #6b7280;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+.prof-modal-preview__empty-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.prof-modal-preview__empty-btn {
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #111827;
+    border-radius: 12px;
+    padding: 9px 14px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.prof-modal-preview__empty-btn:hover,
+.prof-modal-preview__empty-btn:focus-visible {
+    background: #f9fafb;
+    border-color: #d1d5db;
+    outline: none;
+}
+.prof-modal-preview__empty-btn--primary {
+    background: #FCD34D;
+    border-color: #FCD34D;
+}
+.prof-modal-preview__empty-btn--primary:hover,
+.prof-modal-preview__empty-btn--primary:focus-visible {
+    background: #fbbf24;
+    border-color: #fbbf24;
+}
+
+.prof-modal-preview__perguntas,
+.prof-modal-preview__anexos {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: #1f2937;
+    font-size: 0.95rem;
+}
+
+.prof-modal-preview__perguntas li,
+.prof-modal-preview__anexos li {
+    margin: 4px 0;
+}
+
+.prof-modal-preview__perguntas li + li {
+    margin-top: 6px;
+}
+
+.prof-modal-preview__anexo-meta {
+    color: #6b7280;
+    font-size: 0.82rem;
+    margin-left: 6px;
+}
+
+.prof-modal-preview__alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff7d6;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 0;
+    font-size: 0.92rem;
+}
+
+.prof-modal-preview__alert i {
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.prof-modal-preview__footer {
+    padding: 14px 22px;
+    border-top: 1px solid #eef0f3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.prof-modal-preview__footer--solo {
+    justify-content: flex-end;
+}
+
+.prof-modal-preview__btn-abrir,
+.prof-modal-preview__btn-selecionar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    font-weight: 700;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    line-height: 1.2;
+}
+
+/* Fallback de cor: quando o consumidor nao tem as classes
+   `prof-modal-percurso__btn-*` carregadas (e.g. fora dos templates de
+   percurso), garantimos uma estetica minima coerente. */
+.prof-modal-preview__btn-abrir {
+    background: #fff;
+    color: #111827;
+    border: 1px solid #e5e7eb;
+    text-decoration: none;
+}
+.prof-modal-preview__btn-abrir:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+    color: #111827;
+}
+.prof-modal-preview__btn-selecionar {
+    background: #FCD34D;
+    color: #0f172a;
+    border: 1px solid #FCD34D;
+}
+.prof-modal-preview__btn-selecionar:hover {
+    background: #fbbf24;
+    border-color: #fbbf24;
+}
+
+.prof-modal-preview__btn-selecionar.is-remover {
+    background: #fff;
+    border: 1px solid var(--bs-danger, #dc3545);
+    color: var(--bs-danger, #dc3545);
+}
+
+.prof-modal-preview__btn-selecionar.is-remover:hover {
+    background: var(--bs-danger, #dc3545);
+    color: #fff;
+}
+
+/* Empilhar 2+ modais Bootstrap: o preview deve aparecer sempre por cima de
+   qualquer modal externo (e.g. "Atribuir atividade", "Criar percurso"). Usamos
+   uma regra ESTÁTICA aplicada à classe identificadora `.prof-modal-preview`,
+   independente da ordem dos elementos no DOM (o `~` original dependia da ordem).
+   O backdrop do preview é elevado dinamicamente em JS (bumpZIndexIfStacked) —
+   ver assets/js/atividade-preview.js. */
+.prof-modal-preview.modal {
+    z-index: 1080;
+}
+
+@media (max-width: 575.98px) {
+    .prof-modal-preview__header,
+    .prof-modal-preview__body,
+    .prof-modal-preview__footer {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    .prof-modal-preview__title { font-size: 1rem; }
+    .prof-modal-preview__nome { font-size: 1.05rem; }
+    .prof-modal-preview__footer {
+        justify-content: stretch;
+    }
+    .prof-modal-preview__footer .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}
+
+html[data-mp-theme="dark"] .prof-modal-preview .modal-content {
+    background: #0f172a;
+    color: #e2e8f0;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__header,
+html[data-mp-theme="dark"] .prof-modal-preview__footer {
+    border-color: #1e293b;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__title,
+html[data-mp-theme="dark"] .prof-modal-preview__nome {
+    color: #f1f5f9;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__subtitle,
+html[data-mp-theme="dark"] .prof-modal-preview__section-title,
+html[data-mp-theme="dark"] .prof-modal-preview__anexo-meta,
+html[data-mp-theme="dark"] .prof-modal-preview__count {
+    color: #94a3b8;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__resumo {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__resumo--empty {
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__resumo--empty i {
+    color: #475569;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__empty {
+    background: #1e293b;
+    border-color: #475569;
+    color: #cbd5e1;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__empty-icon {
+    background: rgba(202, 138, 4, 0.16);
+    color: #fde68a;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__empty-title { color: #f1f5f9; }
+html[data-mp-theme="dark"] .prof-modal-preview__empty-desc  { color: #94a3b8; }
+html[data-mp-theme="dark"] .prof-modal-preview__empty-btn {
+    background: #334155;
+    border-color: #64748b;
+    color: #e2e8f0;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__empty-btn:hover,
+html[data-mp-theme="dark"] .prof-modal-preview__empty-btn:focus-visible {
+    background: #475569;
+    border-color: #94a3b8;
+    color: #f8fafc;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__empty-btn--primary {
+    background: #facc15;
+    border-color: #facc15;
+    color: #0f172a;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__empty-btn--primary:hover,
+html[data-mp-theme="dark"] .prof-modal-preview__empty-btn--primary:focus-visible {
+    background: #eab308;
+    border-color: #eab308;
+    color: #0f172a;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__icon {
+    background: rgba(202, 138, 4, 0.16);
+    color: #fde68a;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__chip {
+    background: rgba(202, 138, 4, 0.16);
+    color: #fde68a;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__chip.disciplina-portugues   { background: rgba(59, 130, 246, 0.18);  color: #bfdbfe; }
+html[data-mp-theme="dark"] .prof-modal-preview__chip.disciplina-matematica  { background: rgba(34, 197, 94, 0.18);   color: #bbf7d0; }
+html[data-mp-theme="dark"] .prof-modal-preview__chip.disciplina-visual      { background: rgba(168, 85, 247, 0.18);  color: #e9d5ff; }
+html[data-mp-theme="dark"] .prof-modal-preview__chip.disciplina-fisica      { background: rgba(217, 70, 239, 0.18);  color: #f5d0fe; }
+html[data-mp-theme="dark"] .prof-modal-preview__chip.disciplina-ingles      { background: rgba(20, 184, 166, 0.18);  color: #99f6e4; }
+html[data-mp-theme="dark"] .prof-modal-preview__chip.disciplina-historia    { background: rgba(202, 138, 4, 0.18);   color: #fde68a; }
+html[data-mp-theme="dark"] .prof-modal-preview__chip.disciplina-ciencias    { background: rgba(244, 114, 182, 0.18); color: #fbcfe8; }
+html[data-mp-theme="dark"] .prof-modal-preview__chip.disciplina-tecnologica { background: rgba(99, 102, 241, 0.18);  color: #c7d2fe; }
+html[data-mp-theme="dark"] .prof-modal-preview__chip.disciplina-musical     { background: rgba(249, 115, 22, 0.18);  color: #fed7aa; }
+html[data-mp-theme="dark"] .prof-modal-preview__chip--ano {
+    background: rgba(148, 163, 184, 0.16);
+    color: #cbd5e1;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__chip--prof {
+    background: transparent;
+    color: #cbd5e1;
+    border-color: #334155;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__banner {
+    background: rgba(202, 138, 4, 0.16);
+}
+html[data-mp-theme="dark"] .prof-modal-preview__perguntas,
+html[data-mp-theme="dark"] .prof-modal-preview__anexos {
+    color: #e2e8f0;
+}
+html[data-mp-theme="dark"] .prof-modal-preview__alert {
+    background: rgba(202, 138, 4, 0.16);
+    color: #fde68a;
+    border-color: rgba(253, 230, 138, 0.32);
+}
+html[data-mp-theme="dark"] .prof-modal-preview__skeleton .ph-line,
+html[data-mp-theme="dark"] .prof-modal-preview__skeleton .ph-block {
+    background: #1e293b;
+}

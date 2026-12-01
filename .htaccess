@@ -1,0 +1,58 @@
+RewriteEngine On
+
+# Sem listagem de pastas; raiz usa o front controller
+Options -Indexes
+DirectoryIndex index.php
+
+# --- Segurança: bloquear segredos e código (antes de servir ficheiros -f) ---
+<IfModule mod_authz_core.c>
+    <FilesMatch "(^\.env|^\.env\.|env\.example$|^\.git|composer\.(json|lock)$|bootstrap\.php|routes\.php$)">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(^\.env|^\.env\.|env\.example$|^\.git|composer\.(json|lock)$|bootstrap\.php|routes\.php$)">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+RewriteRule (^|/)\.env(\.|$) - [F,L]
+RewriteRule (^|/)env\.example$ - [F,L]
+RewriteRule ^(?:vendor|src|controllers|sql|storage|templates|scripts|tools|examples|demo|json)(?:/|$) - [F,L]
+
+php_flag log_errors On
+
+# Configurações de memória e tempo
+php_value memory_limit 256M
+php_value max_execution_time 300
+php_value max_input_time 300
+
+# Configurações de upload
+php_value upload_max_filesize 10M
+php_value post_max_size 10M
+
+# Headers CORS
+Header always set Access-Control-Allow-Origin "*"
+Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+Header always set Access-Control-Allow-Headers "X-Requested-With, Content-Type, Accept, Origin, Authorization"
+
+# Tratamento de requisições OPTIONS (preflight)
+RewriteCond %{REQUEST_METHOD} OPTIONS
+RewriteRule ^(.*)$ index.php [R=200,L]
+
+# Só listagem em /dash/ → home; o resto mantém 404 / fluxo normal
+RewriteCond %{REQUEST_URI} ^/dash/?$
+RewriteRule ^ / [R=302,L]
+
+# Permite que arquivos existentes sejam servidos diretamente
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^(.*)$ - [L]
+
+# Permite que diretórios existentes sejam servidos diretamente
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^(.*)$ - [L]
+
+# Redireciona todas as requisições para index.php (exceto arquivos e diretórios existentes)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]

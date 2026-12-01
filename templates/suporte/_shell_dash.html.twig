@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ pageTitle|default('Ajuda e Suporte') }} - Mini Passageiros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/ajuda-suporte.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+</head>
+
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+            <div class="main-content-wrapper">
+                <div class="main-miolo mp-support-page{% if docPage|default(false) %} mp-support-page--doc{% endif %}">
+                    <div class="mp-support-container{% if docPage|default(false) %} mp-support-page--doc{% endif %}">
+                        <div class="mp-support-main{% if docPage|default(false) %} mp-support-main--doc{% endif %}{% if supportMainNarrow|default(false) %} mp-support-main--narrow{% endif %}">
+                            {% include 'suporte/_back_link.html.twig' %}
+                            {% block support_content %}{% endblock %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% if layout|default('dash') == 'dash' %}
+    {% include 'suporte/_reportar_modal.html.twig' %}
+    {% endif %}
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/home.js"></script>
+    {% if layout|default('dash') == 'dash' %}
+    <script src="/assets/js/reportar-problema.js"></script>
+    {% endif %}
+    {% block support_scripts %}{% endblock %}
+</body>
+
+</html>

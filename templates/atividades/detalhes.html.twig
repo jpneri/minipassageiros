@@ -1,0 +1,2915 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Mini Passageiros</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/atividade_detalhes.css?v=20260527d">
+    <link rel="stylesheet" href="/assets/css/dash-skeleton.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    {% include '_mp_ca_dialog_assets.html.twig' %}
+    {% if painel_tipo_usuario() == 'professor' %}
+    <link rel="stylesheet" href="/assets/css/professores-aluno-perfil.css?v=20260609-rascunho">
+    {% endif %}
+    {% if painel_tipo_usuario() == 'professor' and professorEhDonoAtividade %}
+    <link rel="stylesheet" href="/assets/css/respostas.css">
+    <link rel="stylesheet" href="/assets/css/atividade-detalhes-kebab.css?v=20260611-1">
+    {% endif %}
+    <noscript><style>#atividade-detalhes-page-skeleton{display:none!important}</style></noscript>
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    <style>
+        .btn-wrapper {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .btn-lista {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background-color: #f5f5f5;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      font-size: 15px;
+      color: #333;
+      width: 48px;
+      height: 48px;
+      overflow: hidden;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    .btn-lista .icon-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 19px;
+      position: relative;
+      flex-shrink: 0;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .btn-lista .icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .icon-heart {
+      width: 20px;
+      height: 19px;
+      opacity: 1;
+    }
+
+    .icon-checkmark {
+      width: 14px;
+      height: 16px;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.8);
+    }
+
+    .btn-lista .icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Só rato/trackpad: evita :hover colado em touch (tablet/telemóvel) */
+    @media (hover: hover) and (pointer: fine) {
+      .btn-lista:hover {
+        background-color: var(--lista-btn-color, #10b981);
+        transition: all 0.3s ease;
+      }
+
+      .btn-lista:hover .icon-heart svg path {
+        stroke: white;
+        fill: white;
+        transition: stroke 0.3s ease, fill 0.3s ease;
+      }
+
+      .btn-lista.ativo:hover {
+        background-color: var(--lista-btn-color, #10b981);
+      }
+
+      .btn-lista.ativo:hover .icon-heart svg path {
+        stroke: transparent;
+        fill: transparent;
+      }
+    }
+
+    .btn-lista .icon-heart svg path {
+      stroke: #9CA3AF;
+      fill: transparent;
+      transition: stroke 0.3s ease, fill 0.3s ease;
+    }
+
+    .texto {
+      opacity: 0;
+      width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      font-weight: 500;
+      margin-left: 0;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+    }
+
+    .btn-lista.ativo {
+      border-radius: 12px;
+      border: 0 solid #E5E7EB;
+      background: var(--lista-btn-color, #10B981);
+      box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.05);
+      color: white;
+      width: 170px;
+      justify-content: flex-end;
+      flex-direction: row-reverse;
+      padding: 12px 18px;
+      gap: 8px;
+    }
+
+    .btn-lista.ativo .icon-heart {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.8);
+    }
+
+    .btn-lista.ativo .icon-checkmark {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .btn-lista.ativo .texto {
+      opacity: 1;
+      width: 118px;
+      margin-left: 0;
+      color: #FFF;
+      font-family: Inter;
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: normal;
+    }
+
+    .btn-lista.ativo .icon-container {
+      width: 14px;
+    }
+    </style>
+</head>
+
+<body{% if painel_tipo_usuario() == 'professor' %} class="portal-professor atividade-detalhes-page--professor" data-mp-professor-dono="{{ professorEhDonoAtividade ? '1' : '0' }}"{% endif %}>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <!-- Main Content Wrapper -->
+            <div class="main-content-wrapper-full-w ">
+
+
+                <!-- Main Miolo (Área Principal) -->
+                <div class="main-miolo atividade-detalhes-wrapper">
+                    <div id="atividade-detalhes-page-skeleton" class="atividade-detalhes-page-skel" aria-busy="true" aria-label="A carregar atividade">
+                        <div class="atividade-detalhes-page-skel__wrap" aria-hidden="true">
+                            <div class="atividade-detalhes-page-skel__main">
+                                <div class="atividade-detalhes-page-skel__hero">
+                                    <span class="mp-dash-skel atividade-detalhes-page-skel__thumb"></span>
+                                    <div class="atividade-detalhes-page-skel__hero-text">
+                                        <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                        <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                        <span class="mp-dash-skel mp-dash-skel--line" style="width:min(100%,280px)"></span>
+                                        <div class="mp-dash-skel-pills">
+                                            {% for sk in 1..4 %}<span class="mp-dash-skel mp-dash-skel--pill"></span>{% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="atividade-detalhes-page-skel__controls">
+                                    <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                    <div class="atividade-detalhes-page-skel__tabs">
+                                        {% for sk in 1..3 %}<span class="mp-dash-skel mp-dash-skel--pill"></span>{% endfor %}
+                                    </div>
+                                </div>
+                                <div class="atividade-detalhes-page-skel__body">
+                                    <span class="mp-dash-skel atividade-detalhes-page-skel__block"></span>
+                                    {% for sk in 1..6 %}<span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>{% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="atividade-detalhes-container">
+                        <!-- Left Content Area -->
+                        <div class="atividade-main-content">
+                            {# Banner Rascunho — visivel apenas para o professor dono quando a atividade esta em rascunho.
+                               Reforca a regra "Disponível só para si" e oferece atalho para publicar sem abrir o menu kebab. #}
+                            {% if painel_tipo_usuario() == 'professor' and professorEhDonoAtividade and atividade.eh_rascunho|default(0) %}
+                            <div class="atividade-rascunho-banner" role="status" aria-live="polite">
+                                <div class="atividade-rascunho-banner__main">
+                                    <i class="fas fa-eye-slash atividade-rascunho-banner__icon" aria-hidden="true"></i>
+                                    <div class="atividade-rascunho-banner__text">
+                                        <strong>Esta atividade está em rascunho</strong>
+                                        <span>Apenas o professor dono pode vê-la. Publique para tornar visível aos alunos atribuídos.</span>
+                                    </div>
+                                </div>
+                                <button type="button"
+                                        class="atividade-rascunho-banner__btn"
+                                        id="btn-atividade-rascunho-publicar"
+                                        data-atividade-id="{{ atividade.id|default(0) }}">
+                                    Publicar agora
+                                </button>
+                            </div>
+                            {% endif %}
+
+                            {# Banner de gating Aprender/Praticar — mostrado dinamicamente quando o
+                               servidor redireciona para cá com `?bloqueado=1&motivo=...` por causa
+                               de um bypass (URL directo, Ctrl+Click ou DevTools). Texto e CTA são
+                               preenchidos via JS no `DOMContentLoaded`. #}
+                            <div class="atividade-bloqueado-banner" id="atividade-bloqueado-banner" role="status" aria-live="polite" style="display: none;">
+                                <div class="atividade-bloqueado-banner__main">
+                                    <i class="fas fa-lock atividade-bloqueado-banner__icon" aria-hidden="true"></i>
+                                    <div class="atividade-bloqueado-banner__text">
+                                        <strong id="atividade-bloqueado-banner-titulo">Acesso bloqueado</strong>
+                                        <span id="atividade-bloqueado-banner-mensagem"></span>
+                                    </div>
+                                </div>
+                                <a href="#"
+                                   class="atividade-bloqueado-banner__btn"
+                                   id="atividade-bloqueado-banner-cta"
+                                   style="display: none;">
+                                </a>
+                            </div>
+
+                            <!-- Header Section with Illustration -->
+                            {% set tem_materia = atividade.materia|default('')|trim != '' %}
+                            {% set cor_placeholder_bg = tem_materia ? (atividade.cor_clara|default('#DCFCE1')) : '#E5E7EB' %}
+                            {% set cor_placeholder_materia = tem_materia ? (atividade.cor|default('#166534')) : '#4B5563' %}
+                            <div class="atividade-header-section">
+                                <div class="atividade-header-left">
+                                        {% set slugDisciplinaMiniatura = atividade.disciplina_slug|default(atividade.disciplinaSlug|default('default'))|replace({
+                                            'historia-e-geografia': 'historia-geografia',
+                                            'geografia-e-historia': 'historia-geografia'
+                                        }) %}
+                                        {% set placeholderMiniaturaDisciplina = '/assets/img/atividade_detalhe/atividades_miniaturas/' ~ slugDisciplinaMiniatura ~ '.svg' %}
+                                        {% set miniatura_crm = (atividade.miniatura_atividade ?? atividade.imagem_principal ?? '')|trim %}
+                                        {% set tem_foto_destaque = miniatura_crm != '' %}
+                                    <div class="atividade-illustration{{ tem_foto_destaque ? ' atividade-illustration--foto-destaque' : '' }}">
+                                        <img src="{{ tem_foto_destaque ? miniatura_crm|e('html_attr') : placeholderMiniaturaDisciplina|e('html_attr') }}" alt="Ilustração da atividade" class="atividade-miniatura-img">
+                                        <div class="atividade-miniatura-placeholder" role="img" aria-label="Destaque atividade" style="background-color: {{ cor_placeholder_bg|e('html') }}; --atividade-materia-cor: {{ cor_placeholder_materia|e('html') }};">
+                                            <span class="atividade-miniatura-placeholder__line">Destaque</span>
+                                            <span class="atividade-miniatura-placeholder__line">atividade</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="atividade-header-right">
+                                    <div class="atividade-header-content">
+                                        <div class="atividade-text-content">
+                                            <h1 class="atividade-main-title">
+                                                {{ atividade.titulo|default('Título da Atividade') }}
+                                                {% if painel_tipo_usuario() == 'professor' and professorEhDonoAtividade and atividade.eh_rascunho|default(0) %}
+                                                <span class="atividade-rascunho-chip" aria-label="Estado: Rascunho">
+                                                    <i class="fas fa-eye-slash" aria-hidden="true"></i>
+                                                    Rascunho
+                                                </span>
+                                                {% endif %}
+                                            </h1>
+                                            <p class="atividade-main-description">{{ atividade.descricao|default('Descrição da atividade') }}</p>
+                                        </div>
+                                        <!-- Metadata Box -->
+                                        <div class="atividade-metadata-box">
+                                            {% if atividade.materia %}
+                                            <span class="metadata-badge metadata-badge-green" style="background-color: {{ atividade.cor_clara }};color: {{ atividade.cor }};">{{ atividade.materia }}</span>
+                                            {% endif %}
+                                            {% if atividade.professor %}
+                                            <span class="metadata-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="14" viewBox="0 0 18 14" fill="none">
+                                                    <g clip-path="url(#clip0_282_6670)">
+                                                      <path d="M4.375 1.75C4.375 0.784766 5.15977 0 6.125 0H15.75C16.7152 0 17.5 0.784766 17.5 1.75V9.625C17.5 10.5902 16.7152 11.375 15.75 11.375H9.20937C8.88672 10.6777 8.3918 10.0762 7.77656 9.625H10.5V8.75C10.5 8.26602 10.891 7.875 11.375 7.875H13.125C13.609 7.875 14 8.26602 14 8.75V9.625H15.75V1.75H6.125V3.09258C5.61094 2.79453 5.01211 2.625 4.375 2.625V1.75ZM4.375 3.5C4.71972 3.5 5.06106 3.5679 5.37954 3.69982C5.69802 3.83173 5.9874 4.02509 6.23116 4.26884C6.47491 4.5126 6.66827 4.80198 6.80018 5.12046C6.9321 5.43894 7 5.78028 7 6.125C7 6.46972 6.9321 6.81106 6.80018 7.12954C6.66827 7.44802 6.47491 7.7374 6.23116 7.98116C5.9874 8.22491 5.69802 8.41827 5.37954 8.55018C5.06106 8.6821 4.71972 8.75 4.375 8.75C4.03028 8.75 3.68894 8.6821 3.37046 8.55018C3.05198 8.41827 2.7626 8.22491 2.51884 7.98116C2.27509 7.7374 2.08173 7.44802 1.94982 7.12954C1.8179 6.81106 1.75 6.46972 1.75 6.125C1.75 5.78028 1.8179 5.43894 1.94982 5.12046C2.08173 4.80198 2.27509 4.5126 2.51884 4.26884C2.7626 4.02509 3.05198 3.83173 3.37046 3.69982C3.68894 3.5679 4.03028 3.5 4.375 3.5ZM3.64492 9.625H5.10234C7.11758 9.625 8.75 11.2574 8.75 13.2699C8.75 13.6719 8.42461 14 8.01992 14H0.730078C0.325391 14 0 13.6746 0 13.2699C0 11.2574 1.63242 9.625 3.64492 9.625Z" fill="#6B7280"/>
+                                                    </g>
+                                                    <defs>
+                                                      <clipPath id="clip0_282_6670">
+                                                        <path d="M0 0H17.5V14H0V0Z" fill="white"/>
+                                                      </clipPath>
+                                                    </defs>
+                                                  </svg>
+                                                <span>{{ atividade.professor }}</span>
+                                            </span>
+                                            {% endif %}
+                                            {% if atividade.tag %}
+                                            <span class="metadata-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none">
+                                                    <path d="M3.66667 4.5C3.66667 4.72101 3.75446 4.93298 3.91074 5.08926C4.06702 5.24554 4.27899 5.33333 4.5 5.33333C4.72101 5.33333 4.93298 5.24554 5.08926 5.08926C5.24554 4.93298 5.33333 4.72101 5.33333 4.5C5.33333 4.27899 5.24554 4.06702 5.08926 3.91074C4.93298 3.75446 4.72101 3.66667 4.5 3.66667C4.27899 3.66667 4.06702 3.75446 3.91074 3.91074C3.75446 4.06702 3.66667 4.27899 3.66667 4.5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M0.75 3.25V7.56C0.750094 8.00199 0.925751 8.42585 1.23833 8.73833L7.66333 15.1633C8.03996 15.5399 8.55074 15.7515 9.08333 15.7515C9.61592 15.7515 10.1267 15.5399 10.5033 15.1633L15.1633 10.5033C15.5399 10.1267 15.7515 9.61592 15.7515 9.08333C15.7515 8.55074 15.5399 8.03996 15.1633 7.66333L8.73833 1.23833C8.42585 0.925751 8.00199 0.750094 7.56 0.75H3.25C2.58696 0.75 1.95107 1.01339 1.48223 1.48223C1.01339 1.95107 0.75 2.58696 0.75 3.25Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                  </svg>
+                                                <span>{{ atividade.tag }}</span>
+                                            </span>
+                                            {% endif %}
+                                            {% if atividade.ano %}
+                                            <span class="metadata-item" data-meta="ano">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                                    <path d="M18.3334 7.49984L10.0001 4.1665L1.66675 7.49984L10.0001 10.8332L18.3334 7.49984ZM18.3334 7.49984V12.4998M5.00008 8.83315V13.3331C5.00008 13.9962 5.52687 14.6321 6.46455 15.1009C7.40223 15.5698 8.674 15.8331 10.0001 15.8331C11.3262 15.8331 12.5979 15.5698 13.5356 15.1009C14.4733 14.6321 15.0001 13.9962 15.0001 13.3331V8.83315" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                  </svg>
+                                                <span class="meta-value">{{ atividade.ano|formatar_ano }}</span>
+                                            </span>
+                                            {% endif %}
+                                            {% if atividade.perguntas|length > 0 %}
+                                            <span class="metadata-item" data-meta="perguntas">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                                    <path d="M2.91675 4.58333L4.16675 5.83333L6.25008 3.75M2.91675 9.58333L4.16675 10.8333L6.25008 8.75M2.91675 14.5833L4.16675 15.8333L6.25008 13.75M9.16675 5H16.6667M9.16675 10H16.6667M9.16675 15H16.6667" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                  </svg>
+                                                <span class="meta-value">{{ atividade.perguntas|length }} Pergunta{{ atividade.perguntas|length != 1 ? 's' : '' }}</span>
+                                            </span>
+                                            {% else %}
+                                            <span class="metadata-item" data-meta="perguntas">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                                    <path d="M2.91675 4.58333L4.16675 5.83333L6.25008 3.75M2.91675 9.58333L4.16675 10.8333L6.25008 8.75M2.91675 14.5833L4.16675 15.8333L6.25008 13.75M9.16675 5H16.6667M9.16675 10H16.6667M9.16675 15H16.6667" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                  </svg>
+                                                <span class="meta-value">Nenhuma Pergunta</span>
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="atividade-tabs-nav-2">
+                            {% if painel_tipo_usuario() == 'professor' %}
+                            {% if professorEhDonoAtividade %}
+                            <div class="btn-wrapper atividade-detalhes-actions">
+                                {% set atividade_eh_rascunho = atividade.eh_rascunho|default(0) %}
+                                <button type="button"
+                                        class="atividade-detalhes-btn-atribuir{% if atividade_eh_rascunho %} atividade-detalhes-btn-atribuir--disabled{% endif %}"
+                                        id="btn-atribuir-atividade-detalhes"
+                                        {% if atividade_eh_rascunho %}disabled aria-disabled="true" title="Publique a atividade antes de a atribuir"{% else %}data-bs-toggle="modal" data-bs-target="#modalAtribuirAtividadeDetalhes"{% endif %}>
+                                    <span class="atividade-detalhes-btn-atribuir__plus" aria-hidden="true">+</span>
+                                    <span>Atribuir Atividade</span>
+                                </button>
+                                {# Menu kebab — ações secundárias (copiar link, exportar perguntas, toggle status). Apenas para o professor dono. #}
+                                <div class="atividade-detalhes-kebab dropdown">
+                                    <button type="button"
+                                            class="atividade-detalhes-kebab__btn"
+                                            id="btn-atividade-detalhes-kebab"
+                                            data-bs-toggle="dropdown"
+                                            data-bs-offset="0,10"
+                                            aria-expanded="false"
+                                            aria-label="Mais ações para esta atividade">
+                                        <i class="fas fa-ellipsis-vertical" aria-hidden="true"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end atividade-detalhes-kebab__menu"
+                                        aria-labelledby="btn-atividade-detalhes-kebab"
+                                        data-atividade-id="{{ atividade.id|default(0) }}"
+                                        data-disciplina-id="{{ disciplinaId|default(0) }}"
+                                        data-eh-rascunho="{{ atividade.eh_rascunho|default(0) }}">
+                                        <li>
+                                            <button type="button" class="dropdown-item atividade-detalhes-kebab__item" data-action="copy-link">
+                                                <i class="fas fa-link" aria-hidden="true"></i>
+                                                <span>Copiar link</span>
+                                            </button>
+                                        </li>
+                                        {% set perguntas_count = atividade.perguntas_exportaveis_count|default(0) %}
+                                        <li>
+                                            <button type="button"
+                                                    class="dropdown-item atividade-detalhes-kebab__item"
+                                                    data-action="export-perguntas"
+                                                    data-perguntas-count="{{ perguntas_count }}"
+                                                    {% if perguntas_count == 0 %}disabled aria-disabled="true" title="Sem perguntas para exportar"{% endif %}>
+                                                <i class="fas fa-file-export" aria-hidden="true"></i>
+                                                <span>Exportar perguntas</span>
+                                            </button>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li class="atividade-detalhes-kebab__section-label" role="presentation">STATUS</li>
+                                        <li>
+                                            <button type="button"
+                                                    class="dropdown-item atividade-detalhes-kebab__status-item"
+                                                    data-action="set-status" data-status="publicado"
+                                                    aria-pressed="{{ atividade.eh_rascunho|default(0) ? 'false' : 'true' }}">
+                                                <i class="fas fa-earth-americas atividade-detalhes-kebab__status-icon" aria-hidden="true"></i>
+                                                <div class="atividade-detalhes-kebab__status-text">
+                                                    <strong>Publicado</strong>
+                                                    <span>Todos podem ver</span>
+                                                </div>
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button type="button"
+                                                    class="dropdown-item atividade-detalhes-kebab__status-item"
+                                                    data-action="set-status" data-status="rascunho"
+                                                    aria-pressed="{{ atividade.eh_rascunho|default(0) ? 'true' : 'false' }}">
+                                                <i class="fas fa-eye-slash atividade-detalhes-kebab__status-icon" aria-hidden="true"></i>
+                                                <div class="atividade-detalhes-kebab__status-text">
+                                                    <strong>Rascunho</strong>
+                                                    <span>Disponível só para si</span>
+                                                </div>
+                                            </button>
+                                        </li>
+                                    </ul>
+                                </div>
+                                {# Container para toast de feedback (copiar, status, export) #}
+                                <div class="atividade-detalhes-toast" id="atividade-detalhes-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+                            </div>
+                            {% endif %}
+                            {% else %}
+                            <div class="btn-wrapper"{% if tem_materia and atividade.cor %} style="--lista-btn-color: {{ atividade.cor|e('html_attr') }};"{% elseif not tem_materia %} style="--lista-btn-color: #6B7280;"{% endif %}>
+    <button type="button" class="btn-lista" id="botao">
+    <div class="icon-container">
+      <div class="icon icon-heart">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 19" fill="none">
+          <path d="M17.513 9.58341L10.013 17.0114L2.513 9.58341C2.0183 9.10202 1.62864 8.52342 1.36854 7.88404C1.10845 7.24466 0.983558 6.55836 1.00173 5.86834C1.01991 5.17832 1.18076 4.49954 1.47415 3.87474C1.76755 3.24994 2.18713 2.69266 2.70648 2.23799C3.22583 1.78331 3.8337 1.4411 4.49181 1.23289C5.14991 1.02468 5.844 0.954991 6.53036 1.02821C7.21673 1.10143 7.8805 1.31596 8.47987 1.65831C9.07925 2.00066 9.60124 2.46341 10.013 3.01741C10.4265 2.46743 10.9491 2.00873 11.5481 1.67001C12.1471 1.3313 12.8095 1.11986 13.4939 1.04893C14.1784 0.977998 14.8701 1.04911 15.5258 1.2578C16.1815 1.46649 16.787 1.80828 17.3045 2.26177C17.8221 2.71526 18.2404 3.27069 18.5334 3.8933C18.8264 4.51591 18.9877 5.19229 19.0073 5.88012C19.0269 6.56794 18.9043 7.2524 18.6471 7.89066C18.39 8.52891 18.0039 9.10723 17.513 9.58941" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="icon icon-checkmark">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 16" fill="none">
+          <path d="M13.7063 3.2937C14.0969 3.68433 14.0969 4.3187 13.7063 4.70933L5.70627 12.7093C5.31565 13.1 4.68127 13.1 4.29065 12.7093L0.290649 8.70933C-0.0999756 8.3187 -0.0999756 7.68433 0.290649 7.2937C0.681274 6.90308 1.31565 6.90308 1.70627 7.2937L5.00002 10.5843L12.2938 3.2937C12.6844 2.90308 13.3188 2.90308 13.7094 3.2937H13.7063Z" fill="white"/>
+        </svg>
+      </div>
+    </div>
+    <span class="texto">Na minha lista</span>
+  </button>
+  </div>
+                            {% endif %}
+  </div>
+                            <!-- Tabs Navigation -->
+                            <div class="atividade-tabs-nav">
+                                <div class="atividade-tabs-wrapper">
+                                    <button class="atividade-tab-btn active" data-tab="conteudo">Conteúdo</button>
+                                    <button type="button" class="atividade-tab-btn" data-tab="anexos" id="tabBtnAnexos" hidden aria-hidden="true">Anexos</button>
+                                    <button class="atividade-tab-btn" data-tab="perguntas">Perguntas</button>
+                                    {% if painel_tipo_usuario() == 'professor' and professorEhDonoAtividade %}
+                                    <button type="button" class="atividade-tab-btn" data-tab="respostas" id="tabBtnRespostas">Respostas</button>
+                                    {% endif %}
+                                </div>
+
+                            </div>
+
+
+
+                            <!-- Tab Content -->
+                            <div class="atividade-tab-content" id="tab-conteudo">
+                                {# Com destaque desligado, não usar imagem_secundaria do JSON para o hero (senão o bloco nunca some). #}
+                                {% set exibir_destaque_inicial = atividade.exibir_destaque_imagem_conteudo ?? 1 %}
+                                {% set mostrar_destaque_opt = (exibir_destaque_inicial == 1 or exibir_destaque_inicial == '1') %}
+                                {% set col_img_inicial = (atividade.imagem_conteudo ?? '')|trim %}
+                                {% set sec_img_inicial = mostrar_destaque_opt ? ((atividade.imagem_secundaria ?? '')|trim) : '' %}
+                                {% set img_sec_inicial = col_img_inicial != '' ? col_img_inicial : sec_img_inicial %}
+                                {% set mp_ch = atividade.conteudo_html|default('') %}
+                                {% set mp_plain = mp_ch|striptags|replace({'&nbsp;': ' ', '&#160;': ' '})|trim %}
+                                {% set mp_lower = mp_plain|lower %}
+                                {% set mp_lower_raw = mp_ch|lower %}
+                                {% set mp_tem_midia = '<img' in mp_lower_raw or '<video' in mp_lower_raw or '<iframe' in mp_lower_raw or '<figure' in mp_lower_raw or '<svg' in mp_lower_raw or '<audio' in mp_lower_raw or '<canvas' in mp_lower_raw %}
+                                {% set mp_placeholder_crm = 'html de teste da página da atividade' in mp_lower or 'html de teste da pagina da atividade' in mp_lower %}
+                                {% set mp_sem_conteudo_real = mp_placeholder_crm or (mp_plain == '' and not mp_tem_midia) %}
+                                {# Não mostrar "imagem fixa" padrão/placeholder. Só renderiza hero se existir imagem real. #}
+                                {% if img_sec_inicial != '' %}
+                                <div class="lesson-illustration" style='background-image: url({{ img_sec_inicial|json_encode|raw }});'>
+                                </div>
+                                {% endif %}
+                                <div class="mp-ca-revisao-preview atividade-detalhes-conteudo-preview">
+                                    <div class="mp-ca-revisao-preview__sheet atividade-detalhes-conteudo-preview__sheet">
+                                        {% if mp_sem_conteudo_real %}
+                                            {% include 'components/atividade_conteudo_fallback.html.twig' with { tipo_usuario: painel_tipo_usuario(), professor_eh_dono: professorEhDonoAtividade|default(false) } only %}
+                                        {% else %}
+                                            {{ atividade.conteudo_html|raw }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab Anexos (hidden by default) -->
+                            <div class="atividade-tab-content" id="tab-anexos" style="display: none;">
+                                <div class="anexos-header atividade-tab-header" id="anexosMainHeader" hidden>
+                                    <h2 class="lesson-title">Anexos</h2>
+                                    <span class="anexos-counter" id="anexosCounter">{{ atividade.anexos|length }} {{ atividade.anexos|length == 1 ? 'ficheiro' : 'ficheiros' }}</span>
+                                </div>
+                                <div class="anexos-list" id="anexosList">
+                                    {% for anexo in atividade.anexos %}
+                                    {% set tipoAnexo = (anexo.tipo|default('outro'))|lower %}
+                                    <article class="anexo-item">
+                                        <div class="anexo-icon">
+                                            {% if tipoAnexo == 'pdf' %}
+                                                <i class="fas fa-file-pdf"></i>
+                                            {% elseif tipoAnexo in ['imagem', 'image', 'jpg', 'jpeg', 'png', 'gif', 'webp'] %}
+                                                <i class="fas fa-file-image"></i>
+                                            {% elseif tipoAnexo in ['video', 'mp4', 'mov', 'webm'] %}
+                                                <i class="fas fa-file-video"></i>
+                                            {% else %}
+                                                <i class="fas fa-file"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div class="anexo-info">
+                                            <h4 class="anexo-titulo">{{ anexo.titulo|default(anexo.nome|default(anexo.nome_arquivo|default('Anexo'))) }}</h4>
+                                            <p class="anexo-descricao">{{ anexo.descricao|default('Material complementar desta atividade.') }}</p>
+                                            <span class="anexo-tamanho">{{ anexo.tamanho|default(tipoAnexo|upper) }}</span>
+                                        </div>
+                                        <a href="{{ anexo.url|default(anexo.caminho_arquivo|default('#')) }}" class="anexo-download" data-anexo-id="{{ anexo.id|default(anexo.anexo_id|default(anexo.pdf_principal_anexo_id|default(''))) }}" data-anexo-caminho="{{ anexo.caminho_arquivo|default('') }}" target="_blank" rel="noopener noreferrer" {% if (anexo.url|default(anexo.caminho_arquivo|default(''))) != '' %}download{% endif %}>
+                                            <i class="fas fa-download"></i>
+                                            <span>Descarregar</span>
+                                        </a>
+                                    </article>
+                                    {% endfor %}
+                                </div>
+                                <div id="linksWrap" style="display:none;">
+                                    <div class="anexos-header atividade-tab-header" style="margin-top: 14px;">
+                                        <h2 class="lesson-title" style="font-size: 18px;">Links</h2>
+                                        <span class="anexos-counter" id="linksCounter">0 links</span>
+                                    </div>
+                                    <div class="anexos-list" id="linksList"></div>
+                                </div>
+                                <div class="anexos-empty atividade-tab-state{% if atividade.anexos|length > 0 %} is-hidden{% endif %}" id="anexosEmpty">
+                                    <i class="fas fa-folder-open anexos-empty-icon atividade-tab-state-icon" aria-hidden="true"></i>
+                                    <span>Não há anexos ou links disponíveis para esta atividade.</span>
+                                </div>
+                            </div>
+
+                            <!-- Tab Perguntas (hidden by default) - Preenchida com perguntas do Praticar, estilo prova -->
+                            <div class="atividade-tab-content" id="tab-perguntas" style="display: none;">
+                                <div class="tab-perguntas-header atividade-tab-header">
+                                    <h2 class="lesson-title">Perguntas</h2>
+                                    <div class="atividade-tab-header-actions">
+                                        <span class="anexos-counter" id="perguntasCounter">— perguntas</span>
+                                        <button type="button" class="prova-btn-imprimir" id="provaBtnImprimir" title="Imprimir prova" style="display: none;">
+                                            <i class="fas fa-print"></i> Imprimir
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="prova-preview-wrap" id="provaPreviewWrap">
+                                    <div class="prova-container" id="provaContainer">
+                                        <div class="prova-loading atividade-tab-state" id="provaLoading">
+                                            <i class="fas fa-spinner prova-state-icon atividade-tab-state-icon" aria-hidden="true"></i>
+                                            <span>A carregar perguntas…</span>
+                                        </div>
+                                        <div class="prova-folha" id="provaFolha" style="display: none;" aria-live="polite"></div>
+                                        <div class="prova-empty atividade-tab-state" id="provaEmpty" style="display: none;">
+                                            <i class="fas fa-clipboard-list prova-state-icon atividade-tab-state-icon" aria-hidden="true"></i>
+                                            <span>Não há perguntas disponíveis para esta atividade.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if painel_tipo_usuario() == 'professor' and professorEhDonoAtividade %}
+                            <div class="atividade-tab-content" id="tab-respostas" style="display: none;">
+                                <div class="atv-respostas-skel-outer" id="atvRespostasLoading" style="display: none;" aria-busy="true" aria-label="A carregar respostas">
+                                    <div class="atv-respostas-skel" aria-hidden="true">
+                                        <div class="atv-respostas-skel__card">
+                                            <div class="atv-respostas-skel__toolbar">
+                                                <span class="mp-dash-skel mp-dash-skel--line atv-respostas-skel__title"></span>
+                                                <div class="atv-respostas-skel__tools">
+                                                    <span class="mp-dash-skel atv-respostas-skel__search"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                                </div>
+                                            </div>
+                                            <div class="atv-respostas-skel__rows">
+                                                {% for _sk in 1..8 %}
+                                                <div class="atv-respostas-skel__row">
+                                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <div class="atv-respostas-skel__pagination">
+                                            <span class="mp-dash-skel atv-respostas-skel__pag-btn"></span>
+                                            <span class="mp-dash-skel atv-respostas-skel__pag-num"></span>
+                                            <span class="mp-dash-skel atv-respostas-skel__pag-btn"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="atividade-detalhes-respostas-erro text-danger atividade-tab-state" id="atvRespostasErro" style="display: none;" role="alert"></div>
+                                <div class="prof-meus-alunos-card atv-respostas-card" id="atvRespostasCard" hidden>
+                                    <div class="prof-meus-alunos-card__toolbar">
+                                        <h2 class="prof-meus-alunos-card__title">Respostas dos meus alunos</h2>
+                                        <div class="prof-meus-alunos-card__tools">
+                                            <label class="prof-meus-alunos-search-wrap">
+                                                <span class="visually-hidden">Procurar nome ou escola</span>
+                                                <i class="fas fa-search" aria-hidden="true"></i>
+                                                <input type="search" id="atvRespostasBusca" class="prof-meus-alunos-search-input" placeholder="Procurar percurso..." autocomplete="off">
+                                            </label>
+                                            <button type="button" class="prof-meus-alunos-tool-btn is-sort-desc" id="atvRespostasBtnOrdenar" title="Ordenar: data (mais recente primeiro)">
+                                                <i class="fas fa-arrow-down-a-z" aria-hidden="true"></i> Ordenar
+                                            </button>
+                                            <button type="button" class="prof-meus-alunos-tool-btn" id="atvRespostasBtnFiltrar" title="Destacar pesquisa na tabela">
+                                                <i class="fas fa-filter" aria-hidden="true"></i> Filtrar
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="prof-meus-alunos-table-wrap" id="atvRespostasTableWrap">
+                                        <table class="respostas-table prof-meus-alunos-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Nome</th>
+                                                    <th>Escola</th>
+                                                    <th>Ano</th>
+                                                    <th>Data de envio</th>
+                                                    <th>Nota</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="atvRespostasTbody"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="pagination-container prof-meus-alunos-pagination atv-respostas-pager" id="atvRespostasPager" hidden>
+                                    <button type="button" class="pagination-btn pagination-arrow" id="atvRespostasPrev" aria-label="Página anterior"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                                    <div class="pagination-numbers" id="atvRespostasPageNums"></div>
+                                    <button type="button" class="pagination-btn pagination-arrow" id="atvRespostasNext" aria-label="Próxima página"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Right Sidebar -->
+                        <div class="atividade-sidebar">
+                            <!-- Logo -->
+                            <div class="welcome-logo">
+                                <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="sidebar-action-buttons">
+                                {% if painel_tipo_usuario() == 'professor' and professorEhDonoAtividade %}
+                                <a href="/dash/criacao-atividade/editar/{{ atividade.id|default(0) }}/basico" class="sidebar-action-btn sidebar-action-btn--edit-yellow" id="btn-editar-atividade-detalhes-sidebar">
+                                    <span>Editar atividade</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true">
+                                        <path d="M7.70859 6.29609C8.09922 6.68672 8.09922 7.32109 7.70859 7.71172L1.70859 13.7117C1.31797 14.1023 0.683594 14.1023 0.292969 13.7117C-0.0976562 13.3211 -0.0976562 12.6867 0.292969 12.2961L5.58672 7.00234L0.296094 1.70859C-0.0945313 1.31797 -0.0945313 0.683594 0.296094 0.292969C0.686719 -0.0976562 1.32109 -0.0976562 1.71172 0.292969L7.71172 6.29297L7.70859 6.29609Z" fill="currentColor"/>
+                                      </svg>
+                                </a>
+                                {% endif %}
+                                <a href="/dash/aprender/{{ disciplinaId }}/{{ atividade.id }}" class="sidebar-action-btn" data-modo-botao="aprender" aria-disabled="false">
+                                    <span>Aprender</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
+                                        <path d="M7.70859 6.29609C8.09922 6.68672 8.09922 7.32109 7.70859 7.71172L1.70859 13.7117C1.31797 14.1023 0.683594 14.1023 0.292969 13.7117C-0.0976562 13.3211 -0.0976562 12.6867 0.292969 12.2961L5.58672 7.00234L0.296094 1.70859C-0.0945313 1.31797 -0.0945313 0.683594 0.296094 0.292969C0.686719 -0.0976562 1.32109 -0.0976562 1.71172 0.292969L7.71172 6.29297L7.70859 6.29609Z" fill="white"/>
+                                      </svg>
+                                </a>
+                                <a href="/dash/praticar/{{ disciplinaId }}/{{ atividade.id }}" class="sidebar-action-btn" data-modo-botao="praticar" aria-disabled="false">
+                                    <span>Praticar</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
+                                        <path d="M7.70859 6.29609C8.09922 6.68672 8.09922 7.32109 7.70859 7.71172L1.70859 13.7117C1.31797 14.1023 0.683594 14.1023 0.292969 13.7117C-0.0976562 13.3211 -0.0976562 12.6867 0.292969 12.2961L5.58672 7.00234L0.296094 1.70859C-0.0945313 1.31797 -0.0945313 0.683594 0.296094 0.292969C0.686719 -0.0976562 1.32109 -0.0976562 1.71172 0.292969L7.71172 6.29297L7.70859 6.29609Z" fill="white"/>
+                                      </svg>
+                                </a>
+                                <button class="sidebar-action-btn is-disabled" id="btnDownloadPdfPrincipal" aria-disabled="true">
+                                    <span>Descarregar PDF</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none">
+                                        <path d="M7.70859 6.29609C8.09922 6.68672 8.09922 7.32109 7.70859 7.71172L1.70859 13.7117C1.31797 14.1023 0.683594 14.1023 0.292969 13.7117C-0.0976562 13.3211 -0.0976562 12.6867 0.292969 12.2961L5.58672 7.00234L0.296094 1.70859C-0.0945313 1.31797 -0.0945313 0.683594 0.296094 0.292969C0.686719 -0.0976562 1.32109 -0.0976562 1.71172 0.292969L7.71172 6.29297L7.70859 6.29609Z" fill="white"/>
+                                      </svg>
+                                </button>
+                            </div>
+
+                            <!-- Trilhas onde esta atividade entra (vazio + visibilidade alinhados à secção de pontuações) -->
+                            <div class="sidebar-see-also" id="sidebar-veja-tambem">
+                                <h3 class="sidebar-section-title" id="sidebar-veja-tambem-titulo">Veja também em...</h3>
+                                <div id="sidebar-veja-tambem-lista">
+                                    {% if cursosVejaTambem is defined and cursosVejaTambem|length > 0 %}
+                                    <div class="see-also-cards">
+                                        {% for trilha in cursosVejaTambem %}
+                                        <a href="/dash/curso/{{ trilha.id }}" data-curso-id="{{ trilha.id }}" style="text-decoration: none; color: inherit;">
+                                            <div class="see-also-card">
+                                                <h4 class="see-also-title">{{ trilha.nome|e }}</h4>
+                                                <div class="see-also-info">
+                                                    <div class="see-also-info-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                                            <path d="M18.3334 7.49984L10.0001 4.1665L1.66675 7.49984L10.0001 10.8332L18.3334 7.49984ZM18.3334 7.49984V12.4998M5.00008 8.83315V13.3331C5.00008 13.9962 5.52687 14.6321 6.46455 15.1009C7.40223 15.5698 8.674 15.8331 10.0001 15.8331C11.3262 15.8331 12.5979 15.5698 13.5356 15.1009C14.4733 14.6321 15.0001 13.9962 15.0001 13.3331V8.83315" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                        <span>{{ trilha.ano|e }}</span>
+                                                    </div>
+                                                    <div class="see-also-info-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                                            <path d="M8.66667 3.33366H14M8.66667 6.00033H12M8.66667 10.0003H14M8.66667 12.667H12M2 3.33366C2 3.15685 2.07024 2.98728 2.19526 2.86225C2.32029 2.73723 2.48986 2.66699 2.66667 2.66699H5.33333C5.51014 2.66699 5.67971 2.73723 5.80474 2.86225C5.92976 2.98728 6 3.15685 6 3.33366V6.00033C6 6.17714 5.92976 6.34671 5.80474 6.47173C5.67971 6.59675 5.51014 6.66699 5.33333 6.66699H2.66667C2.48986 6.66699 2.32029 6.59675 2.19526 6.47173C2.07024 6.34671 2 6.17714 2 6.00033V3.33366ZM2 10.0003C2 9.82351 2.07024 9.65395 2.19526 9.52892C2.32029 9.4039 2.48986 9.33366 2.66667 9.33366H5.33333C5.51014 9.33366 5.67971 9.4039 5.80474 9.52892C5.92976 9.65395 6 9.82351 6 10.0003V12.667C6 12.8438 5.92976 13.0134 5.80474 13.1384C5.67971 13.2634 5.51014 13.3337 5.33333 13.3337H2.66667C2.48986 13.3337 2.32029 13.2634 2.19526 13.1384C2.07024 13.0134 2 12.8438 2 12.667V10.0003Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                        <span>{{ trilha.totalAtividades }} {% if trilha.totalAtividades == 1 %}Atividade{% else %}Atividades{% endif %}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Pontuação obtida (dinâmica: dados da API /respostas filtrados por esta atividade) -->
+                            <div class="sidebar-scores">
+                                <h3 class="sidebar-section-title" id="sidebar-pontuacoes-titulo">Pontuação obtida:</h3>
+                                <div id="sidebar-pontuacoes-lista">
+                                    <span class="text-muted small">A carregar...</span>
+                                </div>
+                                <a href="/dash/respostas?disciplinaId={{ disciplinaId|default(0) }}&atividadeId={{ atividade.id|default(0) }}" class="score-history-link" id="sidebar-score-history-link">Ir para histórico completo</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if painel_tipo_usuario() == 'professor' and professorEhDonoAtividade %}
+    <div class="modal fade prof-modal-atribuir" id="modalAtribuirAtividadeDetalhes" tabindex="-1" aria-labelledby="modalAtribuirAtividadeDetalhesTitulo" aria-hidden="true" data-atividade-id="{{ atividade.id|default(0) }}">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content prof-modal-atribuir__content">
+                <div class="modal-header prof-modal-atribuir__header">
+                    <div class="prof-modal-atribuir__identidade">
+                        <div class="prof-modal-atribuir__icon" aria-hidden="true">
+                            <img src="/assets/img/abelha.svg" alt="" />
+                        </div>
+                        <div>
+                            <h5 class="modal-title" id="modalAtribuirAtividadeDetalhesTitulo">Atribuir atividade a alunos</h5>
+                            <p class="prof-modal-atribuir__sub">Seleciona os alunos e confirma para atribuir esta atividade.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body prof-modal-atribuir__body">
+                    <div class="prof-modal-atribuir__field">
+                        <div class="prof-modal-atribuir__label">Nome da Atividade</div>
+                        <div class="prof-modal-atribuir__readonly" id="atrib-detalhes-readonly-atividade">
+                            <i class="fas fa-pen" aria-hidden="true"></i>
+                            <span id="atrib-detalhes-titulo-atividade">{{ atividade.titulo|default('Atividade')|e }}</span>
+                        </div>
+                    </div>
+                    <div class="prof-modal-atribuir__head">
+                        <div class="prof-modal-atribuir__head-left">
+                            <label class="prof-modal-atribuir__label">Selecione os alunos</label>
+                        </div>
+                        <div class="prof-modal-atribuir__count">
+                            <span id="atrib-detalhes-count">0</span> alterações
+                        </div>
+                    </div>
+                    <div class="prof-modal-atribuir__search">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input type="search" id="atrib-detalhes-busca" class="form-control" placeholder="Buscar aluno..." autocomplete="off" />
+                    </div>
+                    <div class="prof-modal-atribuir__filters atribuir-alunos-filters">
+                        <div class="dropdown prof-modal-atribuir__dd">
+                            <button class="btn prof-modal-atribuir__dd-btn dropdown-toggle" type="button" id="atrib-detalhes-dd-disciplina-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-book" aria-hidden="true"></i>
+                                <span class="prof-modal-atribuir__dd-label">Disciplina</span>
+                            </button>
+                            <ul class="dropdown-menu prof-modal-atribuir__dd-menu" id="atrib-detalhes-dd-disciplina-menu" aria-labelledby="atrib-detalhes-dd-disciplina-btn"></ul>
+                        </div>
+                        <div class="dropdown prof-modal-atribuir__dd">
+                            <button class="btn prof-modal-atribuir__dd-btn dropdown-toggle" type="button" id="atrib-detalhes-dd-ano-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                                <span class="prof-modal-atribuir__dd-label">Ano</span>
+                            </button>
+                            <ul class="dropdown-menu prof-modal-atribuir__dd-menu" id="atrib-detalhes-dd-ano-menu" aria-labelledby="atrib-detalhes-dd-ano-btn"></ul>
+                        </div>
+                        <div class="dropdown prof-modal-atribuir__dd">
+                            <button class="btn prof-modal-atribuir__dd-btn dropdown-toggle" type="button" id="atrib-detalhes-dd-escola-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-school" aria-hidden="true"></i>
+                                <span class="prof-modal-atribuir__dd-label">Escola</span>
+                            </button>
+                            <ul class="dropdown-menu prof-modal-atribuir__dd-menu" id="atrib-detalhes-dd-escola-menu" aria-labelledby="atrib-detalhes-dd-escola-btn"></ul>
+                        </div>
+                    </div>
+                    <div class="prof-modal-atribuir__list" id="atrib-detalhes-list" role="list">
+                        <div class="p-3 text-muted small prof-modal-atribuir__list-initial" aria-hidden="true">A carregar alunos…</div>
+                    </div>
+                    <div class="alert d-none mt-3 mb-0" id="atrib-detalhes-feedback" role="alert"></div>
+                </div>
+                <div class="modal-footer prof-modal-atribuir__footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn prof-modal-atribuir__confirm" id="atrib-detalhes-confirmar" disabled>
+                        Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <script src="/assets/js/disciplina_miniatura_slug.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% if painel_tipo_usuario() == 'professor' and professorEhDonoAtividade %}
+    <script>
+    window.__mpDetalhesAtribuir = { apiTokenInitial: {{ (apiToken|default(''))|json_encode|raw }} };
+    window.__mpDetalhesRespostasAtividade = { atividadeId: {{ id|default(0) }}, disciplinaId: {{ disciplinaId|default(0) }} };
+    </script>
+    <script src="/assets/js/atividade-detalhes-modal-atribuir.js"></script>
+    <script src="/assets/js/atividade-detalhes-tab-respostas.js"></script>
+    <script src="/assets/js/atividade-detalhes-kebab.js?v=20260609-5"></script>
+    {% endif %}
+    <!-- Custom JS -->
+    <script src="/assets/js/home.js"></script>
+    <script src="/assets/js/atividade_detalhes.js"></script>
+    <script src="/assets/js/mp-content-placeholders.js"></script>
+    <script>
+    (function () {
+        window.__MP_DETALHES_TIPO_PAINEL = {{ painel_tipo_usuario()|json_encode|raw }};
+        var ATIVIDADE_DETALHES_SKEL_MIN_MS = 80;
+        var ATIVIDADE_DETALHES_SKEL_FADE_MS = 280;
+
+        function prefersReducedMotion() {
+            try {
+                return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function esconderSkeletonAtividadeDetalhesComTransicao() {
+            var el = document.getElementById('atividade-detalhes-page-skeleton');
+            if (!el) return;
+            if (el.dataset && el.dataset.exited === '1') return;
+
+            if (prefersReducedMotion()) {
+                el.style.display = 'none';
+                if (el.dataset) el.dataset.exited = '1';
+                el.removeAttribute('aria-busy');
+                return;
+            }
+
+            el.classList.add('atividade-detalhes-page-skel--exiting');
+            var done = false;
+            var finish = function () {
+                if (done) return;
+                done = true;
+                el.style.display = 'none';
+                if (el.dataset) el.dataset.exited = '1';
+                el.removeAttribute('aria-busy');
+            };
+            el.addEventListener('transitionend', function (ev) {
+                if (ev && ev.target !== el) return;
+                finish();
+            }, { once: true });
+            setTimeout(finish, ATIVIDADE_DETALHES_SKEL_FADE_MS + 80);
+        }
+
+        function agendarOcultacaoSkeletonAtividadeDetalhes() {
+            var el = document.getElementById('atividade-detalhes-page-skeleton');
+            if (!el) return;
+            if (el.dataset && el.dataset.hideScheduled === '1') return;
+            if (el.dataset) el.dataset.hideScheduled = '1';
+
+            var startedAt = Number(el.dataset && el.dataset.startedAt ? el.dataset.startedAt : 0);
+            if (!startedAt) {
+                startedAt = Date.now();
+                if (el.dataset) el.dataset.startedAt = String(startedAt);
+            }
+            var elapsed = Date.now() - startedAt;
+            var wait = Math.max(0, ATIVIDADE_DETALHES_SKEL_MIN_MS - elapsed);
+
+            setTimeout(function () {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(esconderSkeletonAtividadeDetalhesComTransicao);
+                });
+            }, wait);
+        }
+
+        document.addEventListener('DOMContentLoaded', agendarOcultacaoSkeletonAtividadeDetalhes);
+    })();
+    </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Obter ID da atividade e disciplina da URL ou de variável
+      const urlParams = new URLSearchParams(window.location.search);
+      const atividadeId = urlParams.get('id') || {{ atividade.id|default(0) }};
+      const disciplinaId = {{ disciplinaId|default(0) }};
+      
+      // Obter token de autenticação do localStorage
+      const tokenSession = {{ (apiToken|default(''))|json_encode|raw }};
+      const tokenStorage = localStorage.getItem('mini_passageiros_api_key')
+        || localStorage.getItem('token')
+        || sessionStorage.getItem('mini_passageiros_api_key')
+        || sessionStorage.getItem('token');
+      const token = tokenSession || tokenStorage || '';
+      const btnDownloadPdfPrincipal = document.getElementById('btnDownloadPdfPrincipal');
+      var modoPraticarAtividadeDetalhe = Number({{ atividade.modo_praticar|default(1) }}) === 1;
+      var ultimoEstadoCarregarPontuacoes = 'loading';
+
+      function sincronizarVisibilidadeSecaoPontuacoesSidebar() {
+        var wrap = document.querySelector('.sidebar-scores');
+        if (!wrap) return;
+        var ocultar = ultimoEstadoCarregarPontuacoes === 'vazio' && !modoPraticarAtividadeDetalhe;
+        wrap.classList.toggle('sidebar-scores--invisivel-sem-praticar', ocultar);
+        if (ocultar) {
+          wrap.setAttribute('aria-hidden', 'true');
+        } else {
+          wrap.removeAttribute('aria-hidden');
+        }
+      }
+
+      var numCursosVejaTambemInicial = {{ cursosVejaTambem|default([])|length }};
+      var ultimoEstadoVejaTambem = 'loading';
+
+      function htmlVejaTambemSidebarSemCursos() {
+        var html = '<div class="sidebar-veja-tambem-empty" role="status">';
+        html += '<div class="sidebar-veja-tambem-empty__icon" aria-hidden="true"><i class="fas fa-route"></i></div>';
+        html += '<p class="sidebar-veja-tambem-empty__title">Ainda sem trilhas</p>';
+        html += '<p class="sidebar-veja-tambem-empty__text">Quando esta atividade fizer parte de um percurso, o nome da trilha aparece aqui para acederes ao curso.</p>';
+        html += '</div>';
+        return html;
+      }
+
+      function sincronizarVisibilidadeSidebarVejaTambem() {
+        var wrap = document.getElementById('sidebar-veja-tambem');
+        if (!wrap) return;
+        var ocultar = ultimoEstadoVejaTambem === 'vazio' && !modoPraticarAtividadeDetalhe;
+        wrap.classList.toggle('sidebar-see-also--invisivel-sem-praticar', ocultar);
+        if (ocultar) {
+          wrap.setAttribute('aria-hidden', 'true');
+        } else {
+          wrap.removeAttribute('aria-hidden');
+        }
+      }
+
+      function inicializarSidebarVejaTambem() {
+        var lista = document.getElementById('sidebar-veja-tambem-lista');
+        if (!lista) return;
+        if (numCursosVejaTambemInicial === 0) {
+          lista.innerHTML = htmlVejaTambemSidebarSemCursos();
+          ultimoEstadoVejaTambem = 'vazio';
+        } else {
+          ultimoEstadoVejaTambem = 'lista';
+        }
+        sincronizarVisibilidadeSidebarVejaTambem();
+      }
+
+      function isRotaAnexoProtegida(url) {
+        try {
+          const parsed = new URL(String(url || ''), window.location.origin);
+          return /\/api\/v1\/crm\/anexos\/arquivo\/\d+$/i.test(parsed.pathname);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function normalizarUrlAnexo(url) {
+        try {
+          const parsed = new URL(String(url || ''), window.location.origin);
+          return parsed.toString();
+        } catch (_) {
+          return String(url || '');
+        }
+      }
+
+      /** Texto visível do HTML (para detetar vazio / placeholder do CRM). */
+      function mpPlainTextFromConteudoHtml(html) {
+        if (html == null) return '';
+        let s = typeof html === 'string' ? html : (html && html.content ? html.content : '');
+        s = String(s);
+        const d = document.createElement('div');
+        d.innerHTML = s;
+        return (d.textContent || '')
+          .replace(/\u00a0/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function mpConteudoHtmlTemMidiaOuBlocoRich(html) {
+        const s = html ? (typeof html === 'string' ? html : (html && html.content ? html.content : '')) : '';
+        return /<\s*(img|video|iframe|audio|figure|svg|canvas)\b/i.test(String(s));
+      }
+
+      /** Sem texto útil (nem imagem/vídeo/etc.) ou ainda o parágrafo de teste do CRM. */
+      function mpConteudoHtmlEhVazioOuPlaceholder(html) {
+        const plain = mpPlainTextFromConteudoHtml(html);
+        const low = plain.toLowerCase();
+        if (low.indexOf('html de teste da página da atividade') !== -1) return true;
+        if (low.indexOf('html de teste da pagina da atividade') !== -1) return true;
+        if (plain === '') {
+          return !mpConteudoHtmlTemMidiaOuBlocoRich(html);
+        }
+        return false;
+      }
+
+      function escHtmlAttr(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      /** Mesma estrutura que `components/atividade_conteudo_fallback.html.twig` (alinhado a #provaEmpty). */
+      function mpBuildConteudoFallbackHtml() {
+        const isProf = window.__MP_DETALHES_TIPO_PAINEL === 'professor';
+        const profDono = typeof document !== 'undefined' && document.body
+          && document.body.getAttribute('data-mp-professor-dono') === '1';
+        let title;
+        let desc;
+        if (isProf && profDono) {
+          title = 'Ainda sem texto nesta página';
+          desc = 'Esta atividade não tem conteúdo introdutório. Pode editá-la no <strong>CRM</strong> ou abrir <strong>Editar atividade</strong> na barra lateral (assistente em passos) para acrescentar texto, imagens e formatação.';
+        } else if (isProf) {
+          title = 'Ainda sem texto nesta página';
+          desc = 'O autor desta atividade ainda não publicou conteúdo introdutório aqui.';
+        } else {
+          title = 'Sem texto introdutório';
+          desc = 'O professor ainda não publicou o conteúdo desta página. Podes consultar os <strong>Anexos</strong> (se existirem) ou passar ao separador <strong>Perguntas</strong> para praticar.';
+        }
+        return ''
+          + '<div class="atividade-conteudo-empty atividade-tab-state" role="status">'
+          + '<i class="fas fa-align-left prova-state-icon atividade-tab-state-icon" aria-hidden="true"></i>'
+          + '<h3 class="atividade-conteudo-empty__title">' + escHtmlAttr(title) + '</h3>'
+          + '<p class="atividade-conteudo-empty__desc">' + desc + '</p>'
+          + '</div>';
+      }
+
+      /** conteudo_html: normaliza src de anexos; URLs assinadas (sig+exp) mantêm-se; legado hidrata com Bearer */
+      function mpCanonicalizarSrcsImagensCrmConteudoHtml(root) {
+        if (!root) return;
+        const origin = window.location && window.location.origin ? window.location.origin : '';
+        if (!origin) return;
+        root.querySelectorAll('img[src*="crm/anexos/arquivo/"]').forEach(function(img) {
+          const raw = img.getAttribute('src');
+          if (!raw) return;
+          const m = String(raw).match(/crm\/anexos\/arquivo\/(\d+)/i);
+          if (!m) return;
+          if (/[?&]sig=/i.test(raw) && /[?&]exp=/i.test(raw)) {
+            try {
+              const u = new URL(raw, origin);
+              const canonical = origin + u.pathname + (u.search || '');
+              if (raw !== canonical) img.setAttribute('src', canonical);
+            } catch (_) {}
+            return;
+          }
+          const canonical = origin + '/api/v1/crm/anexos/arquivo/' + m[1];
+          if (raw !== canonical) {
+            img.setAttribute('src', canonical);
+          }
+        });
+        if (typeof window.mpHydrateProtectedExerciseImages === 'function') {
+          window.mpHydrateProtectedExerciseImages(root);
+        }
+      }
+
+      /** Remove «Figura n –» guardado no HTML; numeração só via CSS (counter) — renumerar ao apagar figuras. */
+      function mpStripFigcaptionInnerString(inner) {
+        let s = String(inner || '');
+        for (let i = 0; i < 6; i++) {
+          const prev = s;
+          s = s.replace(/^\s*Figura\s+\d+\s*[\u2013\u2014\-]\s*/i, '');
+          s = s.replace(/^(<p\b[^>]*>)\s*Figura\s+\d+\s*[\u2013\u2014\-]\s*/i, '$1');
+          s = s.replace(/^(<span\b[^>]*>)\s*Figura\s+\d+\s*[\u2013\u2014\-]\s*/i, '$1');
+          if (s === prev) break;
+        }
+        return s;
+      }
+
+      /** Placeholder do TinyMCE ou vazio → sem texto (só «Figura n» no CSS). */
+      function mpFigcaptionInnerClearPlaceholder(inner) {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = String(inner || '');
+        const text = (wrap.textContent || '').replace(/\u00a0/g, ' ').trim();
+        if (text === '' || /^caption$/i.test(text)) {
+          return '';
+        }
+        return String(inner || '');
+      }
+
+      function mpStripFigcaptionsInDomRoot(root) {
+        if (!root) return;
+        root.querySelectorAll('figure figcaption').forEach(function(fc) {
+          const h = fc.innerHTML;
+          let st = mpStripFigcaptionInnerString(h);
+          st = mpFigcaptionInnerClearPlaceholder(st);
+          if (st !== h) {
+            fc.innerHTML = st;
+          }
+        });
+      }
+
+      mpCanonicalizarSrcsImagensCrmConteudoHtml(document.getElementById('tab-conteudo'));
+      mpStripFigcaptionsInDomRoot(document.getElementById('tab-conteudo'));
+
+      function construirCandidatosDownload(url, anexoId) {
+        const candidatos = [];
+        const idNumerico = Number(anexoId);
+        if (Number.isFinite(idNumerico) && idNumerico > 0) {
+          candidatos.push('/dash/anexos/arquivo/' + idNumerico);
+        }
+        const bruto = String(url || '').trim();
+        if (!bruto) return candidatos;
+        candidatos.push(bruto);
+        try {
+          const parsed = new URL(bruto, window.location.origin);
+          const path = parsed.pathname || '';
+          if (path) {
+            const m = path.match(/\/api\/v1\/crm\/anexos\/arquivo\/(\d+)/i);
+            if (m && m[1]) {
+              candidatos.unshift('/dash/anexos/arquivo/' + m[1]);
+            }
+            candidatos.push(path + (parsed.search || ''));
+            candidatos.push(new URL(path + (parsed.search || ''), window.location.origin).toString());
+          }
+          candidatos.push(parsed.toString());
+        } catch (_) {}
+        const vistos = new Set();
+        return candidatos.filter(function(c) {
+          const k = String(c || '').trim();
+          if (!k || vistos.has(k)) return false;
+          vistos.add(k);
+          return true;
+        });
+      }
+
+      async function descarregarArquivo(url, nomeSugerido, anexoId, urlAlternativa) {
+        const candidatos = construirCandidatosDownload(url, anexoId);
+        if (urlAlternativa) {
+          candidatos.push.apply(candidatos, construirCandidatosDownload(urlAlternativa, anexoId));
+        }
+        if (!candidatos.length) throw new Error('URL de anexo inválida');
+        let resp = null;
+        let ultimoErro = null;
+        const tentativas = [];
+        let absoluteUrl = '';
+        for (const candidato of candidatos) {
+          try {
+            absoluteUrl = new URL(String(candidato || ''), window.location.origin).toString();
+            const headers = {};
+            if (token && isRotaAnexoProtegida(absoluteUrl)) {
+              headers['Authorization'] = 'Bearer ' + token;
+            }
+            const tentativa = await fetch(absoluteUrl, { headers });
+            if (!tentativa.ok) {
+              tentativas.push(tentativa.status + ' ' + absoluteUrl);
+              ultimoErro = new Error('Falha ao descarregar o ficheiro (' + tentativa.status + ')');
+              continue;
+            }
+            resp = tentativa;
+            break;
+          } catch (e) {
+            tentativas.push('erro de rede ' + absoluteUrl);
+            ultimoErro = e;
+          }
+        }
+        if (!resp) {
+          const detalhes = tentativas.length ? (' Tentativas: ' + tentativas.join(' | ')) : '';
+          throw new Error((ultimoErro && ultimoErro.message ? ultimoErro.message : 'Falha ao descarregar o ficheiro') + detalhes);
+        }
+        const blob = await resp.blob();
+        const cd = resp.headers.get('content-disposition') || '';
+        let nomeFinal = (nomeSugerido || '').trim();
+        const m = cd.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
+        if (!nomeFinal && m) {
+          nomeFinal = decodeURIComponent(m[1] || m[2] || '').trim();
+        }
+        if (!nomeFinal) {
+          try {
+            nomeFinal = decodeURIComponent(new URL(absoluteUrl).pathname.split('/').pop() || '').trim();
+          } catch (_) {}
+        }
+        if (!nomeFinal) nomeFinal = 'anexo';
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = nomeFinal;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function() { URL.revokeObjectURL(blobUrl); }, 3000);
+      }
+
+      function extrairPdfPrincipal(atividade) {
+        if (!atividade || typeof atividade !== 'object') return null;
+        if (atividade.pdf_principal_url) {
+          return {
+            url: atividade.pdf_principal_url,
+            nome: atividade.pdf_principal_nome || 'PDF principal',
+            id: atividade.pdf_principal_anexo_id || null
+          };
+        }
+        const anexos = Array.isArray(atividade.anexos) ? atividade.anexos : [];
+        function isPdf(anexo) {
+          if (!anexo || typeof anexo !== 'object') return false;
+          const tipo = String(anexo.tipo || anexo.tipo_arquivo || '').toLowerCase();
+          const url = String(anexo.url || anexo.caminho_arquivo || '').toLowerCase();
+          const nome = String(anexo.nome_arquivo || anexo.titulo || '').toLowerCase();
+          if (tipo.includes('pdf')) return true;
+          return url.includes('.pdf') || nome.includes('.pdf');
+        }
+        let principal = anexos.find(function(a) { return Number(a && a.pdf_principal) === 1 && isPdf(a); });
+        if (!principal) principal = anexos.find(isPdf);
+        if (!principal) return null;
+        return {
+          url: principal.url || principal.caminho_arquivo || null,
+          nome: principal.nome_arquivo || principal.titulo || 'PDF principal',
+          id: principal.id || null
+        };
+      }
+
+      function configurarBotaoPdfPrincipal(atividade) {
+        if (!btnDownloadPdfPrincipal) return;
+        const pdf = extrairPdfPrincipal(atividade);
+        if (pdf && pdf.url) {
+          btnDownloadPdfPrincipal.dataset.pdfUrl = pdf.url;
+          btnDownloadPdfPrincipal.dataset.pdfNome = pdf.nome || 'PDF principal';
+          if (pdf.id) {
+            btnDownloadPdfPrincipal.dataset.pdfAnexoId = String(pdf.id);
+          } else {
+            delete btnDownloadPdfPrincipal.dataset.pdfAnexoId;
+          }
+          btnDownloadPdfPrincipal.classList.remove('is-disabled');
+          btnDownloadPdfPrincipal.setAttribute('aria-disabled', 'false');
+          return;
+        }
+        delete btnDownloadPdfPrincipal.dataset.pdfUrl;
+        delete btnDownloadPdfPrincipal.dataset.pdfNome;
+        delete btnDownloadPdfPrincipal.dataset.pdfAnexoId;
+        btnDownloadPdfPrincipal.classList.add('is-disabled');
+        btnDownloadPdfPrincipal.setAttribute('aria-disabled', 'true');
+      }
+
+      if (btnDownloadPdfPrincipal) {
+        btnDownloadPdfPrincipal.addEventListener('click', async function(event) {
+          const url = this.dataset.pdfUrl;
+          if (!url || this.classList.contains('is-disabled')) {
+            event.preventDefault();
+            return;
+          }
+          const nome = (this.dataset.pdfNome || 'pdf-principal').trim();
+          const anexoId = Number(this.dataset.pdfAnexoId || 0);
+          try {
+            await descarregarArquivo(url, nome.toLowerCase().endsWith('.pdf') ? nome : (nome + '.pdf'), anexoId, '');
+          } catch (e) {
+            console.error('Erro ao descarregar PDF principal:', e);
+            await window.mpCaDialog.alert('Não foi possível descarregar o PDF agora. ' + (e && e.message ? e.message : 'Tente novamente em instantes.'));
+          }
+        });
+      }
+
+      document.addEventListener('click', async function(event) {
+        const link = event.target && event.target.closest ? event.target.closest('#tab-anexos .anexo-download') : null;
+        if (!link) return;
+        const href = link.getAttribute('href') || '';
+        if (!href || href === '#') {
+          event.preventDefault();
+          return;
+        }
+        event.preventDefault();
+        const nomeAnexo = (link.closest('.anexo-item')?.querySelector('.anexo-titulo')?.textContent || 'anexo').trim();
+        const anexoId = Number(link.getAttribute('data-anexo-id') || 0);
+        const anexoCaminho = link.getAttribute('data-anexo-caminho') || '';
+        try {
+          await descarregarArquivo(href, nomeAnexo, anexoId, anexoCaminho);
+        } catch (e) {
+          console.error('Erro ao descarregar anexo:', e);
+          await window.mpCaDialog.alert('Não foi possível descarregar o anexo agora. ' + (e && e.message ? e.message : 'Tente novamente em instantes.'));
+        }
+      });
+
+      function atualizarTituloPontuacoesSidebar(numRegistos) {
+        var titulo = document.getElementById('sidebar-pontuacoes-titulo');
+        if (!titulo) return;
+        var n = Number(numRegistos) || 0;
+        titulo.textContent = n > 1 ? 'Pontuações obtidas:' : 'Pontuação obtida:';
+      }
+
+      function sidebarPontuacoesDefinirModoLista(wrap, modo) {
+        if (wrap) {
+          wrap.classList.toggle('sidebar-scores--sem-registos', modo === 'sem-registos');
+        }
+      }
+
+      function htmlPontuacoesSidebarSemTentativas() {
+        var html = '<div class="sidebar-scores-empty" role="status">';
+        html += '<div class="sidebar-scores-empty__icon" aria-hidden="true"><i class="fas fa-clipboard-check"></i></div>';
+        html += '<p class="sidebar-scores-empty__title">Ainda sem tentativas</p>';
+        html += '<p class="sidebar-scores-empty__text">Quando concluíres esta atividade no modo <strong>Praticar</strong>, a tua pontuação e as estrelas aparecem aqui.</p>';
+        html += '</div>';
+        return html;
+      }
+
+      /** Carrega pontuações obtidas nesta atividade (API GET /respostas, filtrado por disciplinaId e atividadeId) */
+      async function carregarPontuacoes() {
+        const container = document.getElementById('sidebar-pontuacoes-lista');
+        if (!container) return;
+        var wrapScores = document.querySelector('.sidebar-scores');
+        var discId = Number(disciplinaId);
+        var ativId = Number(atividadeId);
+        if (!ativId) {
+          atualizarTituloPontuacoesSidebar(0);
+          sidebarPontuacoesDefinirModoLista(wrapScores, 'sem-registos');
+          container.innerHTML = htmlPontuacoesSidebarSemTentativas();
+          ultimoEstadoCarregarPontuacoes = 'vazio';
+          sincronizarVisibilidadeSecaoPontuacoesSidebar();
+          return;
+        }
+        try {
+          const res = await fetch('/api/v1/respostas', {
+            headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+          });
+          var data = {};
+          try { data = await res.json(); } catch (e) {}
+          var list = (data.data && data.data.respostas) ? data.data.respostas : [];
+          var destaAtividade = list.filter(function(r) {
+            return Number(r.disciplinaId) === discId && Number(r.atividadeId) === ativId;
+          });
+          destaAtividade.sort(function(a, b) {
+            var dA = (a.data || '').split('/'), dB = (b.data || '').split('/');
+            if (dA.length !== 3 || dB.length !== 3) return 0;
+            var dateA = new Date(dA[2], parseInt(dA[1], 10) - 1, parseInt(dA[0], 10));
+            var dateB = new Date(dB[2], parseInt(dB[1], 10) - 1, parseInt(dB[0], 10));
+            return dateB - dateA;
+          });
+          if (destaAtividade.length === 0) {
+            atualizarTituloPontuacoesSidebar(0);
+            sidebarPontuacoesDefinirModoLista(wrapScores, 'sem-registos');
+            container.innerHTML = htmlPontuacoesSidebarSemTentativas();
+            ultimoEstadoCarregarPontuacoes = 'vazio';
+            sincronizarVisibilidadeSecaoPontuacoesSidebar();
+            return;
+          }
+          var totalPontuacoes = destaAtividade.length;
+          // Mostrar apenas os 3 registos mais recentes
+          destaAtividade = destaAtividade.slice(0, 3);
+          var html = '';
+          destaAtividade.forEach(function(r) {
+            var nota = parseFloat(r.nota) || 0;
+            // Escala 0–100; registos legados (≤10) eram escala 0–10.
+            var outOf100 = nota <= 10 ? Math.round(nota * 10) : Math.round(nota);
+            outOf100 = Math.max(0, Math.min(100, outOf100));
+            // Cada estrela representa 1/5 da nota total (20 pontos).
+            // Ex.: 14/100 => 1 estrela; 40/100 => 2 estrelas; 100/100 => 5 estrelas.
+            var stars = outOf100 <= 0 ? 0 : Math.min(5, Math.max(1, Math.ceil(outOf100 / 20)));
+            var starsHtml = '';
+            for (var s = 0; s < 5; s++) {
+              starsHtml += '<i class="' + (s < stars ? 'fas' : 'far') + ' fa-star"></i>';
+            }
+            html += '<div class="score-item">';
+            html += '<span class="score-date">' + (r.data || '-') + '</span>';
+            html += '<div class="score-stars-value"><div class="score-stars">' + starsHtml + '</div>';
+            html += '<span class="score-value">' + outOf100 + '/100</span></div></div>';
+          });
+          atualizarTituloPontuacoesSidebar(totalPontuacoes);
+          sidebarPontuacoesDefinirModoLista(wrapScores, 'lista');
+          container.innerHTML = html;
+          ultimoEstadoCarregarPontuacoes = 'lista';
+          sincronizarVisibilidadeSecaoPontuacoesSidebar();
+        } catch (e) {
+          atualizarTituloPontuacoesSidebar(0);
+          sidebarPontuacoesDefinirModoLista(wrapScores, 'lista');
+          container.innerHTML = '<span class="text-muted small">Não foi possível carregar a pontuação.</span>';
+          ultimoEstadoCarregarPontuacoes = 'erro';
+          sincronizarVisibilidadeSecaoPontuacoesSidebar();
+        }
+      }
+
+      function temMateriaAtividade(a) {
+        if (!a || typeof a !== 'object') return false;
+        function s(x) { return x != null && String(x).trim() !== ''; }
+        return s(a.materia) || s(a.disciplina_nome);
+      }
+
+      function coresPlaceholderAtividade(a) {
+        if (temMateriaAtividade(a)) {
+          return {
+            bg: a.disciplina_cor_background || a.cor_clara || '#DCFCE1',
+            cor: a.disciplina_cor || a.cor || '#166534'
+          };
+        }
+        return { bg: '#E5E7EB', cor: '#4B5563' };
+      }
+
+      function obterPlaceholderMiniaturaDisciplina(atividade) {
+        const raw = atividade?.disciplina_slug || atividade?.disciplinaSlug || atividade?.disciplina_nome || atividade?.materia || '';
+        if (typeof window.mpCaminhoMiniaturaDisciplina === 'function') {
+          return window.mpCaminhoMiniaturaDisciplina(raw);
+        }
+        const texto = String(raw || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'default';
+        return '/assets/img/atividade_detalhe/atividades_miniaturas/' + texto + '.svg';
+      }
+
+      function normalizarUrlImagemDetalhe(v) {
+        const raw = String(v || '').trim();
+        if (!raw) return '';
+        if (/^https?:\/\//i.test(raw) || raw.startsWith('/')) return raw;
+        return '/' + raw.replace(/^\//, '');
+      }
+
+      /** Miniatura do CRM: mostra <img> e esconde o placeholder tipográfico (CSS .atividade-illustration--foto-destaque). */
+      function aplicarMiniaturaCabecalhoAtividade(a) {
+        const illu = document.querySelector('.atividade-illustration');
+        const img = document.querySelector('.atividade-miniatura-img');
+        const ph = document.querySelector('.atividade-miniatura-placeholder');
+        if (!illu || !img) return;
+        const url = normalizarUrlImagemDetalhe(a && (a.miniatura_atividade || a.imagem_principal));
+        if (url) {
+          illu.classList.add('atividade-illustration--foto-destaque');
+          img.src = url;
+        } else {
+          illu.classList.remove('atividade-illustration--foto-destaque');
+          img.src = obterPlaceholderMiniaturaDisciplina(a);
+        }
+        if (ph) {
+          const ccPh = coresPlaceholderAtividade(a);
+          ph.style.backgroundColor = ccPh.bg;
+          ph.style.setProperty('--atividade-materia-cor', ccPh.cor);
+        }
+      }
+
+      carregarPontuacoes();
+      inicializarSidebarVejaTambem();
+
+      // Estado combinado dos botões Aprender/Praticar: só fica habilitado quando o
+      // professor permite o modo E a atividade tem exercícios reais para esse modo.
+      // Cada chave pode ser true (ok), false (bloqueia) ou null (ainda a verificar).
+      // `concluido` (Aprender) é só informativo (selo de check) e não bloqueia nada.
+      var estadoBotoesModo = {
+        aprender: { permitido: null, temExercicios: null, concluido: false },
+        praticar: { permitido: null, temExercicios: null }
+      };
+
+      function motivoBotaoModoDesativado(modo) {
+        var s = estadoBotoesModo[modo];
+        if (!s) return '';
+        if (s.permitido === false) {
+          return modo === 'praticar'
+            ? 'O professor não disponibilizou o modo Praticar nesta atividade.'
+            : 'O professor não disponibilizou o modo Aprender nesta atividade.';
+        }
+        if (s.temExercicios === false) {
+          return modo === 'praticar'
+            ? 'O professor ainda não adicionou perguntas para o modo Praticar nesta atividade.'
+            : 'O professor ainda não adicionou exercícios para o modo Aprender nesta atividade.';
+        }
+        return '';
+      }
+
+      function configurarEstadoModoBotao(botao, habilitado, titulo) {
+        if (!botao) return;
+
+        if (habilitado) {
+          botao.classList.remove('is-disabled');
+          botao.setAttribute('aria-disabled', 'false');
+          botao.removeAttribute('tabindex');
+          botao.removeAttribute('title');
+          // Restaura o href quando reabilita (caso tenha sido removido por
+          // estado anterior de bloqueio). `data-href` guarda o destino real,
+          // de modo a evitar Ctrl+Click / botão do meio / "abrir em nova aba"
+          // quando o botão está bloqueado.
+          var hrefSalvo = botao.getAttribute('data-href');
+          if (hrefSalvo && !botao.getAttribute('href')) {
+            botao.setAttribute('href', hrefSalvo);
+          }
+          return;
+        }
+
+        botao.classList.add('is-disabled');
+        botao.setAttribute('aria-disabled', 'true');
+        botao.setAttribute('tabindex', '-1');
+        if (titulo) {
+          botao.setAttribute('title', titulo);
+        } else {
+          botao.removeAttribute('title');
+        }
+        // Sem href, qualquer gesto de navegação (incluindo Ctrl+Click e botão
+        // do meio do rato) deixa de ter destino, fechando o furo do
+        // `preventDefault` não apanhar esses gestos em alguns browsers.
+        var hrefAtual = botao.getAttribute('href');
+        if (hrefAtual && hrefAtual !== '') {
+          botao.setAttribute('data-href', hrefAtual);
+          botao.removeAttribute('href');
+        }
+      }
+
+      function aplicarEstadoBotaoModo(modo) {
+        var seletor = '[data-modo-botao="' + modo + '"]';
+        var botao = document.querySelector(seletor);
+        if (!botao) return;
+        var s = estadoBotoesModo[modo] || {};
+        // Enquanto a verificação de exercícios não termina mostramos como habilitado
+        // (assumindo que vai existir conteúdo). Só desativamos quando temos certeza.
+        var permitido = s.permitido !== false;
+        var temConteudo = s.temExercicios !== false;
+        var habilitado = permitido && temConteudo;
+        configurarEstadoModoBotao(botao, habilitado, motivoBotaoModoDesativado(modo));
+
+        if (modo === 'praticar') {
+          // Limpa qualquer estado residual de gating sequencial Aprender→Praticar.
+          botao.classList.remove('is-locked-by-aprender');
+        }
+        if (modo === 'aprender') {
+          botao.classList.toggle('is-aprender-concluido', !!s.concluido);
+        }
+        atualizarIndicadoresGatingBotao(botao, modo, s, false);
+      }
+
+      /**
+       * Garante a presença do selo "Concluído" (check) no botão Aprender quando
+       * o aluno terminou esse modo. (Informativo apenas — não bloqueia o Praticar.)
+       *
+       * Para o botão Praticar limpa qualquer cadeado/hint residual deixado por
+       * versões anteriores em que o Praticar exigia concluir o Aprender primeiro.
+       *
+       * Idempotente: as marcações usam data-attrs para não duplicar elementos.
+       */
+      function atualizarIndicadoresGatingBotao(botao, modo, estado, _ignorado) {
+        if (!botao) return;
+
+        if (modo === 'praticar') {
+          var chevron = botao.querySelector('.sidebar-action-btn__chevron, [data-role="chevron"]');
+          var cadeado = botao.querySelector('[data-role="lock-icon"]');
+          if (cadeado) cadeado.style.display = 'none';
+          if (chevron) chevron.style.display = '';
+          var hint = botao.parentElement
+            ? botao.parentElement.querySelector('[data-role="lock-hint"][data-for="praticar"]')
+            : null;
+          if (hint) hint.style.display = 'none';
+        }
+
+        if (modo === 'aprender') {
+          var check = botao.querySelector('[data-role="aprender-check"]');
+          if (estado && estado.concluido) {
+            if (!check) {
+              check = document.createElement('span');
+              check.setAttribute('data-role', 'aprender-check');
+              check.className = 'sidebar-action-btn__check';
+              check.setAttribute('aria-hidden', 'true');
+              check.title = 'Aprender concluído';
+              check.innerHTML = ''
+                + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" '
+                + 'xmlns="http://www.w3.org/2000/svg">'
+                + '<path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" '
+                + 'stroke-linecap="round" stroke-linejoin="round"/>'
+                + '</svg>';
+              var label = botao.querySelector('.sidebar-action-btn__label, .sidebar-action-btn-label');
+              if (label) {
+                label.appendChild(check);
+              } else {
+                botao.appendChild(check);
+              }
+            }
+            check.style.display = '';
+          } else if (check) {
+            check.style.display = 'none';
+          }
+        }
+      }
+
+      function aplicarModosDaAtividade(atividade) {
+        const modoAprender = Number(atividade?.modo_aprender ?? 1) === 1;
+        const modoPraticar = Number(atividade?.modo_praticar ?? 1) === 1;
+        modoPraticarAtividadeDetalhe = modoPraticar;
+
+        const prog = (atividade && atividade.progresso) || {};
+        const aprenderJaConcluido = !!prog.aprender_concluido;
+
+        estadoBotoesModo.aprender.permitido = modoAprender;
+        estadoBotoesModo.aprender.concluido = aprenderJaConcluido;
+        estadoBotoesModo.praticar.permitido = modoPraticar;
+
+        aplicarEstadoBotaoModo('aprender');
+        aplicarEstadoBotaoModo('praticar');
+        sincronizarVisibilidadeSecaoPontuacoesSidebar();
+        sincronizarVisibilidadeSidebarVejaTambem();
+      }
+
+      /** Marca para um modo se a atividade tem exercícios reais (true), está vazia (false) ou ainda a verificar (null). */
+      function definirDisponibilidadeExerciciosModo(modo, temExercicios) {
+        if (!estadoBotoesModo[modo]) return;
+        estadoBotoesModo[modo].temExercicios = temExercicios;
+        aplicarEstadoBotaoModo(modo);
+      }
+
+      /** Verifica via API se a atividade tem exercícios no modo Aprender e atualiza o estado do botão. */
+      async function verificarDisponibilidadeExerciciosAprender(atividade) {
+        if (!atividadeId || atividadeId === 0) {
+          definirDisponibilidadeExerciciosModo('aprender', false);
+          return;
+        }
+        var discId = urlParams.get('disciplina_id') ?? disciplinaId;
+        var headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        function extrairLista(data) {
+          var arr = (data && data.data && data.data.exercicios) || (data && data.exercicios) || [];
+          return Array.isArray(arr) ? arr : [];
+        }
+
+        try {
+          var lista = [];
+          var res = await fetch('/api/v1/exercicios/por-ordem', {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({ disciplina_id: Number(discId), atividade_id: Number(atividadeId), modo_exercicio: 'aprender' })
+          });
+          if (res.status === 401 || res.status === 403) {
+            // Sem sessão não dá para concluir; mantemos como "indefinido" para não dar falso negativo
+            definirDisponibilidadeExerciciosModo('aprender', null);
+            return;
+          }
+          var data = await res.json().catch(function() { return {}; });
+          if (res.ok && data && data.success && data.data) {
+            lista = extrairLista(data);
+          }
+          if (lista.length === 0) {
+            res = await fetch('/api/v1/atividades/' + discId + '/' + atividadeId + '/exercicios?modo_exercicio=aprender', {
+              headers: { 'Authorization': token ? 'Bearer ' + token : '' }
+            });
+            if (res.status === 401 || res.status === 403) {
+              definirDisponibilidadeExerciciosModo('aprender', null);
+              return;
+            }
+            data = await res.json().catch(function() { return {}; });
+            if (res.ok && (data.success === true || data.data)) {
+              lista = extrairLista(data);
+            }
+          }
+          // No modo Aprender contam todos os exercícios (incluindo introdução e vídeo).
+          definirDisponibilidadeExerciciosModo('aprender', lista.length > 0);
+        } catch (err) {
+          console.error('Erro ao verificar exercícios do modo Aprender:', err);
+          definirDisponibilidadeExerciciosModo('aprender', null);
+        }
+      }
+
+      function esc(s) { return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+      /** Título legível na folha de prova (remove metadados internos da cópia/criação). */
+      function formatTituloProvaAtividade(raw) {
+        var t = String(raw || '').trim();
+        if (!t) return 'Atividade';
+        t = t.replace(/\s*\(cópia[^)]*\)\s*$/i, '').trim();
+        t = t.replace(/\s*\d{4}-\d{2}-\d{2}[T\s][\d:.+-Z]+\s*/gi, ' ').trim();
+        t = t.replace(/\s*\[[^\]]+\]\s*/g, ' ').trim();
+        t = t.replace(/\s+/g, ' ').trim();
+        return t || 'Atividade';
+      }
+      function normalizarTextoProva(t) {
+        return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      }
+      function opcaoUsaImagem(o) {
+        if (!o || typeof o !== 'object') return false;
+        var tipoOp = String(o.tipo_opcao || 'texto').toLowerCase();
+        if (tipoOp === 'texto') return false;
+        return Boolean(String(o.imagem_url || '').trim());
+      }
+
+      function escHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function toYouTubeEmbedUrl(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        // já embed
+        const m0 = s.match(/youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{6,})/i);
+        if (m0) return `https://www.youtube-nocookie.com/embed/${m0[1]}`;
+        // watch?v= / youtu.be /
+        const m = s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/i);
+        if (!m) return '';
+        return `https://www.youtube-nocookie.com/embed/${m[1]}`;
+      }
+
+      function toVimeoEmbedUrl(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        // já embed
+        const m0 = s.match(/player\.vimeo\.com\/video\/(\d{6,})/i);
+        if (m0) return `https://player.vimeo.com/video/${m0[1]}`;
+        // vimeo.com/{id}
+        const m = s.match(/vimeo\.com\/(\d{6,})/i);
+        if (!m) return '';
+        return `https://player.vimeo.com/video/${m[1]}`;
+      }
+
+      function renderDescricaoRich(texto) {
+        const raw = String(texto || '').trim();
+        const safe = escHtml(raw);
+        const urlRe = /((https?:\/\/|www\.)[^\s<]+[^<.,:;"')\]\s])/gi;
+        const html = safe.replace(urlRe, function(u) {
+          const href = u.startsWith('http') ? u : `https://${u}`;
+          return `<a href="${href}" target="_blank" rel="noopener noreferrer">${u}</a>`;
+        }).replace(/\n/g, '<br/>');
+        // tenta achar 1 URL do YouTube para preview
+        let yt = '';
+        const ytMatch = raw.match(/https?:\/\/[^\s]+/i);
+        if (ytMatch) {
+          yt = toYouTubeEmbedUrl(ytMatch[0]);
+        }
+        return { html, yt };
+      }
+
+      function enhanceConteudoHtml(root) {
+        if (!root) return;
+        function decorateIframe(ifr) {
+          if (!ifr) return;
+          ifr.removeAttribute('width');
+          ifr.removeAttribute('height');
+          ifr.setAttribute('loading', 'lazy');
+          ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          ifr.setAttribute('allowfullscreen', '');
+          if (!ifr.getAttribute('title')) ifr.setAttribute('title', 'Vídeo');
+          if (!ifr.getAttribute('allow')) {
+            ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+          }
+          ifr.style.width = '100%';
+          ifr.style.height = '100%';
+        }
+
+        // 1) Wrap iframes (YouTube/Vimeo) responsivamente
+        Array.from(root.querySelectorAll('iframe')).forEach(function(ifr) {
+          const src = String(ifr.getAttribute('src') || '');
+          if (!src) return;
+          const isVideo = /youtube\.com|youtube-nocookie\.com|youtu\.be|player\.vimeo\.com/i.test(src);
+          if (!isVideo) return;
+          if (ifr.closest('.mp-embed-video')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'mp-embed-video';
+          const frame = document.createElement('div');
+          frame.className = 'mp-embed-video__frame';
+          ifr.parentNode.insertBefore(wrap, ifr);
+          wrap.appendChild(frame);
+          frame.appendChild(ifr);
+          decorateIframe(ifr);
+        });
+
+        function normalizeUrlLoose(u) {
+          let s = String(u || '').trim();
+          // remove pontuação/aspas no fim (caso venha colado)
+          s = s.replace(/[)\]}",'.!?;:”“’]+$/g, '');
+          // remove aspas no começo
+          s = s.replace(/^["'(“”’]+/g, '');
+          // se vier sem protocolo (ex.: www.youtube.com/...), normaliza
+          if (/^www\./i.test(s)) {
+            s = 'https://' + s;
+          }
+          return s;
+        }
+
+        function extractYouTubeUrlFromBlock(block) {
+          // preferir links <a>
+          const a = block.querySelector && block.querySelector('a[href*="youtu"], a[href*="youtube"]');
+          if (a) return normalizeUrlLoose(a.getAttribute('href') || '');
+          const text = (block.textContent || '').trim();
+          if (!text) return '';
+          const m = text.match(/(?:https?:\/\/|www\.)[^\s<>"']+/i);
+          return m ? normalizeUrlLoose(m[0]) : '';
+        }
+
+        function buildEmbedWrap(src) {
+          const wrap = document.createElement('div');
+          wrap.className = 'mp-embed-video';
+          wrap.innerHTML = '<div class="mp-embed-video__frame"><iframe class="mp-embed-video__iframe"></iframe></div>';
+          const iframe = wrap.querySelector('iframe');
+          if (iframe) {
+            iframe.src = src;
+            decorateIframe(iframe);
+          }
+          return wrap;
+        }
+
+        function buildVideoCardLink(titulo, rawUrl) {
+          const card = document.createElement('div');
+          card.className = 'mp-video-block';
+          const t = String(titulo || '').trim();
+          if (t) {
+            const titleEl = document.createElement('div');
+            titleEl.className = 'mp-video-block__title';
+            titleEl.textContent = t;
+            card.appendChild(titleEl);
+          }
+          const link = document.createElement('a');
+          link.className = 'mp-video-block__link';
+          link.href = rawUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          const icon = document.createElement('span');
+          icon.className = 'mp-video-block__icon';
+          icon.setAttribute('aria-hidden', 'true');
+          const urlLower = String(rawUrl || '').toLowerCase();
+          const isYouTube = /youtube\.com|youtu\.be|youtube-nocookie\.com/.test(urlLower);
+          if (isYouTube) {
+            icon.classList.add('mp-video-block__icon--youtube');
+            icon.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><path fill="currentColor" d="M23.498 6.186a2.99 2.99 0 0 0-2.106-2.116C19.52 3.5 12 3.5 12 3.5s-7.52 0-9.392.57A2.99 2.99 0 0 0 .502 6.186 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .502 5.814 2.99 2.99 0 0 0 2.106 2.116C4.48 20.5 12 20.5 12 20.5s7.52 0 9.392-.57a2.99 2.99 0 0 0 2.106-2.116A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.502-5.814ZM9.75 15.5v-7l6.25 3.5-6.25 3.5Z"/></svg>';
+          } else {
+            icon.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>';
+          }
+          link.appendChild(icon);
+          const txt = document.createElement('span');
+          txt.className = 'mp-video-block__linkText';
+          txt.textContent = rawUrl;
+          link.appendChild(txt);
+          card.appendChild(link);
+          return card;
+        }
+
+        // 2) oEmbed (CKEditor/TinyMCE): <oembed url="..."> dentro de <figure class="media"> ou afins
+        Array.from(root.querySelectorAll('oembed[url], oembed[data-url]')).forEach(function(node) {
+          const url = normalizeUrlLoose(node.getAttribute('url') || node.getAttribute('data-url') || '');
+          if (!url) return;
+          const yt = toYouTubeEmbedUrl(url);
+          const vm = yt ? '' : toVimeoEmbedUrl(url);
+          const embedBase = yt || vm;
+          if (!embedBase) return;
+          const wrap = buildVideoCardLink('Vídeo', url);
+          const container = node.closest('figure') || node.parentElement;
+          if (container && container.parentNode) {
+            container.parentNode.insertBefore(wrap, container);
+            container.remove();
+          } else if (node.parentNode) {
+            node.parentNode.insertBefore(wrap, node);
+            node.remove();
+          }
+        });
+
+        // 3) Blocos do editor: <div data-type="video"><strong>Título</strong><a href="...">...</a></div>
+        Array.from(root.querySelectorAll('div[data-type="video"]')).forEach(function(block) {
+          if (!block || !block.parentNode) return;
+          if (block.__mpVideoDone) return;
+          block.__mpVideoDone = true;
+          const a = block.querySelector('a[href]');
+          const href = normalizeUrlLoose(a ? (a.getAttribute('href') || '') : '');
+          if (!href) return;
+          const yt = toYouTubeEmbedUrl(href);
+          const vm = yt ? '' : toVimeoEmbedUrl(href);
+          const embedBase = yt || vm;
+          if (!embedBase) return;
+          const titulo = (block.querySelector('strong')?.textContent || '').trim();
+          const card = buildVideoCardLink(titulo, href);
+          block.parentNode.replaceChild(card, block);
+        });
+
+        // 4) Transformar parágrafos só com link do YouTube/Vimeo em card bonito (sem embed)
+        function tryEmbedInBlock(block) {
+          if (!block || !block.parentNode) return;
+          if (block.querySelector('iframe')) return;
+          if (block.querySelector('oembed')) return;
+          const text = (block.textContent || '').trim();
+          if (!text) return;
+          const url = extractYouTubeUrlFromBlock(block);
+          if (!url) return;
+          const yt = toYouTubeEmbedUrl(url);
+          const vm = yt ? '' : toVimeoEmbedUrl(url);
+          const embedBase = yt || vm;
+          if (!embedBase) return;
+          // se o bloco tiver mais texto além do link, mantém o texto e só adiciona o embed abaixo
+          const rawMinus = text.replace(url, '').replace(/^(vídeo|video)\s*:\s*/i, '').trim();
+
+          const wrap = buildVideoCardLink(rawMinus || 'Vídeo', url);
+          if (rawMinus) {
+            block.insertAdjacentElement('afterend', wrap);
+          } else {
+            block.parentNode.insertBefore(wrap, block);
+            block.remove();
+          }
+        }
+
+        // casos comuns (TinyMCE/CKEditor): <p>, <li>
+        Array.from(root.querySelectorAll('p, li')).forEach(tryEmbedInBlock);
+
+        // fallback: blocos genéricos que são só um link (ex.: <div><a ...>...</a></div>)
+        Array.from(root.querySelectorAll('a[href*=\"youtu\"], a[href*=\"youtube\"], a[href*=\"vimeo.com\"], a[href*=\"player.vimeo.com\"]')).forEach(function(a) {
+          const href = normalizeUrlLoose(a.getAttribute('href') || '');
+          if (!href) return;
+          const yt = toYouTubeEmbedUrl(href);
+          const vm = yt ? '' : toVimeoEmbedUrl(href);
+          const embedBase = yt || vm;
+          if (!embedBase) return;
+          const parent = a.closest('p, li, div, figure') || a.parentElement;
+          if (!parent || parent === root) return;
+          const parentText = (parent.textContent || '').trim();
+          const linkText = (a.textContent || '').trim();
+          // só substitui se o bloco for essencialmente “só o link”
+          if (parentText && linkText && parentText !== linkText && parentText !== href) return;
+          tryEmbedInBlock(parent);
+        });
+      }
+
+      // Se a API falhar/atrasar, ainda assim melhora o HTML “cru” já renderizado no Twig.
+      try { enhanceConteudoHtml(document.getElementById('tab-conteudo')); } catch (e) {}
+
+      // Garantia extra: o conteúdo às vezes é inserido/alterado depois (fetch da API, troca de aba, etc.).
+      // Observa mudanças e reaplica o “embelezamento” (debounced) para embeds de vídeo.
+      (function attachConteudoObserver() {
+        const root = document.getElementById('tab-conteudo');
+        if (!root || root.__mpObserverAttached) return;
+        root.__mpObserverAttached = true;
+        let t = null;
+        function schedule() {
+          if (t) clearTimeout(t);
+          t = setTimeout(function() {
+            try { enhanceConteudoHtml(root); } catch (e) {}
+          }, 80);
+        }
+        try {
+          const obs = new MutationObserver(function() { schedule(); });
+          obs.observe(root, { childList: true, subtree: true, characterData: true });
+          // primeira rodada após pintar UI
+          schedule();
+        } catch (e) {
+          // fallback simples
+          schedule();
+          setTimeout(schedule, 350);
+          setTimeout(schedule, 900);
+        }
+      })();
+      /** Renderiza uma pergunta no formato prova (mostra alternativas, sem revelar respostas corretas). */
+      function renderPerguntaProva(ex, num) {
+        var titulo = ex.titulo || ex.titulo_exercicio || ex.texto || '';
+        var descricao = ex.descricao || '';
+        var tipo = (ex.tipo || '').toLowerCase();
+        function buildFraseComLacunas(x) {
+          if (!x || typeof x !== 'object') return '';
+          var f = (x.frase_completa || x.frase || x.fraseCompleta || '').toString();
+          if (f && f.trim()) return f.trim();
+          var lac = x.lacunas;
+          if (!Array.isArray(lac) || !lac.length) return '';
+          var out = '';
+          for (var i = 0; i < lac.length; i++) {
+            var item = lac[i] || {};
+            var antes = (item.texto_antes ?? item.antes ?? item.before ?? '').toString();
+            var depois = (item.texto_depois ?? item.depois ?? item.after ?? '').toString();
+            out += antes;
+            out += ' __________ ';
+            if (i === lac.length - 1 && depois) out += depois;
+          }
+          return out.replace(/\s+/g, ' ').trim();
+        }
+        function buildInstrucao(tipo, titulo, ex) {
+          var t = String(titulo || '').trim();
+          // Se já veio uma instrução do professor, respeita (evita duplicar).
+          if (t && /complete|completa|preenche|preencha|escolhe|assinala|seleciona|ordena|numera|relaciona|liga|verdadeiro|falso|localiza|marca|arrasta/i.test(t)) {
+            return t;
+          }
+          switch (String(tipo || '').toLowerCase()) {
+            case 'multiple_choice': return 'Escolhe uma opção:';
+            case 'multiple_selection': return 'Assinala as opções corretas:';
+            case 'true_false': return 'Assinala: Verdadeiro ou Falso:';
+            case 'drag_order': return 'Numera por ordem (1, 2, 3…):';
+            case 'column_matching': return 'Relaciona as opções (ex.: 1-A, 2-B):';
+            case 'fill_blanks': return (ex && ex.palavras_opcoes && Array.isArray(ex.palavras_opcoes) && ex.palavras_opcoes.length) ? 'Completa usando as palavras:' : 'Completa:';
+            case 'text_input': return t || 'Completa:';
+            case 'map_drag':
+            case 'image_multi_points': return 'Marca a resposta na imagem:';
+            default: return '';
+          }
+        }
+        var html = '<div class="prova-pergunta"><span class="prova-pergunta-num">' + num + '</span><div class="prova-pergunta-body">';
+        var isMapaImagem = (tipo === 'map_drag' || tipo === 'image_multi_points');
+        var fraseTextInput = (tipo === 'text_input') ? buildFraseComLacunas(ex) : '';
+        var instrucao = buildInstrucao(tipo, titulo, ex);
+        if (instrucao) html += '<p class="prova-instrucao">' + esc(instrucao) + '</p>';
+        if (!isMapaImagem) {
+          if (tipo === 'text_input' && fraseTextInput) {
+            html += '<p class="prova-enunciado">' + esc(fraseTextInput) + '</p>';
+          } else {
+            var enunciado = String(titulo || '').trim();
+            var temDescricao = Boolean(String(descricao || '').trim());
+            if (!temDescricao && enunciado && normalizarTextoProva(enunciado) !== normalizarTextoProva(instrucao)) {
+              html += '<p class="prova-enunciado">' + esc(enunciado) + '</p>';
+            } else if (!temDescricao && enunciado && !instrucao) {
+              html += '<p class="prova-enunciado">' + esc(enunciado) + '</p>';
+            }
+          }
+        }
+        if (descricao && tipo !== 'text_input' && !isMapaImagem) html += '<p class="prova-descricao">' + esc(descricao) + '</p>';
+        if (tipo === 'multiple_choice' && ex.opcoes && ex.opcoes.length) {
+          html += '<div class="prova-opcoes-letras">';
+          ex.opcoes.forEach(function(o) {
+            var letra = (o.letra || o.id || '').toString().toUpperCase();
+            if (opcaoUsaImagem(o)) {
+              var img = String(o.imagem_url || '').trim();
+              var alt = esc(o.texto || ('Opção ' + letra));
+              html += '<span class="prova-opcao-item prova-opcao-item--image">' + (letra ? letra + '. ' : '') +
+                '<img class="prova-opcao-item-img" src="' + esc(img) + '" alt="' + alt + '" referrerpolicy="no-referrer" /></span>';
+            } else {
+              html += '<span class="prova-opcao-item">' + (letra ? letra + '. ' : '') + esc(o.texto || '') + '</span>';
+            }
+          });
+          html += '</div>';
+        } else if (tipo === 'multiple_selection' && ex.opcoes && ex.opcoes.length) {
+          html += '<div class="prova-opcoes-multi">';
+          ex.opcoes.forEach(function(o) {
+            var letra = (o.letra || o.id || '').toString().toUpperCase();
+            if (opcaoUsaImagem(o)) {
+              var img = String(o.imagem_url || '').trim();
+              var alt = esc(o.texto || ('Opção ' + letra));
+              html += '<span class="prova-opcao-item prova-opcao-item--image prova-opcao-checkbox">[  ] ' + (letra ? letra + '. ' : '') +
+                '<img class="prova-opcao-item-img" src="' + esc(img) + '" alt="' + alt + '" referrerpolicy="no-referrer" /></span>';
+            } else {
+              var texto = o.texto || (o.letra ? (o.letra + '. ') : '') + (o.id || '');
+              html += '<span class="prova-opcao-checkbox">[  ] ' + esc(texto) + '</span>';
+            }
+          });
+          html += '</div>';
+        } else if (tipo === 'true_false') {
+          html += '<div class="prova-vf"><span class="prova-vf-opcao">(  ) Verdadeiro</span><span class="prova-vf-opcao">(  ) Falso</span></div>';
+        } else if (tipo === 'drag_order' && ex.opcoes && ex.opcoes.length) {
+          html += '<div class="prova-ordem-lista">';
+          ex.opcoes.forEach(function(o) {
+            var texto = o.texto || '';
+            html += '<span class="prova-ordem-item">(  ) ' + esc(texto) + '</span>';
+          });
+          html += '</div>';
+        } else if (tipo === 'column_matching') {
+          function asItens(raw) {
+            if (!raw) return [];
+            if (Array.isArray(raw)) return raw.map(function(x) { return (typeof x === 'string') ? ({ texto: x }) : (x || {}); });
+            if (typeof raw === 'string') return [{ texto: raw }];
+            if (typeof raw === 'object') {
+              var arr = raw.itens || raw.items || raw.valores || raw.lista || raw.data;
+              if (Array.isArray(arr)) return arr.map(function(x) { return (typeof x === 'string') ? ({ texto: x }) : (x || {}); });
+            }
+            return [];
+          }
+
+          function normalizarTextoColuna(t) {
+            return String(t || '')
+              .replace(/\r\n/g, '\n')
+              .replace(/\s+/g, ' ')
+              .trim();
+          }
+
+          // Quando a API devolve tudo em texto corrido: "COLUNA A ... COLUNA B ..."
+          function separarColunasDeTexto(texto) {
+            var t = normalizarTextoColuna(texto);
+            if (!t) return { left: [], right: [] };
+            var m = t.match(/COLUNA\s*A\b([\s\S]*?)COLUNA\s*B\b([\s\S]*)/i);
+            if (!m) return { left: [], right: [] };
+            function splitItens(sec, isRight) {
+              sec = normalizarTextoColuna(sec);
+              if (!sec) return [];
+              // 1. foo 2. bar ...
+              if (!isRight) {
+                var parts = sec.split(/\s(?=\d+\.\s)/g).filter(Boolean);
+                if (parts.length > 1) return parts.map(function(p) { return ({ texto: p.replace(/^\d+\.\s*/, '').trim() }); });
+              }
+              // A. foo B. bar ...
+              if (isRight) {
+                var parts2 = sec.split(/\s(?=[A-Z]\.\s)/g).filter(Boolean);
+                if (parts2.length > 1) return parts2.map(function(p) { return ({ texto: p.replace(/^[A-Z]\.\s*/, '').trim() }); });
+              }
+              // Fallback: quebra por ponto e vírgula ou nova linha (caso exista)
+              var bySemi = sec.split(/\s*;\s*/g).filter(Boolean);
+              if (bySemi.length > 1) return bySemi.map(function(p) { return ({ texto: p.trim() }); });
+              return [{ texto: sec }];
+            }
+            return { left: splitItens(m[1], false), right: splitItens(m[2], true) };
+          }
+          var left = asItens(ex.coluna_esquerda || ex.coluna_a || ex.esquerda || null);
+          var right = asItens(ex.coluna_direita || ex.coluna_b || ex.direita || null);
+          // Caso comum: veio 1 item de texto com as duas colunas misturadas
+          if ((!right || right.length === 0) && left && left.length === 1) {
+            var rawTxt = left[0] && (left[0].texto || left[0].label || left[0].valor || '');
+            if (rawTxt && /COLUNA\s*A/i.test(rawTxt) && /COLUNA\s*B/i.test(rawTxt)) {
+              var sep = separarColunasDeTexto(rawTxt);
+              if (sep.left.length || sep.right.length) { left = sep.left; right = sep.right; }
+            }
+          }
+          // Se a API vier com tudo misturado numa lista só, tenta separar por "coluna"/"lado"
+          if ((!right || right.length === 0) && left && left.length) {
+            var a = [];
+            var b = [];
+            left.forEach(function(it) {
+              var lado = (it.coluna || it.lado || it.side || it.parte || '').toString().trim().toUpperCase();
+              if (lado === 'B' || lado === 'DIREITA' || lado === 'RIGHT') b.push(it);
+              else if (lado === 'A' || lado === 'ESQUERDA' || lado === 'LEFT') a.push(it);
+              else a.push(it);
+            });
+            if (b.length) { left = a; right = b; }
+          }
+          // Heurística: quando veio tudo numa única lista (sem marcador),
+          // normalmente A são termos curtos e B são descrições longas.
+          if ((!right || right.length === 0) && left && left.length >= 4) {
+            var textos = left.map(function(it) {
+              return normalizarTextoColuna(it && (it.texto || it.label || it.valor || ''));
+            });
+            var lens = textos.map(function(t) { return t.length; });
+            var hasShort = lens.some(function(n) { return n > 0 && n <= 22; });
+            var hasLong = lens.some(function(n) { return n >= 35; });
+            if (hasShort && hasLong) {
+              // Split no primeiro item "longo" depois de alguns curtos
+              var splitIdx = -1;
+              for (var i = 0; i < textos.length; i++) {
+                if (lens[i] >= 35) { splitIdx = i; break; }
+              }
+              if (splitIdx > 0 && splitIdx < left.length) {
+                right = left.slice(splitIdx);
+                left = left.slice(0, splitIdx);
+              }
+            }
+          }
+
+          function isDefinicaoProvavel(t) {
+            t = normalizarTextoColuna(t);
+            if (!t) return false;
+            var words = t.split(' ').filter(Boolean).length;
+            // Definições costumam ser frases: mais palavras, vírgulas, ou comprimento maior
+            if (words >= 5) return true;
+            if (t.length >= 28) return true;
+            if (/[;,]/.test(t)) return true;
+            return false;
+          }
+
+          // Se ainda “vazar” definição no fim da Coluna A, move para B.
+          if (left && left.length && right && right.length) {
+            while (left.length) {
+              var last = left[left.length - 1];
+              var lastTxt = (last && (last.texto || last.label || last.valor)) || '';
+              if (!isDefinicaoProvavel(lastTxt)) break;
+              right.unshift(last);
+              left.pop();
+            }
+          }
+          function renderCmColItem(it, prefix) {
+            if (opcaoUsaImagem(it)) {
+              var img = String((it && it.imagem_url) || '').trim();
+              var alt = esc((it && it.texto) || 'Item');
+              return '<div class="prova-coluna-item prova-coluna-item--image">' + prefix +
+                '<img class="prova-coluna-item-img" src="' + esc(img) + '" alt="' + alt + '" referrerpolicy="no-referrer" /></div>';
+            }
+            return '<div class="prova-coluna-item">' + prefix + esc((it && (it.texto || it.label || it.valor)) || '') + '</div>';
+          }
+          var tituloColunas = (ex.titulo || ex.titulo_exercicio || ex.texto || '').trim() || 'Relaciona cada item com o seu significado:';
+          if (left.length || right.length) {
+            var tituloColunasNorm = normalizarTextoProva(tituloColunas);
+            var jaMostrouTituloColunas = Boolean(instrucao) || Boolean(String(descricao || '').trim())
+              || tituloColunasNorm === normalizarTextoProva(instrucao)
+              || tituloColunasNorm === normalizarTextoProva(titulo);
+            if (!jaMostrouTituloColunas) {
+              html += '<p class="prova-colunas-titulo">' + esc(tituloColunas) + '</p>';
+            }
+            html += '<div class="prova-colunas"><div class="prova-coluna"><span class="prova-coluna-rotulo">Coluna A</span>';
+            left.forEach(function(it, i) { html += renderCmColItem(it, (i + 1) + '. '); });
+            html += '</div><div class="prova-coluna"><span class="prova-coluna-rotulo">Coluna B</span>';
+            right.forEach(function(it, i) { var l = String.fromCharCode(65 + i); html += renderCmColItem(it, l + '. '); });
+            html += '</div></div>';
+          }
+        } else if (tipo === 'fill_blanks' && ex.frase_completa) {
+          html += '<p class="prova-descricao">' + esc(ex.frase_completa) + '</p>';
+          if (ex.palavras_opcoes && Array.isArray(ex.palavras_opcoes) && ex.palavras_opcoes.length) {
+            html += '<p class="prova-palavras-bank">Palavras: ' + ex.palavras_opcoes.map(function(p) { return esc(typeof p === 'string' ? p : (p && p.texto) || ''); }).join(', ') + '</p>';
+          }
+        } else if (tipo === 'map_drag' || tipo === 'image_multi_points') {
+          var linha1 = (ex.titulo || ex.titulo_exercicio || '').trim() || 'Localiza a estação de metro na planta da cidade.';
+          var linha2 = (ex.descricao || '').trim() || 'Usa as placas e sinalizações para encontrar a estação de metro.';
+          var imgUrl = String(ex.imagem_url || ex.texto || '').trim();
+          html += '<div class="prova-mapa-card">';
+          html += '<div class="prova-mapa-header"><span class="prova-mapa-badge">Selecione na imagem</span></div>';
+          html += '<div class="prova-mapa-instrucoes">';
+          html += '<p class="prova-mapa-tarefa">' + esc(linha1) + '</p>';
+          html += '<p class="prova-mapa-dica">' + esc(linha2) + '</p>';
+          html += '</div>';
+          if (imgUrl) html += '<div class="prova-mapa-imagem-wrap"><div class="prova-mapa-imagem-frame"><img src="' + esc(imgUrl) + '" alt="Planta / mapa" class="prova-mapa-imagem" referrerpolicy="no-referrer" /></div><span class="prova-mapa-caption">Imagem de referência</span></div>';
+          html += '</div>';
+        } else if (tipo === 'text_input') {
+          // text_input: instrução + frase já foram renderizadas acima (quando existir frase_completa/lacunas)
+          html += '<div class="prova-texto-instrucoes">';
+          if (descricao) html += '<p class="prova-texto-desc">' + esc(descricao) + '</p>';
+          html += '<p class="prova-texto-escrita">Escreve a tua resposta no espaço abaixo.</p></div>';
+          html += '<div class="prova-texto-resposta"></div>';
+        } else {
+        }
+        html += '</div></div>';
+        return html;
+      }
+
+      /** Carrega exercícios da API (mesma lógica do Aprender: POST por-ordem primeiro, depois GET), filtra apenas perguntas e preenche a aba Perguntas. */
+      async function carregarPerguntasProva(atividade) {
+        var container = document.getElementById('provaContainer');
+        var loading = document.getElementById('provaLoading');
+        var folha = document.getElementById('provaFolha');
+        var empty = document.getElementById('provaEmpty');
+        var btnImprimir = document.getElementById('provaBtnImprimir');
+        var perguntasCounter = document.getElementById('perguntasCounter');
+        function atualizarContadorPerguntas(n) {
+          if (!perguntasCounter) return;
+          var num = Number(n) || 0;
+          perguntasCounter.textContent = num === 0 ? '0 perguntas' : (num === 1 ? '1 pergunta' : num + ' perguntas');
+        }
+        var discId = urlParams.get('disciplina_id') ?? disciplinaId;
+        if (!atividadeId || atividadeId === 0 || !container) {
+          if (loading) loading.style.display = 'none';
+          if (!atividadeId || atividadeId === 0) {
+            definirDisponibilidadeExerciciosModo('praticar', false);
+          }
+          return;
+        }
+        if (loading) loading.style.display = 'block';
+        if (folha) { folha.style.display = 'none'; folha.innerHTML = ''; }
+        if (empty) empty.style.display = 'none';
+        if (btnImprimir) btnImprimir.style.display = 'none';
+        var pergEl = document.querySelector('.metadata-item[data-meta="perguntas"]');
+        var headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        function extrairLista(data) {
+          var arr = (data && data.data && data.data.exercicios) || (data && data.exercicios) || [];
+          return Array.isArray(arr) ? arr : [];
+        }
+        // Distingue 401 (sessão real expirada) de 403 (gating/permissão).
+        // Para 403, lê o body e mapeia `error.code_text` para uma mensagem clara
+        // — evita o "Sessão expirada" enganador quando na verdade é gating
+        // (ex.: modo_indisponivel).
+        async function interpretarErroPermissao(resp) {
+          if (resp.status !== 401 && resp.status !== 403) return null;
+          if (resp.status === 401) {
+            return { msg: 'Sessão expirada. Inicie sessão novamente para ver as perguntas.' };
+          }
+          var body = null;
+          try { body = await resp.clone().json(); } catch (e) { body = null; }
+          var code = '';
+          var msgApi = '';
+          if (body && typeof body === 'object') {
+            if (body.error && typeof body.error === 'object') {
+              code = String(body.error.code_text || body.error.code || '');
+              msgApi = String(body.error.message || '');
+            }
+            if (!code && body.code_text) code = String(body.code_text);
+            if (!msgApi && body.message) msgApi = String(body.message);
+          }
+          if (code === 'modo_indisponivel') {
+            return { msg: msgApi || 'Este modo não está disponível nesta atividade.' };
+          }
+          return { msg: msgApi || 'Não tem permissão para ver estas perguntas.' };
+        }
+        function mostrarErroPermissao(info) {
+          if (empty) {
+            var emptySpan = empty.querySelector('span');
+            if (emptySpan) emptySpan.textContent = info.msg;
+            empty.style.display = 'block';
+          }
+          if (loading) loading.style.display = 'none';
+          if (pergEl) {
+            var v = pergEl.querySelector('.meta-value, span:last-child');
+            if (v) v.textContent = 'Nenhuma Pergunta';
+          }
+          atualizarContadorPerguntas(0);
+          // 401/403 não significa "sem perguntas": deixamos como indefinido
+          // para não bloquear injustamente o botão Praticar.
+          definirDisponibilidadeExerciciosModo('praticar', null);
+        }
+        try {
+          var lista = [];
+          var res = await fetch('/api/v1/exercicios/por-ordem', {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({ disciplina_id: Number(discId), atividade_id: Number(atividadeId), modo_exercicio: 'praticar' })
+          });
+          var errInfo = await interpretarErroPermissao(res);
+          if (errInfo) { mostrarErroPermissao(errInfo); return; }
+          var data = await res.json().catch(function() { return {}; });
+          if (res.ok && data.success && data.data) {
+            lista = extrairLista(data);
+          }
+          if (lista.length === 0) {
+            res = await fetch('/api/v1/atividades/' + discId + '/' + atividadeId + '/exercicios?modo_exercicio=praticar', {
+              headers: { 'Authorization': token ? 'Bearer ' + token : '' }
+            });
+            errInfo = await interpretarErroPermissao(res);
+            if (errInfo) { mostrarErroPermissao(errInfo); return; }
+            data = await res.json().catch(function() { return {}; });
+            if (res.ok && (data.success === true || data.data)) {
+              lista = extrairLista(data);
+            } else if (!res.ok) {
+              lista = [];
+            }
+          }
+          var perguntasPraticar = lista.filter(function(e) {
+            var t = (e.tipo || '').toLowerCase();
+            return t !== 'introducao' && t !== 'video';
+          });
+          if (pergEl) {
+            var v = pergEl.querySelector('.meta-value, span:last-child');
+            if (v) v.textContent = perguntasPraticar.length ? perguntasPraticar.length + ' Pergunta' + (perguntasPraticar.length !== 1 ? 's' : '') : 'Nenhuma Pergunta';
+          }
+          atualizarContadorPerguntas(perguntasPraticar.length);
+          // Atividade só com introdução/vídeo não tem o que praticar: bloquear o botão.
+          definirDisponibilidadeExerciciosModo('praticar', perguntasPraticar.length > 0);
+          if (loading) loading.style.display = 'none';
+          if (perguntasPraticar.length === 0) {
+            if (empty) {
+              var emptySpan3 = empty.querySelector('span');
+              if (emptySpan3) emptySpan3.textContent = 'Não há perguntas disponíveis para esta atividade.';
+              empty.style.display = 'block';
+            }
+            if (folha) { folha.style.display = 'none'; folha.innerHTML = ''; }
+          } else {
+            var tituloAtividade = formatTituloProvaAtividade(atividade && atividade.titulo);
+            var disciplinaNome = (atividade && atividade.disciplina_nome) ? atividade.disciplina_nome : '';
+            // URL absoluto: a janela de impressão é `about:blank` e não resolve caminhos relativos.
+            var logoUrl = window.location.origin + '/assets/img/logo_g.png';
+            var platformHeader = '<header class="prova-platform-header">'
+              + '<img src="' + logoUrl + '" alt="Mini Passageiros" class="prova-platform-logo">'
+              + '<span class="prova-platform-name">Mini Passageiros</span>'
+              + '</header>';
+            var cabecalho = platformHeader + '<div class="prova-cabecalho"><h3>' + esc(tituloAtividade) + '</h3>';
+            cabecalho += '<p class="prova-meta">Perguntas do Modo Praticar' + (disciplinaNome ? ' · ' + esc(disciplinaNome) : '') + '</p>';
+            cabecalho += '<div class="prova-linhas-cabecalho"><span>Nome: _______________________</span><span>Data: _______________</span></div></div>';
+            folha.innerHTML = cabecalho + perguntasPraticar.map(function(ex, i) { return renderPerguntaProva(ex, i + 1); }).join('');
+            folha.style.display = 'block';
+            if (empty) empty.style.display = 'none';
+            if (btnImprimir) btnImprimir.style.display = 'inline-flex';
+          }
+        } catch (err) {
+          console.error('Erro ao carregar perguntas da prova:', err);
+          if (loading) loading.style.display = 'none';
+          if (empty) {
+            var emptySpan = empty.querySelector('span');
+            if (emptySpan) emptySpan.textContent = 'Não foi possível carregar as perguntas.';
+            empty.style.display = 'block';
+          }
+          if (pergEl) {
+            var v = pergEl.querySelector('.meta-value, span:last-child');
+            if (v) v.textContent = 'Nenhuma Pergunta';
+          }
+          atualizarContadorPerguntas(0);
+          // Falha de rede/exceção: indefinido para não bloquear o utilizador injustamente.
+          definirDisponibilidadeExerciciosModo('praticar', null);
+        }
+      }
+      
+      // Função para carregar dados da atividade da API (POST /api/v1/atividades/por-disciplina, body: { disciplina_id, atividade_id })
+      async function carregarAtividade() {
+        if (!atividadeId || atividadeId === 0) {
+          console.error('ID da atividade é necessário');
+          return;
+        }
+        const discId = urlParams.get('disciplina_id') ?? disciplinaId;
+        
+        try {
+          const response = await fetch('/api/v1/atividades/por-disciplina', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': token ? `Bearer ${token}` : ''
+            },
+            body: JSON.stringify({ disciplina_id: Number(discId), atividade_id: Number(atividadeId) })
+          });
+          
+          let result;
+          try { result = await response.json(); } catch (e) { result = {}; }
+          
+          // Detectar token expirado/inválido (401/403) ou mensagens de auth no body para redirecionar
+          // e não deixar a página só sem conteúdo (confunde o utilizador)
+          function isAuthError(res, r) {
+            if (res.status === 401 || res.status === 403) return true;
+            if (!r || typeof r !== 'object') return false;
+            if (r.code === 401 || r.code === 403) return true;
+            if (r.error === true) return true;
+            if (r.error && (r.error.code === 401 || r.error.code === 403)) return true;
+            if (r.success === false) {
+              var m = (r.message || (r.error && (r.error.message || r.error))) || '';
+              m = String(m).toLowerCase();
+              if (/token|expirad|unauthorized|não autorizado|nao autorizado|inválido|invalido|autentic|sessão|sessao|requerido/.test(m)) return true;
+            }
+            return false;
+          }
+          if (isAuthError(response, result)) {
+            try {
+              localStorage.removeItem('mini_passageiros_api_key');
+              localStorage.removeItem('token');
+              sessionStorage.removeItem('mini_passageiros_api_key');
+              sessionStorage.removeItem('token');
+            } catch (e) {}
+            try {
+              var ret = window.location.pathname + window.location.search;
+              sessionStorage.setItem('mp_post_login_return', JSON.stringify({ url: ret, ts: Date.now() }));
+            } catch (e) {}
+            var ret2 = window.location.pathname + window.location.search;
+            window.location.href = '/logout?return=' + encodeURIComponent(ret2);
+            return;
+          }
+          
+          if (result.success && result.data) {
+            const a = result.data;
+            window.__mpUltimaAtividadeDetalhes = a;
+            aplicarModosDaAtividade(a);
+            configurarBotaoPdfPrincipal(a);
+
+            // Regista visualização da atividade (única por aluno+atividade graças ao UNIQUE KEY no backend).
+            // Filtramos por tipo de painel: só alunos. Visualização do professor não conta progresso.
+            // O backend (POST /api/v1/visualizacoes/atividades) usa INSERT ... ON DUPLICATE KEY UPDATE,
+            // pelo que chamadas repetidas são seguras.
+            try {
+              const tipoPainelAtual = window.__MP_DETALHES_TIPO_PAINEL || '';
+              if (tipoPainelAtual === 'aluno' && Number(atividadeId) > 0) {
+                fetch('/api/v1/visualizacoes/atividades', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                  },
+                  body: JSON.stringify({ atividade_id: Number(atividadeId) })
+                }).catch(() => { /* silencioso: backend é idempotente */ });
+              }
+            } catch (_) { /* não bloquear o resto do fluxo */ }
+            
+            // Título e descrição
+            const tituloEl = document.querySelector('.atividade-main-title');
+            if (tituloEl) tituloEl.textContent = a.titulo || 'Título da Atividade';
+            const descricaoEl = document.querySelector('.atividade-main-description');
+            if (descricaoEl) {
+              const rich = renderDescricaoRich(a.descricao || a.subtitulo || 'Descrição da atividade');
+              descricaoEl.innerHTML = rich.html;
+              // preview do YouTube quando houver link
+              const prev = document.querySelector('.atividade-desc-video');
+              if (prev) prev.remove();
+              if (rich.yt) {
+                const wrap = document.createElement('div');
+                wrap.className = 'atividade-desc-video';
+                wrap.innerHTML = `<div class="atividade-desc-video__frame"><iframe class="atividade-desc-video__iframe" title="Vídeo sugerido" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+                const iframe = wrap.querySelector('iframe');
+                if (iframe) iframe.src = rich.yt + (rich.yt.includes('?') ? '&' : '?') + 'rel=0&modestbranding=1&playsinline=1';
+                descricaoEl.insertAdjacentElement('afterend', wrap);
+              }
+            }
+            
+            aplicarMiniaturaCabecalhoAtividade(a);
+            
+            /* Item 6 Fase 1: badges multi-disciplina.
+               - Se `a.disciplinas` (array) existir, renderiza UM badge por disciplina
+                 (ordenado alfabeticamente pelo backend; reforçamos no JS para garantir).
+               - Caso contrário, mantém o comportamento legacy (badge único a partir
+                 de `a.disciplina_nome`).
+               Os badges são envoltos num wrapper `.metadata-badges-row` para ficarem
+               lado a lado com wrap, em vez de empilhados pelo flex-direction:column
+               do `.atividade-metadata-box`. */
+            var metaBox = document.querySelector('.atividade-metadata-box');
+            if (metaBox) {
+              Array.from(metaBox.querySelectorAll('.metadata-badge, .metadata-badges-row')).forEach(function (el) {
+                el.parentNode && el.parentNode.removeChild(el);
+              });
+              var listaDiscDet = (Array.isArray(a.disciplinas) && a.disciplinas.length)
+                ? a.disciplinas.slice().sort(function (x, y) { return String(x.nome).localeCompare(String(y.nome), 'pt'); })
+                : (a.disciplina_nome ? [{ nome: a.disciplina_nome, cor: a.disciplina_cor, cor_background: a.disciplina_cor_background }] : []);
+              if (listaDiscDet.length) {
+                var row = document.createElement('div');
+                row.className = 'metadata-badges-row';
+                listaDiscDet.forEach(function (d, idx) {
+                  var bg = d.cor_background || (idx === 0 ? a.disciplina_cor_background : null) || '#E5E7EB';
+                  var fg = d.cor || (idx === 0 ? a.disciplina_cor : null) || '#6B7280';
+                  var b = document.createElement('span');
+                  b.className = 'metadata-badge metadata-badge-green';
+                  b.textContent = String(d.nome || '');
+                  b.style.color = fg;
+                  b.style.backgroundColor = bg;
+                  row.appendChild(b);
+                });
+                metaBox.prepend(row);
+              }
+            }
+
+            // Cor do botão "Na minha lista" = cor da matéria
+            const btnWrapper = document.querySelector('.btn-wrapper');
+            if (btnWrapper) {
+              if (temMateriaAtividade(a)) {
+                btnWrapper.style.setProperty('--lista-btn-color', a.disciplina_cor || a.cor || '');
+              } else {
+                btnWrapper.style.setProperty('--lista-btn-color', '#6B7280');
+              }
+            }
+            
+            // Professor, tag (tema), ano (ano_letivo_nome): atualizar ou criar metadata-item
+            function setMeta(key, label, value, svgPath) {
+              const box = document.querySelector('.atividade-metadata-box');
+              if (!box) return;
+              let item = document.querySelector('.metadata-item[data-meta="' + key + '"]');
+              if (value) {
+                if (!item) {
+                  item = document.createElement('span');
+                  item.className = 'metadata-item';
+                  item.setAttribute('data-meta', key);
+                  item.innerHTML = svgPath + '<span class="meta-value">' + (value || '') + '</span>';
+                  const perg = document.querySelector('.metadata-item[data-meta="perguntas"]');
+                  box.insertBefore(item, perg || null);
+                } else {
+                  const v = item.querySelector('.meta-value');
+                  if (v) v.textContent = value;
+                }
+                item.style.display = '';
+              } else if (item) item.style.display = 'none';
+            }
+            // Converte 1a, 2a, 3a, 4a, 5, 5º, 6º… em 1º ano, 2º ano, 3º ano, 4º ano, 5º ano, 6º ano…
+            function formatarAnoLetivo(v) {
+              if (v == null || v === '') return v;
+              var s = String(v).trim();
+              if (!s) return v;
+              var m = s.match(/^(\d{1,2})/);
+              if (!m) return v;
+              var n = parseInt(m[1], 10);
+              if (n >= 1 && n <= 12) return n + 'º ano';
+              return v;
+            }
+            function extrairAnosLetivos(atividade) {
+              if (!atividade || typeof atividade !== 'object') return [];
+              const anos = [];
+              function addValor(raw) {
+                if (raw == null || raw === '') return;
+                if (Array.isArray(raw)) {
+                  raw.forEach(addValor);
+                  return;
+                }
+                if (typeof raw === 'object') {
+                  addValor(raw.nome ?? raw.ano ?? raw.label ?? raw.value ?? raw.ano_letivo_nome);
+                  return;
+                }
+                const txt = String(raw).trim();
+                if (!txt) return;
+                txt.split(/[;,|]/).map(function(x) { return x.trim(); }).filter(Boolean).forEach(function(part) {
+                  anos.push(formatarAnoLetivo(part));
+                });
+              }
+              addValor(atividade.ano_letivo_nomes);
+              addValor(atividade.anos_letivos);
+              addValor(atividade.ano_letivo_nome);
+              addValor(atividade.ano);
+              const vistos = new Set();
+              return anos.filter(function(item) {
+                const chave = String(item || '').trim().toLowerCase();
+                if (!chave || vistos.has(chave)) return false;
+                vistos.add(chave);
+                return true;
+              });
+            }
+            const svgProfessor = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="14" viewBox="0 0 18 14" fill="none"> <g clip-path="url(#clip0_282_6670)"> <path d="M4.375 1.75C4.375 0.784766 5.15977 0 6.125 0H15.75C16.7152 0 17.5 0.784766 17.5 1.75V9.625C17.5 10.5902 16.7152 11.375 15.75 11.375H9.20937C8.88672 10.6777 8.3918 10.0762 7.77656 9.625H10.5V8.75C10.5 8.26602 10.891 7.875 11.375 7.875H13.125C13.609 7.875 14 8.26602 14 8.75V9.625H15.75V1.75H6.125V3.09258C5.61094 2.79453 5.01211 2.625 4.375 2.625V1.75ZM4.375 3.5C4.71972 3.5 5.06106 3.5679 5.37954 3.69982C5.69802 3.83173 5.9874 4.02509 6.23116 4.26884C6.47491 4.5126 6.66827 4.80198 6.80018 5.12046C6.9321 5.43894 7 5.78028 7 6.125C7 6.46972 6.9321 6.81106 6.80018 7.12954C6.66827 7.44802 6.47491 7.7374 6.23116 7.98116C5.9874 8.22491 5.69802 8.41827 5.37954 8.55018C5.06106 8.6821 4.71972 8.75 4.375 8.75C4.03028 8.75 3.68894 8.6821 3.37046 8.55018C3.05198 8.41827 2.7626 8.22491 2.51884 7.98116C2.27509 7.7374 2.08173 7.44802 1.94982 7.12954C1.8179 6.81106 1.75 6.46972 1.75 6.125C1.75 5.78028 1.8179 5.43894 1.94982 5.12046C2.08173 4.80198 2.27509 4.5126 2.51884 4.26884C2.7626 4.02509 3.05198 3.83173 3.37046 3.69982C3.68894 3.5679 4.03028 3.5 4.375 3.5ZM3.64492 9.625H5.10234C7.11758 9.625 8.75 11.2574 8.75 13.2699C8.75 13.6719 8.42461 14 8.01992 14H0.730078C0.325391 14 0 13.6746 0 13.2699C0 11.2574 1.63242 9.625 3.64492 9.625Z" fill="#6B7280"/> </g> <defs> <clipPath id="clip0_282_6670"> <path d="M0 0H17.5V14H0V0Z" fill="white"/> </clipPath> </defs></svg>';
+            const svgTag = '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M3.66667 4.5C3.66667 4.72101 3.75446 4.93298 3.91074 5.08926C4.06702 5.24554 4.27899 5.33333 4.5 5.33333C4.72101 5.33333 4.93298 5.24554 5.08926 5.08926C5.24554 4.93298 5.33333 4.72101 5.33333 4.5Z" stroke="#6B7280" stroke-width="1.5"/><path d="M0.75 3.25V7.56C0.750094 8.00199 0.925751 8.42585 1.23833 8.73833L7.66333 15.1633C8.03996 15.5399 8.55074 15.7515 9.08333 15.7515C9.61592 15.7515 10.1267 15.5399 10.5033 15.1633L15.1633 10.5033C15.5399 10.1267 15.7515 9.61592 15.7515 9.08333C15.7515 8.55074 15.5399 8.03996 15.1633 7.66333L8.73833 1.23833C8.42585 0.925751 8.00199 0.750094 7.56 0.75H3.25C2.58696 0.75 1.95107 1.01339 1.48223 1.48223C1.01339 1.95107 0.75 2.58696 0.75 3.25Z" stroke="#6B7280" stroke-width="1.5"/></svg>';
+            const svgAno = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M18.3334 7.49984L10.0001 4.1665L1.66675 7.49984L10.0001 10.8332L18.3334 7.49984ZM18.3334 7.49984V12.4998M5.00008 8.83315V13.3331C5.00008 13.9962 5.52687 14.6321 6.46455 15.1009C7.40223 15.5698 8.674 15.8331 10.0001 15.8331C11.3262 15.8331 12.5979 15.5698 13.5356 15.1009C14.4733 14.6321 15.0001 13.9962 15.0001 13.3331V8.83315" stroke="#6B7280" stroke-width="1.5"/></svg>';
+            setMeta('professor', 'Professor', a.professor_nome || null, svgProfessor);
+            setMeta('tag', 'Tag', a.tema || null, svgTag);
+            const anosAtividade = extrairAnosLetivos(a);
+            setMeta('ano', 'Ano', anosAtividade.length ? anosAtividade.join(', ') : null, svgAno);
+            
+            // Perguntas: contador será atualizado após carregar exercícios (aba preenchida com perguntas do Praticar)
+            let pergEl = document.querySelector('.metadata-item[data-meta="perguntas"]');
+            if (!pergEl) {
+              pergEl = document.createElement('span');
+              pergEl.className = 'metadata-item';
+              pergEl.setAttribute('data-meta', 'perguntas');
+              pergEl.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2.91675 4.58333L4.16675 5.83333L6.25008 3.75M2.91675 9.58333L4.16675 10.8333L6.25008 8.75M2.91675 14.5833L4.16675 15.8333L6.25008 13.75M9.16675 5H16.6667M9.16675 10H16.6667M9.16675 15H16.6667" stroke="#6B7280" stroke-width="1.5"/></svg><span class="meta-value">A carregar…</span>';
+              document.querySelector('.atividade-metadata-box').appendChild(pergEl);
+            }
+            
+            // Conteúdo: conteudo_html; hero opcional (exibir_destaque_imagem_conteudo + imagem própria)
+            const conteudoEl = document.querySelector('#tab-conteudo');
+            if (conteudoEl) {
+              const html = a.conteudo_html || (a.conteudo && (a.conteudo.conteudo_html || a.conteudo.html));
+              const exibirDestaqueHero = Number(a.exibir_destaque_imagem_conteudo) === 0 ? 0 : 1;
+              const colImgHero = String(a.imagem_conteudo || '').trim();
+              const secImgHero = exibirDestaqueHero === 1
+                ? String(a.imagem_secundaria || (a.conteudo && a.conteudo.imagem_secundaria) || '').trim()
+                : '';
+              const rawImgHero = colImgHero !== '' ? colImgHero : secImgHero;
+              // Não mostrar "imagem fixa" padrão/placeholder. Só exibe hero se existir imagem real.
+              const mostrarHero = rawImgHero !== '';
+              let inner = '';
+              if (mostrarHero) {
+                const imgConteudo = rawImgHero;
+                const imgEnc = JSON.stringify(imgConteudo);
+                inner = '<div class="lesson-illustration" style=\'background-image: url(' + imgEnc + ');\'>';
+                inner += '</div>';
+              }
+              var bodyHtml = html ? (typeof html === 'string' ? html : (html.content || '')) : '';
+              inner += '<div class="mp-ca-revisao-preview atividade-detalhes-conteudo-preview"><div class="mp-ca-revisao-preview__sheet atividade-detalhes-conteudo-preview__sheet">';
+              inner += mpConteudoHtmlEhVazioOuPlaceholder(html) ? mpBuildConteudoFallbackHtml() : (bodyHtml || '');
+              inner += '</div></div>';
+              conteudoEl.innerHTML = inner;
+              mpCanonicalizarSrcsImagensCrmConteudoHtml(conteudoEl);
+              mpStripFigcaptionsInDomRoot(conteudoEl);
+              enhanceConteudoHtml(conteudoEl);
+            }
+            
+            // Anexos: preencher #tab-anexos
+            const anexosEl = document.querySelector('#tab-anexos .anexos-list');
+            const anexosEmptyEl = document.getElementById('anexosEmpty');
+            const anexosCounterEl = document.getElementById('anexosCounter');
+            const anexos = a.anexos || [];
+            const linksWrapEl = document.getElementById('linksWrap');
+            const linksEl = document.getElementById('linksList');
+            const linksCounterEl = document.getElementById('linksCounter');
+            const links = a.links || [];
+            const tabBtnAnexos = document.getElementById('tabBtnAnexos');
+            const tabAnexos = document.getElementById('tab-anexos');
+            if (anexosCounterEl) {
+              var totalAnexos = Array.isArray(anexos) ? anexos.length : 0;
+              anexosCounterEl.textContent = totalAnexos + ' ' + (totalAnexos === 1 ? 'ficheiro' : 'ficheiros');
+            }
+            if (linksCounterEl) {
+              var totalLinks = Array.isArray(links) ? links.length : 0;
+              linksCounterEl.textContent = totalLinks + ' ' + (totalLinks === 1 ? 'link' : 'links');
+            }
+            // Sem anexos, links nem PDF principal (guião): não mostrar o separador nem o cabeçalho "Anexos · 0 ficheiros".
+            var totalAnx = Array.isArray(anexos) ? anexos.length : 0;
+            var totalLnk = Array.isArray(links) ? links.length : 0;
+            var pdfPrincipalUrl = a.pdf_principal_url != null ? String(a.pdf_principal_url).trim() : '';
+            var hasPdfPrincipal = pdfPrincipalUrl !== '';
+            var hasAnyAnexoOrLink = (totalAnx + totalLnk) > 0 || hasPdfPrincipal;
+            var anexosMainHeaderEl = document.getElementById('anexosMainHeader');
+            if (tabBtnAnexos) {
+              if (hasAnyAnexoOrLink) {
+                tabBtnAnexos.removeAttribute('hidden');
+                tabBtnAnexos.setAttribute('aria-hidden', 'false');
+              } else {
+                tabBtnAnexos.setAttribute('hidden', '');
+                tabBtnAnexos.setAttribute('aria-hidden', 'true');
+              }
+            }
+            if (anexosMainHeaderEl) {
+              if (hasAnyAnexoOrLink) {
+                anexosMainHeaderEl.removeAttribute('hidden');
+              } else {
+                anexosMainHeaderEl.setAttribute('hidden', '');
+              }
+            }
+            if (!hasAnyAnexoOrLink && tabAnexos) {
+              tabAnexos.style.display = 'none';
+            }
+            if (!hasAnyAnexoOrLink) {
+              var activeBtn = document.querySelector('.atividade-tab-btn.active');
+              if (activeBtn && String(activeBtn.getAttribute('data-tab') || '') === 'anexos') {
+                document.querySelector('.atividade-tab-btn[data-tab="conteudo"]')?.click();
+              }
+            }
+            function escHtml(value) {
+              return String(value || '').replace(/[&<>"']/g, function(c) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] || c;
+              });
+            }
+            if (Array.isArray(anexos) && anexos.length > 0 && anexosEl) {
+              anexosEl.innerHTML = anexos.map(function(x) {
+                var t = (x.tipo || 'outro').toLowerCase();
+                var ico = t === 'pdf' ? 'fa-file-pdf' : ((t === 'imagem' || t === 'image' || t === 'jpg' || t === 'jpeg' || t === 'png' || t === 'gif' || t === 'webp') ? 'fa-file-image' : ((t === 'video' || t === 'mp4' || t === 'mov' || t === 'webm') ? 'fa-file-video' : 'fa-file'));
+                var titulo = x.titulo || x.nome || x.nome_arquivo || 'Anexo';
+                var descricao = x.descricao || 'Material complementar desta atividade.';
+                var tamanho = x.tamanho || t.toUpperCase();
+                var href = normalizarUrlAnexo(x.url || x.caminho_arquivo || '#');
+                return '<article class="anexo-item"><div class="anexo-icon"><i class="fas ' + escHtml(ico) + '"></i></div><div class="anexo-info"><h4 class="anexo-titulo">' + escHtml(titulo) + '</h4><p class="anexo-descricao">' + escHtml(descricao) + '</p><span class="anexo-tamanho">' + escHtml(tamanho) + '</span></div><a href="' + escHtml(href) + '" class="anexo-download" target="_blank" rel="noopener noreferrer" download><i class="fas fa-download"></i><span>Descarregar</span></a></article>';
+              }).join('');
+              if (anexosEmptyEl) anexosEmptyEl.classList.add('is-hidden');
+            } else {
+              if (anexosEl) anexosEl.innerHTML = '';
+              // vazio depende também dos links
+              if (anexosEmptyEl) anexosEmptyEl.classList.toggle('is-hidden', Array.isArray(links) && links.length > 0);
+            }
+
+            // Links: preencher lista
+            if (Array.isArray(links) && links.length > 0 && linksEl) {
+              if (linksWrapEl) linksWrapEl.style.display = '';
+              linksEl.innerHTML = links.map(function(x) {
+                var titulo = x.titulo || x.nome || 'Link';
+                var descricao = 'Recurso complementar desta atividade.';
+                var href = String(x.url || x.href || '').trim();
+                if (!href) return '';
+                // assegura esquema
+                if (!/^https?:\/\//i.test(href)) href = 'https://' + href;
+                return '<article class="anexo-item"><div class="anexo-icon"><i class="fas fa-link"></i></div><div class="anexo-info"><h4 class="anexo-titulo">' + escHtml(titulo) + '</h4><p class="anexo-descricao">' + escHtml(descricao) + '</p><span class="anexo-tamanho">LINK</span></div><a href="' + escHtml(href) + '" class="anexo-download" target="_blank" rel="noopener noreferrer"><i class="fas fa-arrow-up-right-from-square"></i><span>Abrir</span></a></article>';
+              }).filter(Boolean).join('');
+              if (anexosEmptyEl) anexosEmptyEl.classList.add('is-hidden');
+            } else {
+              if (linksEl) linksEl.innerHTML = '';
+              if (linksWrapEl) linksWrapEl.style.display = 'none';
+              // se não há anexos nem links, mostra vazio
+              if (anexosEmptyEl) anexosEmptyEl.classList.toggle('is-hidden', Array.isArray(anexos) && anexos.length > 0);
+            }
+            
+            // Perguntas: carregar da API de exercícios (apenas perguntas do Praticar) e renderizar estilo prova
+            carregarPerguntasProva(a);
+            // Aprender: verificar em paralelo se a atividade tem algum exercício no modo Aprender
+            // para podermos desativar o botão quando estiver vazia.
+            verificarDisponibilidadeExerciciosAprender(a);
+            
+          } else {
+            configurarBotaoPdfPrincipal(null);
+            console.error('Erro ao carregar atividade:', (result && result.error && result.error.message) || (result && result.message) || 'Resposta inválida');
+          }
+        } catch (error) {
+          configurarBotaoPdfPrincipal(null);
+          console.error('Erro ao fazer fetch da atividade:', error);
+        }
+      }
+
+      window.mpRecarregarAtividadeDetalhes = carregarAtividade;
+
+      // Banner de gating: lê `?bloqueado=1&motivo=...&modo=...` que o
+      // `AprenderController::atividade()` injecta no redirect quando o pedido
+      // viola o gating server-side. Mostra mensagem amigável (com CTA quando
+      // faz sentido) e limpa a query string sem recarregar a página.
+      (function tratarBannerBloqueado() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          if (params.get('bloqueado') !== '1') return;
+          var motivo = (params.get('motivo') || '').trim();
+          var modo = (params.get('modo') || '').trim();
+          var banner = document.getElementById('atividade-bloqueado-banner');
+          if (!banner) return;
+          var elTitulo = document.getElementById('atividade-bloqueado-banner-titulo');
+          var elMsg = document.getElementById('atividade-bloqueado-banner-mensagem');
+          var elCta = document.getElementById('atividade-bloqueado-banner-cta');
+          var titulo = 'Acesso bloqueado';
+          var mensagem = 'Não foi possível abrir este modo da atividade.';
+          var ctaTexto = '';
+          var ctaHref = '';
+          if (motivo === 'modo_indisponivel') {
+            titulo = 'Modo indisponível';
+            mensagem = modo === 'praticar'
+              ? 'O professor não disponibilizou o modo Praticar nesta atividade.'
+              : 'O professor não disponibilizou o modo Aprender nesta atividade.';
+          }
+          if (elTitulo) elTitulo.textContent = titulo;
+          if (elMsg) elMsg.textContent = mensagem;
+          if (elCta) {
+            if (ctaTexto && ctaHref) {
+              elCta.textContent = ctaTexto;
+              elCta.setAttribute('href', ctaHref);
+              elCta.style.display = '';
+            } else {
+              elCta.style.display = 'none';
+              elCta.removeAttribute('href');
+              elCta.textContent = '';
+            }
+          }
+          banner.style.display = '';
+          // Auto-scroll suave para garantir que o banner é visto sem o user
+          // ter de procurar (página de detalhes pode estar com scroll a meio).
+          try { banner.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { /* ignora */ }
+          // Limpa os params para não disparar de novo em F5 nem poluir o URL.
+          try {
+            params.delete('bloqueado');
+            params.delete('motivo');
+            params.delete('modo');
+            var qsLimpo = params.toString();
+            var urlNovo = window.location.pathname + (qsLimpo ? '?' + qsLimpo : '') + window.location.hash;
+            window.history.replaceState({}, document.title, urlNovo);
+          } catch (_) { /* ignora */ }
+        } catch (e) {
+          console.warn('[gating-banner] falha ao mostrar banner:', e);
+        }
+      })();
+
+      // Impede clique/navegação em botões desabilitados por modo. Também ouve
+      // `auxclick` (botão do meio do rato → abrir em nova aba) e `keydown`
+      // (Enter/Space em foco). Combinado com a remoção do `href` em
+      // `configurarEstadoModoBotao`, fecha o vector de bypass via
+      // Ctrl+Click / menu de contexto.
+      document.querySelectorAll('[data-modo-botao]').forEach(function(botao) {
+        function bloqueiaSeDesativado(event) {
+          if (this.classList.contains('is-disabled') || this.getAttribute('aria-disabled') === 'true') {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }
+        botao.addEventListener('click', bloqueiaSeDesativado);
+        botao.addEventListener('auxclick', bloqueiaSeDesativado);
+        botao.addEventListener('keydown', function(event) {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          if (this.classList.contains('is-disabled') || this.getAttribute('aria-disabled') === 'true') {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        });
+      });
+      
+      // Carregar dados da atividade
+      carregarAtividade();
+      
+      document.getElementById('provaBtnImprimir')?.addEventListener('click', function() {
+        var folha = document.getElementById('provaFolha');
+        if (!folha || !folha.innerHTML.trim()) {
+          window.print();
+          return;
+        }
+        var s = '<style>*{box-sizing:border-box}body{margin:0;padding:0;background:#fff;font-family:Georgia,\'Times New Roman\',serif;color:#1a1a1a;font-size:14px}';
+        s += '.prova-container{max-width:210mm;margin:0 auto;padding:0}.prova-folha{padding:32px 40px;background:#fff;border:none;box-shadow:none}';
+        s += '.prova-platform-header{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #e5e7eb}';
+        s += '.prova-platform-logo{height:36px;width:auto;object-fit:contain;display:block}';
+        s += '.prova-platform-name{font-size:1.05rem;font-weight:700;letter-spacing:0.02em;color:#1f2937;font-family:Inter,system-ui,-apple-system,sans-serif}';
+        s += '.prova-cabecalho{text-align:center;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #e5e7eb}';
+        s += '.prova-cabecalho h3{margin:0 0 6px 0;font-size:1.25rem;font-weight:700;color:#1f2937}.prova-cabecalho .prova-meta{font-size:0.9rem;color:#4b5563;margin-top:8px}';
+        s += '.prova-cabecalho .prova-linhas-cabecalho{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:0.85rem;color:#4b5563}';
+        s += '.prova-cabecalho .prova-linhas-cabecalho span{white-space:nowrap;border-bottom:none;padding-bottom:2px}';
+        s += '.prova-pergunta{display:flex;gap:12px;margin-bottom:28px;page-break-inside:avoid;border-left:3px solid #e5e7eb;padding-left:12px}';
+        s += '.prova-pergunta-num{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:26px;height:26px;background:#1f2937;color:#fff;border-radius:6px;font-size:0.85rem;font-weight:700}';
+        s += '.prova-pergunta-body{flex:1;min-width:0}';
+        s += '.prova-instrucao{margin:0 0 6px 0;font-size:0.8rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.04em}';
+        s += '.prova-enunciado{font-size:1rem;line-height:1.5;margin:0 0 10px 0;color:#1f2937}';
+        s += '.prova-descricao{font-size:0.9rem;color:#4b5563;margin:0 0 10px 0;line-height:1.5}';
+        s += '.prova-linhas-resposta{margin-top:10px;min-height:28px;background:repeating-linear-gradient(transparent,transparent 28px,#e5e7eb 28px,#e5e7eb 29px);background-position:0 4px}';
+        s += '.prova-opcoes-letras,.prova-opcoes-multi{margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:0.95rem}';
+        s += '.prova-opcao-item,.prova-opcao-checkbox{padding:6px 10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;color:#374151}';
+        s += '.prova-opcao-item--image{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}.prova-opcao-item-img{max-width:min(100%,260px);max-height:160px;width:auto;height:auto;object-fit:contain;border-radius:6px;border:1px solid #e5e7eb;background:#fff}';
+        s += '.prova-coluna-item--image{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}.prova-coluna-item-img{max-width:100%;max-height:110px;object-fit:contain;border-radius:4px;border:1px solid #e5e7eb}';
+        s += '.prova-vf{margin-top:10px;display:flex;gap:12px;flex-wrap:wrap}.prova-vf-opcao{padding:8px 16px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;font-size:0.95rem;color:#374151}';
+        s += '.prova-ordem-slots,.prova-ordem-lista{margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:0.95rem}';
+        s += '.prova-ordem-slot{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px}';
+        s += '.prova-ordem-slot-label{font-weight:500;color:#374151;min-width:4rem}.prova-ordem-slot-box{min-width:2rem;height:1.5rem;border:1px solid #d1d5db;border-radius:4px;background:#fff}';
+        s += '.prova-ordem-itens-titulo{margin:12px 0 4px 0;font-size:0.9rem;font-weight:600;color:#374151}';
+        s += '.prova-ordem-item{display:flex;align-items:flex-start;gap:6px;padding:6px 10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;color:#374151}.prova-ordem-item-id{font-weight:600;color:#6b7280}';
+        s += '.prova-texto-instrucoes{margin-top:10px;padding:12px 14px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;border-left:4px solid #6b7280}';
+        s += '.prova-texto-desc,.prova-texto-escrita{margin:0;font-size:0.9rem}.prova-texto-escrita{font-weight:600;color:#374151}.prova-texto-resposta{margin-top:12px;min-height:80px;padding:12px;border:1px solid #e5e7eb;border-radius:8px;background-image:repeating-linear-gradient(transparent,transparent 26px,#e5e7eb 26px,#e5e7eb 27px);background-position:12px 12px}';
+        s += '.prova-palavras-bank{margin-top:6px;margin-bottom:0px;font-size:0.85rem;color:#6b7280;font-style:italic}';
+        s += '.prova-colunas-titulo{margin:0 0 6px 0;font-size:0.95rem;font-weight:600;color:#1f2937}.prova-colunas{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:0.9rem}';
+        s += '.prova-coluna{padding:10px 12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px}.prova-coluna-rotulo{display:block;margin-bottom:8px;font-size:0.8rem;font-weight:600;color:#6b7280;text-transform:uppercase}';
+        s += '.prova-coluna-item{padding:6px 0;border-bottom:1px solid #e5e7eb;color:#374151}.prova-coluna-item:last-child{border-bottom:none}';
+        s += '.prova-mapa-card{margin-top:12px;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;box-shadow:none}';
+        s += '.prova-mapa-header{padding:6px 14px;background:#f1f5f9;border-bottom:1px solid #e2e8f0}.prova-mapa-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#475569;background:#fff;border:1px solid #e2e8f0;border-radius:20px}';
+        s += '.prova-mapa-badge::before{content:\'\';width:5px;height:5px;border-radius:50%;background:#64748b}';
+        s += '.prova-mapa-instrucoes{padding:14px 16px;background:#fff;border-bottom:1px solid #f1f5f9}.prova-mapa-tarefa{margin:0 0 6px 0;font-size:0.95rem;font-weight:600;color:#1e293b}.prova-mapa-dica{margin:0 0 0 0;font-size:0.88rem;color:#64748b}.prova-mapa-responde{margin:0;font-size:0.8rem;font-weight:600;color:#475569}';
+        s += '.prova-mapa-imagem-wrap{padding:14px;text-align:center;background:transparent}.prova-mapa-imagem-frame{border-radius:8px;overflow:hidden;border:1px solid #e2e8f0;max-height:200px;display:inline-block;width:fit-content;max-width:100%;background:transparent}.prova-mapa-imagem{max-width:100%;height:auto;max-height:200px;display:block;margin:0 auto;object-fit:contain}';
+        s += '.prova-mapa-caption{display:block;margin-top:8px;font-size:0.72rem;color:#94a3b8}.prova-mapa-resposta{padding:12px 16px;min-height:56px;border-top:1px solid #e2e8f0;background:#fff}';
+        s += '.prova-mapa-resposta-linhas{margin-top:8px;min-height:56px;border:1px dashed #e2e8f0;border-radius:10px;background-image:repeating-linear-gradient(transparent,transparent 26px,#e5e7eb 26px,#e5e7eb 27px);background-position:14px 16px}';
+        s += '.prova-mapa-resposta-label{display:block;font-size:0.72rem;font-weight:700;color:#64748b;margin-bottom:4px;text-transform:uppercase}.prova-mapa-resposta-hint{display:block;font-size:0.78rem;color:#94a3b8;margin-bottom:6px}';
+        s += '@media print{@page{size:A4;margin:15mm}body{background:#fff}.prova-folha{padding:24px 28px!important}.prova-mapa-imagem,.prova-mapa-imagem-frame img{max-height:180px!important;object-fit:contain}.prova-mapa-imagem-frame{max-height:180px!important}.prova-pergunta{page-break-inside:avoid}';
+        s += '.prova-platform-header{display:flex!important;page-break-inside:avoid;margin-bottom:14px;padding-bottom:10px}';
+        s += '.prova-platform-logo{height:32px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}';
+        s += '.prova-platform-name{font-size:1rem!important;color:#1f2937!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+        s += '</style>';
+        var printDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Imprimir prova</title>' + s + '</head><body>';
+        printDoc += '<div class="prova-container"><div class="prova-folha">' + folha.innerHTML + '</div></div></body></html>';
+        var w = window.open('', '_blank', 'width=800,height=900,scrollbars=yes');
+        if (!w) { window.print(); return; }
+        w.document.write(printDoc);
+        w.document.close();
+        w.focus();
+        w.onload = function() {
+          w.setTimeout(function() { w.print(); }, 400);
+        };
+        w.onafterprint = function() { w.close(); };
+      });
+      
+      const botao = document.getElementById('botao');
+      let naMinhaLista = {{ (atividade.naMinhaLista ?? false) ? 'true' : 'false' }};
+      
+      // Definir estado inicial do botão (sincronizado com o servidor)
+      if (botao) {
+        if (naMinhaLista) {
+          botao.classList.add('ativo');
+        } else {
+          botao.classList.remove('ativo');
+        }
+        
+        // Funcionalidade do botão "Na minha lista" - atualiza os favoritos na API
+        botao.addEventListener('click', function() {
+          if (this.disabled) return;
+          this.disabled = true;
+          
+          const estadoAtual = !!naMinhaLista;
+          const novoEstado = !estadoAtual;
+          
+          fetch('/dash/disciplinas/atividade/toggle-lista', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              disciplinaId: disciplinaId,
+              atividadeId: atividadeId,
+              naMinhaLista: novoEstado
+            })
+          })
+          .then(response => response.json())
+          .then(async data => {
+            if (data.success) {
+              naMinhaLista = novoEstado;
+              if (novoEstado) {
+                this.classList.add('ativo');
+              } else {
+                this.classList.remove('ativo');
+              }
+            } else {
+              var msg = data.message || '';
+              if (msg.indexOf('já está nos favoritos') !== -1 || msg.indexOf('já está na lista') !== -1) {
+                naMinhaLista = true;
+                this.classList.add('ativo');
+              } else {
+                console.error('Erro ao atualizar:', msg);
+                await window.mpCaDialog.alert('Erro ao atualizar lista: ' + (msg || 'Erro desconhecido'));
+              }
+            }
+            this.disabled = false;
+          })
+          .catch(async error => {
+            console.error('Erro na requisição:', error);
+            await window.mpCaDialog.alert('Erro ao atualizar lista. Tente novamente.');
+            this.disabled = false;
+          });
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>

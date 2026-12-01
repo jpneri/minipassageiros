@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt">
+{% set caPrefix = criacaoAtividadePathPrefix|default('/dash/criacao-atividade') %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if criacaoAtividadeEditarId|default(0) %}Editar atividade{% else %}Criar atividade{% endif %} — Modo Praticar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <link rel="stylesheet" href="/assets/css/criacao-atividade/shell.css">
+    {% include 'atividades/criacao-atividade/_mp_ca_dialog_css.html.twig' %}
+    <link rel="stylesheet" href="/assets/css/criacao-atividade/modo-aprender.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+</head>
+<body class="criacao-atividade-basico-page"{% if apiBearerToken is defined and apiBearerToken %} data-session-api-token="{{ apiBearerToken|e('html_attr') }}"{% endif %}{% if apiBaseUrl is defined and apiBaseUrl %} data-api-base="{{ apiBaseUrl|e('html_attr') }}"{% endif %}{% if usuarioIdCriacaoAtividade is defined and usuarioIdCriacaoAtividade %} data-usuario-id="{{ usuarioIdCriacaoAtividade }}"{% endif %}{% include 'atividades/criacao-atividade/_wizard_edit_body_attrs.html.twig' %}>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <div class="main-content-wrapper">
+                <div class="main-miolo">
+                    <div class="mp-ca">
+                        {% include 'atividades/criacao-atividade/_header_steps.html.twig' with { criacaoAtividadeStep: 5 } %}
+
+                        <main class="mp-ca__main mp-ca__main--modo-aprender" aria-label="Passo 5: Modo Praticar">
+                            <div class="mp-ca-card mp-ca-card--modo-aprender">
+                                <div class="mp-ca-card__head mp-ca-card__head--modo-aprender">
+                                    <div class="mp-ca-card__head-top">
+                                        <div class="mp-ca-card__icon mp-ca-card__icon--modo-aprender" aria-hidden="true">
+                                            <img src="/assets/img/tabler-icon-vocabulary%20(1).svg" alt="" class="mp-ca-card__icon-img" width="24" height="24" decoding="async" />
+                                        </div>
+                                        <h2 class="mp-ca-card__title">Passo 5: Modo Praticar</h2>
+                                    </div>
+                                    <p class="mp-ca-card__desc">O Modo Praticar permite desafiar os alunos, testando os seus conhecimentos de forma interativa. Adicione perguntas e intensificadores de jogo, para tornar a aprendizagem mais divertida.</p>
+                                </div>
+
+                                <hr class="mp-ca-modo-aprender__rule" aria-hidden="true" />
+
+                                <div class="mp-ca-modo-aprender-body">
+                                    <div class="mp-ca-modo-aprender-q" id="ca_mpr_pergunta">
+                                        <span class="mp-ca-modo-aprender-q__icon" aria-hidden="true">
+                                            <img src="/assets/img/tabler-icon-toggle-right.svg" style="width: 24px; height: auto" alt="" class="mp-ca-modo-aprender-q__icon-img" width="24" height="24" decoding="async" />
+                                        </span>
+                                        <span class="mp-ca-modo-aprender-q__text">Quer ativar o Modo de Prática para esta atividade?</span>
+                                    </div>
+
+                                    <div class="mp-ca-modo-aprender-choices" role="radiogroup" aria-labelledby="ca_mpr_pergunta">
+                                        <label class="mp-ca-choice-card mp-ca-choice-card--sim">
+                                            <input type="radio" name="ca_modo_praticar_ativo" value="sim" class="visually-hidden">
+                                            <span class="mp-ca-choice-card__icon mp-ca-choice-card__icon--sim" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                                            <span class="mp-ca-choice-card__content">
+                                                <span class="mp-ca-choice-card__title">Sim, ativar o Modo de Prática</span>
+                                                <span class="mp-ca-choice-card__desc">Ative a aprendizagem lúdica através de questionários interativos que tornam a prática envolvente para os alunos.</span>
+                                            </span>
+                                        </label>
+                                        <label class="mp-ca-choice-card mp-ca-choice-card--nao">
+                                            <input type="radio" name="ca_modo_praticar_ativo" value="nao" class="visually-hidden">
+                                            <span class="mp-ca-choice-card__icon mp-ca-choice-card__icon--nao" aria-hidden="true">
+                                                <img src="/assets/img/cont.at/jump.svg" alt="" class="mp-ca-choice-card__icon-img mp-ca-choice-card__icon-img--nao" width="28" height="28" decoding="async" />
+                                            </span>
+                                            <span class="mp-ca-choice-card__content">
+                                                <span class="mp-ca-choice-card__title">Não, ignorar por agora</span>
+                                                <span class="mp-ca-choice-card__desc">Manter a atividade apenas com conteúdo. Os alunos irão concentrar-se na aprendiza-gem sem os desafios dos questionários.</span>
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mp-ca__footer mp-ca__footer--triple">
+                                <div class="mp-ca__footer-start">
+                                    <a href="{{ caPrefix }}/modo-aprender" class="mp-ca-btn mp-ca-btn--outline mp-ca-btn--back" id="btn_ca_mpr_back">
+                                        <img src="/assets/img/seta_voltar.svg" alt="" class="mp-ca-btn__icon mp-ca-btn__icon--back" aria-hidden="true">
+                                        Voltar
+                                    </a>
+                                    <button type="button" class="mp-ca-btn mp-ca-btn--outline" id="btn_ca_mpr_choice_save">Guardar</button>
+                                    <button type="button" class="mp-ca-btn mp-ca-btn--outline" data-mp-ca-cancel>Cancelar</button>
+                                    {% include 'atividades/criacao-atividade/_wizard_footer_btn_excluir_atividade.html.twig' %}
+                                </div>
+                                <button type="button" class="mp-ca-btn mp-ca-btn--primary" id="btn_ca_mpr_choice_next" data-label-continue="Continuar" data-label-publish="{% if caEditarId %}Publicar alterações{% else %}Publicar{% endif %}">
+                                    <span class="mp-ca-mpr-choice-next__label" id="btn_ca_mpr_choice_next_label">Continuar</span>
+                                    <img src="/assets/img/seta.svg" alt="" class="mp-ca-btn__icon" aria-hidden="true">
+                                </button>
+                            </div>
+                        </main>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/mp-ca-dialog.js"></script>
+    <script src="/assets/js/criacao-atividade/mp-ca-rascunho-servidor.js"></script>
+    <script src="/assets/js/criacao-atividade/mp-ca-wizard-paths.js"></script>
+    <script src="/assets/js/criacao-atividade/mp-ca-hydrate-edicao.js"></script>
+    <script src="/assets/js/criacao-atividade/payload-preview.js"></script>
+    <script src="/assets/js/criacao-atividade/mp-ca-inline-validation.js"></script>
+    <script src="/assets/js/criacao-atividade/modo-praticar-escolha.js"></script>
+    {% include 'atividades/criacao-atividade/_wizard_excluir_atividade_script.html.twig' %}
+</body>
+</html>

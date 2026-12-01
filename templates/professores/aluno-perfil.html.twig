@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ alunoPerfil.nome|e }} — Mini Passageiros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/respostas.css">
+    <link rel="stylesheet" href="/assets/css/professores-meus-alunos.css">
+    <link rel="stylesheet" href="/assets/css/dash-skeleton.css">
+    <link rel="stylesheet" href="/assets/css/professores-aluno-perfil.css?v=20260609-rascunho">
+    <link rel="stylesheet" href="/assets/css/atividade-preview.css">
+    <link rel="stylesheet" href="/assets/css/disciplinas-chips.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+</head>
+<body class="portal-professor professores-meus-alunos-page professores-aluno-perfil-page"{% if apiBearerToken is defined and apiBearerToken %} data-session-api-token="{{ apiBearerToken|e('html_attr') }}"{% endif %} data-aluno-id="{{ alunoPerfil.aluno_id }}">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <div class="main-content-wrapper professores-aluno-perfil__shell">
+                <div class="main-miolo professores-aluno-perfil__miolo">
+                    <div class="prof-meus-alunos-layout prof-aluno-inner">
+                        <div class="prof-aluno-perfil__page">
+                            <div class="prof-aluno-perfil__main">
+                                <nav class="prof-aluno-perfil__back mb-2" aria-label="Navegação secundária">
+                                    <a href="/dash/meus-alunos" class="prof-aluno-perfil__back-link"><i class="fas fa-arrow-left" aria-hidden="true"></i> Meus Alunos</a>
+                                </nav>
+
+                                <div class="prof-aluno-perfil__hero">
+                                    <div class="prof-aluno-perfil__hero-main">
+                                        <div id="prof-aluno-hero-skeleton" class="prof-aluno-hero-skeleton" aria-busy="true" aria-label="A carregar cabeçalho do perfil">
+                                            <div class="mp-dash-skel prof-aluno-hero-skel-title"></div>
+                                            <div class="prof-aluno-hero-skel-meta">
+                                                <div class="mp-dash-skel prof-aluno-hero-skel-meta-item"></div>
+                                                <div class="mp-dash-skel prof-aluno-hero-skel-meta-item prof-aluno-hero-skel-meta-item--wide"></div>
+                                            </div>
+                                            <div class="prof-aluno-perfil__pills-stack prof-aluno-hero-skel-pills-wrap">
+                                                <div class="mp-dash-skel-pills prof-aluno-skel-hero-pills" aria-hidden="true">
+                                                    <div class="mp-dash-skel mp-dash-skel--pill"></div>
+                                                    <div class="mp-dash-skel mp-dash-skel--pill"></div>
+                                                    <div class="mp-dash-skel mp-dash-skel--pill"></div>
+                                                    <div class="mp-dash-skel mp-dash-skel--pill"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div id="prof-aluno-hero-live" class="prof-aluno-hero-live" hidden>
+                                            <h1 class="prof-aluno-perfil__nome page-title">{{ alunoPerfil.nome|e }}</h1>
+                                            <div class="prof-aluno-perfil__meta">
+                                                <span class="prof-aluno-perfil__meta-item"><i class="fas fa-graduation-cap" aria-hidden="true"></i> {{ alunoPerfil.ano|replace({'a':'º ano','A':'º ano'})|e }}</span>
+                                                <span class="prof-aluno-perfil__meta-item"><i class="fas fa-school" aria-hidden="true"></i> {{ alunoPerfil.escola|e }}</span>
+                                                {% if alunoPerfil.curriculo_adaptado|default(false) %}
+                                                <span class="prof-aluno-perfil__meta-item prof-aluno-perfil__badge-adaptado" title="Aluno com currículo adaptado">
+                                                    <i class="fas fa-universal-access" aria-hidden="true"></i> Currículo adaptado
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="prof-aluno-perfil__pills-stack">
+                                                <div class="prof-aluno-perfil__pills prof-aluno-perfil__pills--grupos" id="prof-aluno-grupos-chips" aria-busy="true">
+                                                    <div class="mp-dash-skel-pills prof-aluno-skel-hero-pills" aria-hidden="true">
+                                                        <div class="mp-dash-skel mp-dash-skel--pill"></div>
+                                                        <div class="mp-dash-skel mp-dash-skel--pill"></div>
+                                                        <div class="mp-dash-skel mp-dash-skel--pill"></div>
+                                                        <div class="mp-dash-skel mp-dash-skel--pill"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="prof-aluno-perfil__hero-actions">
+                                        <button type="button" class="btn-desvincular" id="btn-desvincular-perfil" data-vinculo-id="{{ alunoPerfil.vinculo_id }}">Desvincular</button>
+                                        <button type="button" class="btn-corrigir-ano" id="btn-corrigir-ano-perfil"
+                                                data-aluno-id="{{ alunoPerfil.aluno_id }}"
+                                                data-ano-atual="{{ alunoPerfil.ano_letivo_id|default(0) }}"
+                                                data-adaptado="{{ alunoPerfil.curriculo_adaptado ? 1 : 0 }}"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalCorrigirAnoAluno">
+                                            <i class="fas fa-pen" aria-hidden="true"></i> Corrigir ano
+                                        </button>
+                                        <button type="button" class="btn-atribuir-atividade" id="btn-abrir-modal-atribuir" data-bs-toggle="modal" data-bs-target="#modalAtribuirAtividadeAluno">+ Atribuir Atividade</button>
+                                    </div>
+                                </div>
+
+                                <div class="prof-aluno-perfil__primary">
+                                    <div class="prof-meus-alunos-card prof-aluno-perfil__card-respostas">
+                                    <div id="prof-aluno-respostas-skeleton" class="prof-aluno-respostas-skeleton" aria-busy="true" aria-label="A carregar respostas">
+                                        <div class="prof-aluno-skel-respostas-toolbar">
+                                            <div class="mp-dash-skel prof-aluno-skel-block prof-aluno-skel-block--h2"></div>
+                                            <div class="prof-aluno-skel-respostas-toolbar-tools">
+                                                <div class="mp-dash-skel prof-aluno-skel-block prof-aluno-skel-block--search"></div>
+                                                <div class="mp-dash-skel prof-aluno-skel-block prof-aluno-skel-block--toolbtn"></div>
+                                            </div>
+                                        </div>
+                                        <div class="prof-aluno-skel-div-table" role="presentation" aria-hidden="true">
+                                            {% for _ in 1..7 %}
+                                            <div class="prof-aluno-skel-div-table__row">
+                                                <div class="mp-dash-skel prof-aluno-skel-block prof-aluno-skel-block--c1"></div>
+                                                <div class="mp-dash-skel prof-aluno-skel-block prof-aluno-skel-block--c2"></div>
+                                                <div class="mp-dash-skel prof-aluno-skel-block prof-aluno-skel-block--c3"></div>
+                                                <div class="mp-dash-skel prof-aluno-skel-block prof-aluno-skel-block--c4"></div>
+                                                <div class="mp-dash-skel prof-aluno-skel-block prof-aluno-skel-block--c5"></div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <div id="prof-aluno-respostas-live" class="prof-aluno-respostas-live" hidden>
+                                    <div class="prof-meus-alunos-card__toolbar">
+                                        <h2 class="prof-meus-alunos-card__title">Respostas</h2>
+                                        <div class="prof-meus-alunos-card__tools">
+                                            <label class="prof-meus-alunos-search-wrap">
+                                                <span class="visually-hidden">Procurar atividade</span>
+                                                <i class="fas fa-search" aria-hidden="true"></i>
+                                                <input type="search" id="prof-aluno-busca-respostas" class="prof-meus-alunos-search-input" placeholder="Procurar atividade..." autocomplete="off">
+                                            </label>
+                                            <button type="button" class="prof-meus-alunos-tool-btn" id="btn-filtrar-respostas-sidebar" title="Destaque na pesquisa">
+                                                <i class="fas fa-filter" aria-hidden="true"></i> Filtrar
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="prof-meus-alunos-table-wrap" aria-live="polite">
+                                        <table class="respostas-table prof-aluno-respostas-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Atividade</th>
+                                                    <th>Data de Envio</th>
+                                                    <th>Disciplina</th>
+                                                    <th>Ano</th>
+                                                    <th>Nota</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="prof-aluno-respostas-tbody"></tbody>
+                                        </table>
+                                    </div>
+                                    <div class="pagination-container prof-meus-alunos-pagination" id="prof-aluno-pagination" hidden>
+                                        <button type="button" class="pagination-btn pagination-arrow" id="prof-aluno-page-prev" aria-label="Página anterior"><i class="fas fa-chevron-left"></i></button>
+                                        <div class="pagination-numbers" id="prof-aluno-pagination-numbers"></div>
+                                        <button type="button" class="pagination-btn pagination-arrow" id="prof-aluno-page-next" aria-label="Próxima página"><i class="fas fa-chevron-right"></i></button>
+                                    </div>
+                                    </div>
+                                    </div>
+
+                                    <div class="prof-aluno-perfil__widgets row g-3">
+                                    <div class="col-md-6">
+                                        <div class="prof-aluno-widget-card is-async-loading" id="prof-aluno-card-pendentes">
+                                            <div class="prof-aluno-widget-card__skel" aria-hidden="true">
+                                                <div class="prof-aluno-widget-card__skel-head">
+                                                    <div class="mp-dash-skel prof-aluno-widget-card__skel-badge"></div>
+                                                    <div class="prof-aluno-widget-card__skel-head-lines">
+                                                        <div class="mp-dash-skel prof-aluno-widget-card__skel-line-title"></div>
+                                                        <div class="mp-dash-skel prof-aluno-widget-card__skel-line-sub"></div>
+                                                    </div>
+                                                </div>
+                                                <div class="prof-aluno-widget-card__skel-list">
+                                                    {% for _ in 1..4 %}
+                                                    <div class="prof-aluno-skel-widget-row">
+                                                        <div class="mp-dash-skel prof-aluno-skel-widget-row__icon"></div>
+                                                        <div class="prof-aluno-skel-widget-row__text">
+                                                            <div class="mp-dash-skel prof-aluno-skel-widget-row__line prof-aluno-skel-widget-row__line--lg"></div>
+                                                            <div class="mp-dash-skel prof-aluno-skel-widget-row__line prof-aluno-skel-widget-row__line--sm"></div>
+                                                        </div>
+                                                        <div class="mp-dash-skel prof-aluno-skel-widget-row__btn"></div>
+                                                    </div>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                            <div class="prof-aluno-widget-card__real">
+                                                <div class="prof-aluno-widget-card__head">
+                                                    <span class="prof-aluno-widget-card__icon" id="prof-aluno-pendentes-count" title="Número de atividades pendentes">–</span>
+                                                    <div>
+                                                        <h3 class="prof-aluno-widget-card__title">Atividades Atribuídas Pendentes<button type="button" class="stat-info-tip" data-stat-info="Número de atividades que você atribuiu a este aluno e que ainda não foram concluídas (pendentes ou em andamento)." aria-label="Número de atividades que você atribuiu a este aluno e que ainda não foram concluídas."><i class="fas fa-circle-info" aria-hidden="true"></i></button></h3>
+                                                        <p class="prof-aluno-widget-card__sub">Envie uma notificação para lembrar</p>
+                                                    </div>
+                                                </div>
+                                                <div class="prof-aluno-widget-card__list" id="prof-aluno-pendentes-list" role="list" aria-busy="true"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="prof-aluno-widget-card is-async-loading" id="prof-aluno-card-grupos">
+                                            <div class="prof-aluno-widget-card__skel" aria-hidden="true">
+                                                <div class="prof-aluno-widget-card__skel-head">
+                                                    <div class="mp-dash-skel prof-aluno-widget-card__skel-badge"></div>
+                                                    <div class="prof-aluno-widget-card__skel-head-lines">
+                                                        <div class="mp-dash-skel prof-aluno-widget-card__skel-line-title"></div>
+                                                        <div class="mp-dash-skel prof-aluno-widget-card__skel-line-sub"></div>
+                                                    </div>
+                                                </div>
+                                                <div class="prof-aluno-widget-card__skel-list">
+                                                    {% for _ in 1..4 %}
+                                                    <div class="prof-aluno-skel-widget-row">
+                                                        <div class="mp-dash-skel prof-aluno-skel-widget-row__icon"></div>
+                                                        <div class="prof-aluno-skel-widget-row__text">
+                                                            <div class="mp-dash-skel prof-aluno-skel-widget-row__line prof-aluno-skel-widget-row__line--lg"></div>
+                                                            <div class="mp-dash-skel prof-aluno-skel-widget-row__line prof-aluno-skel-widget-row__line--sm"></div>
+                                                        </div>
+                                                        <div class="mp-dash-skel prof-aluno-skel-widget-row__btn"></div>
+                                                    </div>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                            <div class="prof-aluno-widget-card__real">
+                                                <div class="prof-aluno-widget-card__head">
+                                                    <span class="prof-aluno-widget-card__icon" id="prof-aluno-grupos-count" title="Número de grupos">–</span>
+                                                    <div>
+                                                        <h3 class="prof-aluno-widget-card__title">Grupos que Participa<button type="button" class="stat-info-tip" data-stat-info="Número de grupos (turmas) seus aos quais este aluno está vinculado atualmente." aria-label="Número de grupos seus aos quais este aluno está vinculado."><i class="fas fa-circle-info" aria-hidden="true"></i></button></h3>
+                                                        <p class="prof-aluno-widget-card__sub">Envie uma notificação para lembrar</p>
+                                                    </div>
+                                                </div>
+                                                <div class="prof-aluno-widget-card__list" id="prof-aluno-grupos-list" role="list" aria-busy="true"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <aside class="prof-aluno-perfil__aside" aria-label="Resumo e aproveitamento">
+                                <div class="prof-aluno-perfil__aside-inner">
+                                    <div id="prof-aluno-aside-skeleton" class="prof-aluno-aside-skeleton" aria-hidden="true">
+                                        <div class="mp-dash-skel prof-aluno-aside-skel-logo"></div>
+                                        <div class="prof-aluno-aside-skel-body">
+                                            <div class="mp-dash-skel-metric">
+                                                <div class="mp-dash-skel mp-dash-skel-metric__title"></div>
+                                                <div class="mp-dash-skel mp-dash-skel-metric__value"></div>
+                                            </div>
+                                            <div class="mp-dash-skel-metric">
+                                                <div class="mp-dash-skel mp-dash-skel-metric__title"></div>
+                                                <div class="mp-dash-skel mp-dash-skel-metric__value"></div>
+                                            </div>
+                                            <div class="mp-dash-skel prof-aluno-aside-skel-bar"></div>
+                                            <div class="mp-dash-skel prof-aluno-aside-skel-bar prof-aluno-aside-skel-bar--short"></div>
+                                        </div>
+                                    </div>
+                                    <div id="prof-aluno-aside-live" class="prof-aluno-aside-live" hidden>
+                                        <div class="prof-aluno-perfil__aside-logo">
+                                            <img src="/assets/img/logo.svg" alt="Mini Passageiros" class="logo-img">
+                                        </div>
+                                        <section class="prof-aluno-aprov-estats" aria-labelledby="prof-aluno-aprov-estats-titulo">
+                                            <header class="prof-aluno-aprov-estats__header">
+                                                <h3 id="prof-aluno-aprov-estats-titulo" class="prof-aluno-aprov-estats__titulo">Estatísticas</h3>
+                                                <p class="prof-aluno-aprov-estats__sub">Aproveitamento médio do aluno por disciplina.</p>
+                                            </header>
+                                            <div class="prof-aluno-aprov-filtros">
+                                                <div class="dropdown prof-aluno-aprov-filtros__dropdown">
+                                                    <button class="prof-aluno-aprov-filtros__btn"
+                                                            type="button" id="prof-aluno-aprov-filtro-btn"
+                                                            data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                                            aria-label="Filtrar estatísticas por disciplina">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                                             stroke="currentColor" stroke-width="2"
+                                                             stroke-linecap="round" stroke-linejoin="round"
+                                                             aria-hidden="true" focusable="false">
+                                                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                                                        </svg> Filtrar
+                                                    </button>
+                                                    <ul class="dropdown-menu prof-aluno-aprov-filtros__menu"
+                                                        id="prof-aluno-aprov-filtro-menu"
+                                                        aria-labelledby="prof-aluno-aprov-filtro-btn"></ul>
+                                                </div>
+                                                <div class="prof-aluno-aprov-filtros__chips" id="prof-aluno-aprov-chips" aria-live="polite"></div>
+                                            </div>
+                                            <div id="prof-aluno-aproveitamento" class="prof-aluno-aproveitamento-stack"></div>
+                                        </section>
+                                    </div>
+                                </div>
+                            </aside>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/home.js"></script>
+    <script src="/assets/js/mp-professor-nome.js"></script>
+    <script src="/assets/js/stat-info-tip.js" defer></script>
+    <script src="/assets/js/disciplinas-chips.js"></script>
+    <script src="/assets/js/atividade-display-meta.js"></script>
+    <script src="/assets/js/atividade-list-filter.js?v=20260609-rascunho"></script>
+    <script src="/assets/js/atividade-preview.js"></script>
+
+    <!-- Modal: atribuir atividade ao aluno -->
+    {# Modal "Gerir atividades do aluno" — markup partilhado em
+       templates/professores/_modal_atribuir_atividade.html.twig.
+       Os IDs internos (prefix 'prof-atribuir-') estão hardcoded no IIFE deste
+       ficheiro; manter coerência se forem alterados. #}
+    {% include 'professores/_modal_atribuir_atividade.html.twig' with {
+        modal_id: 'modalAtribuirAtividadeAluno',
+        titulo: 'Gerir atividades do aluno',
+        subtitulo: 'Seleciona as atividades e confirma para atribuir ao aluno.',
+        label_readonly: 'Nome do Aluno',
+        icone_readonly: 'fas fa-user',
+        nome_readonly_html: '<span>' ~ alunoPerfil.nome|e ~ '</span>',
+        prefix: 'prof-atribuir'
+    } only %}
+
+    <!-- Modal: confirmação (desvincular) -->
+    <div class="modal fade prof-alert-modal" id="modalConfirmarDesvinculo" tabindex="-1" aria-labelledby="modalConfirmarDesvinculoTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content prof-alert-modal__content">
+                <div class="prof-alert-modal__top" aria-hidden="true">
+                    <img class="prof-alert-modal__bee" src="/assets/img/abelha.svg" alt="" />
+                </div>
+                <div class="prof-alert-modal__bubble">
+                    <h5 class="prof-alert-modal__title" id="modalConfirmarDesvinculoTitulo">Atenção!</h5>
+                    <p class="prof-alert-modal__desc" id="prof-desvincular-desc">Tem certeza que deseja remover o vínculo com este aluno?</p>
+                </div>
+                <div class="prof-alert-modal__actions">
+                    <button type="button" class="btn prof-alert-modal__cancel" data-bs-dismiss="modal" id="prof-desvincular-cancelar">Cancelar</button>
+                    <button type="button" class="btn prof-modal-atribuir__confirm" id="prof-desvincular-confirmar">
+                        Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Preview de atividade — DEVE vir DEPOIS dos outros modais para o stacking
+       CSS/JS funcionar correctamente quando aberto sobre o modal "Atribuir". #}
+    {% include 'partials/atividade-preview-modal.html.twig' %}
+
+    <script>
+    (function () {
+        const ALUNO_ID = parseInt(document.body.getAttribute('data-aluno-id') || '0', 10) || 0;
+        const VINCULO_ID = {{ alunoPerfil.vinculo_id|json_encode|raw }};
+
+        function token() {
+            var body = document.body;
+            if (body && body.dataset && body.dataset.sessionApiToken) {
+                var s = String(body.dataset.sessionApiToken).trim();
+                if (s) return s;
+            }
+            return localStorage.getItem('mini_passageiros_api_key')
+                || sessionStorage.getItem('mini_passageiros_api_key')
+                || localStorage.getItem('token')
+                || sessionStorage.getItem('token')
+                || '';
+        }
+
+        const disciplinaClasses = {
+            'Português': 'disciplina-portugues',
+            'Matemática': 'disciplina-matematica',
+            'Ciências Naturais': 'disciplina-ciencias',
+            'Ciências': 'disciplina-ciencias',
+            'História e Geografia': 'disciplina-historia',
+            'Estudo do Meio': 'disciplina-ciencias',
+            'Inglês': 'disciplina-ingles',
+            'Educação Física': 'disciplina-fisica',
+            'Educação Visual': 'disciplina-visual',
+            'Educação Musical': 'disciplina-musical',
+            'Educação Tecnológica': 'disciplina-tecnologica',
+            'TIC': 'disciplina-tecnologica',
+            'Cidadania': 'disciplina-portugues',
+            'Filosofia': 'disciplina-visual',
+            'Economia': 'disciplina-historia',
+            'Física-Química': 'disciplina-ciencias',
+            'Geometria': 'disciplina-matematica',
+            'Grupo disciplinar de Ciências Naturais': 'disciplina-ciencias',
+            'Grupo disciplinar de História e Geografia': 'disciplina-historia'
+        };
+        const notaClasses = {
+            'Português': 'nota-portugues',
+            'Matemática': 'nota-matematica',
+            'Educação Visual': 'nota-visual',
+            'Educação Física': 'nota-fisica',
+            'Inglês': 'nota-ingles',
+            'História e Geografia': 'nota-historia',
+            'Ciências Naturais': 'nota-ciencias',
+            'Educação Tecnológica': 'nota-tecnologica',
+            'Educação Musical': 'nota-musical'
+        };
+
+        let allRespostas = [];
+        /** Aproveitamento: taxa concluídas/total atribuições por disciplina (API — alinhado a «Minhas atividades»). */
+        let aproveitamentoPorDisciplina = [];
+        let filtered = [];
+        let page = 1;
+        const pageSize = 8;
+
+        // Filtro multi-select de disciplinas para a área "Estatísticas".
+        // Set vazio = mostrar todas (comportamento "sem filtro"); cada entrada é o
+        // nome canónico da disciplina tal como vem em aproveitamentoPorDisciplina.
+        let activeDisciplinaFilters = new Set();
+
+        // Persistência do filtro por aluno em localStorage. Sobrevive a refresh,
+        // fecho do tab e restart do browser. Segue o padrão `mp_*_v1` já usado
+        // neste ficheiro (cf. `mp_lembrete_atribuicao_v1`).
+        // Estrutura: { "<ALUNO_ID>": ["Português", "Matemática"], ... }
+        const MP_FILTROS_CHAVE = 'mp_aluno_aprov_filtros_v1';
+
+        function loadFiltrosMap() {
+            try {
+                const raw = localStorage.getItem(MP_FILTROS_CHAVE);
+                if (!raw) return {};
+                const obj = JSON.parse(raw);
+                return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveFiltrosParaAluno() {
+            try {
+                const map = loadFiltrosMap();
+                const lista = Array.from(activeDisciplinaFilters);
+                if (lista.length === 0) {
+                    delete map[String(ALUNO_ID)];
+                } else {
+                    map[String(ALUNO_ID)] = lista;
+                }
+                localStorage.setItem(MP_FILTROS_CHAVE, JSON.stringify(map));
+            } catch (e) {
+                // localStorage indisponível (modo privado, quota cheia, etc.):
+                // silencia. O filtro continua a funcionar nesta sessão, só não
+                // é persistido.
+            }
+        }
+
+        // Hidrata o Set a partir do storage ANTES da primeira render disparada
+        // por loadRespostas. O cleanup defensivo em renderFiltroMenu lida com
+        // disciplinas guardadas que entretanto deixaram de existir para o aluno.
+        (function hydrateFiltrosFromStorage() {
+            try {
+                const lista = loadFiltrosMap()[String(ALUNO_ID)];
+                if (Array.isArray(lista)) {
+                    lista.forEach(function (n) {
+                        if (typeof n === 'string' && n.trim()) {
+                            activeDisciplinaFilters.add(n.trim());
+                        }
+                    });
+                }
+            } catch (e) {}
+        })();
+
+        function esc(s) {
+            const d = document.createElement('div');
+            d.textContent = s == null ? '' : String(s);
+            return d.innerHTML;
+        }
+
+        function normHexCor(c) {
+            const s = String(c == null ? '' : c).trim();
+            if (/^#[0-9A-Fa-f]{3}$/.test(s) || /^#[0-9A-Fa-f]{6}$/.test(s)) {
+                return s;
+            }
+            return '#64748b';
+        }
+
+        function setWidgetCountBadgeLoading(el, label) {
+            if (!el) return;
+            el.textContent = '…';
+            el.classList.remove('prof-aluno-widget-card__icon--compact');
+            var t = label || 'A carregar…';
+            el.setAttribute('title', t);
+            el.setAttribute('aria-label', t);
+        }
+
+        /** Badge numérico dos cartões: cresce com o texto; acima de 99 mostra 99+ com valor exato em title/aria-label. */
+        function applyWidgetCountBadge(el, n, singularLabel, pluralLabel) {
+            if (!el) return;
+            el.classList.remove('prof-aluno-widget-card__icon--compact');
+            var num = typeof n === 'number' && !isNaN(n) ? Math.max(0, Math.floor(n)) : 0;
+            var display = String(num);
+            var exactLabel = num === 1 ? ('1 ' + singularLabel) : (num + ' ' + pluralLabel);
+            if (num > 99) {
+                display = '99+';
+                el.classList.add('prof-aluno-widget-card__icon--compact');
+            } else if (display.length >= 3) {
+                el.classList.add('prof-aluno-widget-card__icon--compact');
+            }
+            el.textContent = display;
+            el.setAttribute('title', exactLabel);
+            el.setAttribute('aria-label', exactLabel);
+        }
+
+        function revealRespostasLive() {
+            var hSk = document.getElementById('prof-aluno-hero-skeleton');
+            var hLv = document.getElementById('prof-aluno-hero-live');
+            if (hSk) {
+                hSk.hidden = true;
+                hSk.removeAttribute('aria-busy');
+            }
+            if (hLv) hLv.removeAttribute('hidden');
+            var sk = document.getElementById('prof-aluno-respostas-skeleton');
+            var lv = document.getElementById('prof-aluno-respostas-live');
+            if (sk) {
+                sk.hidden = true;
+                sk.removeAttribute('aria-busy');
+            }
+            if (lv) lv.removeAttribute('hidden');
+        }
+
+        function revealAsideLive() {
+            var sk = document.getElementById('prof-aluno-aside-skeleton');
+            var lv = document.getElementById('prof-aluno-aside-live');
+            if (sk) sk.hidden = true;
+            if (lv) lv.removeAttribute('hidden');
+        }
+
+        // Tooltip helper — botão de info do card de Aproveitamento.
+        // Delegado a MpStatInfoTip.tipHtml (fonte única do SVG em
+        // assets/js/stat-info-tip.js). A classe `prof-aluno-aprov-card__info`
+        // é o gancho que neutraliza os defaults do `.stat-info-tip` global
+        // (color #9ca3af e tamanho 18x18) e força `currentColor` a herdar a cor
+        // da disciplina via `[data-disc]` no card — daí NÃO se usar `variant:
+        // metric` (que pintaria fixo amarelo).
+        // Fallback inline mantém-se para o caso do MpStatInfoTip não carregar.
+        function infoTipHtml(texto) {
+            if (!texto) return '';
+            if (window.MpStatInfoTip) {
+                return window.MpStatInfoTip.tipHtml(texto, { className: 'prof-aluno-aprov-card__info' });
+            }
+            return '<button type="button" class="stat-info-tip prof-aluno-aprov-card__info" data-stat-info="' + esc(texto) +
+                '" aria-label="' + esc(texto) +
+                '">' +
+                '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">' +
+                    '<path d="M12 8V12M12 16H12.01M12 3C19.2 3 21 4.8 21 12C21 19.2 19.2 21 12 21C4.8 21 3 19.2 3 12C3 4.8 4.8 3 12 3Z" ' +
+                    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '</svg>' +
+                '</button>';
+        }
+
+        // Lista única (ordenada PT) de disciplinas com aproveitamento calculável,
+        // derivada do aproveitamentoPorDisciplina actual. Usada quer pelo menu do
+        // filtro quer pela limpeza defensiva do Set quando a API muda entre fetches.
+        function getDisciplinasDisponiveis() {
+            const rows = Array.isArray(aproveitamentoPorDisciplina) ? aproveitamentoPorDisciplina : [];
+            const nomes = rows
+                .filter(function (row) {
+                    const t = parseInt(String(row.total_atribuicoes != null ? row.total_atribuicoes : 0), 10) || 0;
+                    return t > 0;
+                })
+                .map(function (row) { return String(row.disciplina || '').trim(); })
+                .filter(function (n) { return !!n; });
+            const seen = Object.create(null);
+            const out = [];
+            for (var i = 0; i < nomes.length; i++) {
+                if (seen[nomes[i]]) continue;
+                seen[nomes[i]] = true;
+                out.push(nomes[i]);
+            }
+            out.sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+            return out;
+        }
+
+        // Converte a classe `disciplina-{slug}` retornada por `disciplinaClasses`
+        // num slug usável em `data-disc="..."` (consumido pelo CSS para pintar o
+        // fundo do card). Fallback para 'portugues' alinha com o fallback do
+        // próprio `disciplinaClasses`.
+        function slugFromDisciplinaClass(disciplinaCss) {
+            const s = String(disciplinaCss || '').trim();
+            if (s.indexOf('disciplina-') === 0) return s.slice('disciplina-'.length) || 'portugues';
+            return s || 'portugues';
+        }
+
+        function renderFiltroMenu() {
+            const menu = document.getElementById('prof-aluno-aprov-filtro-menu');
+            if (!menu) return;
+            const disponiveis = getDisciplinasDisponiveis();
+            // Defensivo: remove do Set qualquer disciplina que tenha desaparecido
+            // (ex.: refresh de dados em que a disciplina deixou de ter atribuições,
+            // ou disciplina lida de localStorage que entretanto sumiu para o aluno).
+            const setDisp = new Set(disponiveis);
+            const stale = [];
+            activeDisciplinaFilters.forEach(function (n) { if (!setDisp.has(n)) stale.push(n); });
+            if (stale.length > 0) {
+                stale.forEach(function (n) { activeDisciplinaFilters.delete(n); });
+                // Sincroniza o storage com a realidade — evita que entradas
+                // ghost cresçam ao longo do tempo.
+                saveFiltrosParaAluno();
+            }
+
+            if (disponiveis.length === 0) {
+                menu.innerHTML = '<li class="prof-aluno-aprov-filtros__menu-empty">Sem disciplinas para filtrar</li>';
+                return;
+            }
+            menu.innerHTML = disponiveis.map(function (nome) {
+                const active = activeDisciplinaFilters.has(nome);
+                const dc = disciplinaClasses[nome] || 'disciplina-portugues';
+                const slug = slugFromDisciplinaClass(dc);
+                // Indicador único de selecção: a swatch funciona como checkbox.
+                // Quando inactiva, é um quadrado vazio neutro; quando activa, recebe a
+                // cor da disciplina (via `.disciplina-<slug>`) e mostra o check dentro.
+                return '<li>' +
+                    '<button type="button" class="dropdown-item prof-aluno-aprov-filtros__menu-item' + (active ? ' is-active' : '') + '"' +
+                    ' data-disc="' + esc(nome) + '" data-disc-slug="' + esc(slug) + '"' +
+                    ' aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                    '<span class="prof-aluno-aprov-filtros__menu-swatch' + (active ? ' disciplina-' + esc(slug) : '') + '" aria-hidden="true">' +
+                        '<i class="fas fa-check"></i>' +
+                    '</span>' +
+                    '<span class="prof-aluno-aprov-filtros__menu-label">' + esc(nome) + '</span>' +
+                    '</button>' +
+                '</li>';
+            }).join('');
+        }
+
+        function renderChipsAtivas() {
+            const host = document.getElementById('prof-aluno-aprov-chips');
+            if (!host) return;
+            if (activeDisciplinaFilters.size === 0) {
+                host.innerHTML = '';
+                return;
+            }
+            const nomes = Array.from(activeDisciplinaFilters)
+                .sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+            host.innerHTML = nomes.map(function (nome) {
+                const dc = disciplinaClasses[nome] || 'disciplina-portugues';
+                return '<span class="disciplina-badge prof-aluno-aprov-chip ' + esc(dc) + '">' +
+                    '<span class="prof-aluno-aprov-chip__label">' + esc(nome) + '</span>' +
+                    '<button type="button" class="prof-aluno-aprov-chip__remove"' +
+                    ' data-disc="' + esc(nome) + '" aria-label="Remover filtro ' + esc(nome) + '">' +
+                    '<i class="fas fa-xmark" aria-hidden="true"></i>' +
+                    '</button>' +
+                '</span>';
+            }).join('');
+        }
+
+        function toggleFiltroDisciplina(nome) {
+            const key = String(nome || '').trim();
+            if (!key) return;
+            if (activeDisciplinaFilters.has(key)) activeDisciplinaFilters.delete(key);
+            else activeDisciplinaFilters.add(key);
+            saveFiltrosParaAluno();
+            renderFiltroMenu();
+            renderChipsAtivas();
+            renderAproveitamento();
+        }
+
+        function renderAproveitamento() {
+            revealAsideLive();
+            const wrap = document.getElementById('prof-aluno-aproveitamento');
+            if (!wrap) return;
+            const rows = Array.isArray(aproveitamentoPorDisciplina) ? aproveitamentoPorDisciplina : [];
+            const comMetrica = rows.filter(function (x) {
+                const t = parseInt(String(x.total_atribuicoes != null ? x.total_atribuicoes : 0), 10) || 0;
+                return t > 0;
+            });
+            if (comMetrica.length === 0) {
+                wrap.innerHTML =
+                    '<div class="prof-aluno-widget-card__empty" role="status">' +
+                        '<div class="atividades-empty-state atividades-empty-state--center atividades-empty-state--in-detail">' +
+                            '<div class="atividades-empty-state__icon" aria-hidden="true"><i class="fas fa-chart-pie"></i></div>' +
+                            '<h3 class="atividades-empty-state__title">Sem dados de aproveitamento</h3>' +
+                            '<p class="atividades-empty-state__desc">Ainda não há atribuições tuas a este aluno por disciplina, ou não é possível calcular a taxa de conclusão.</p>' +
+                        '</div>' +
+                    '</div>';
+                return;
+            }
+            // Aplica o filtro de disciplinas seleccionadas. Set vazio significa
+            // "sem filtro" e mostra tudo (paridade com o estado inicial).
+            const visiveis = activeDisciplinaFilters.size === 0
+                ? comMetrica
+                : comMetrica.filter(function (row) {
+                    return activeDisciplinaFilters.has(String(row.disciplina || '').trim());
+                });
+            if (visiveis.length === 0) {
+                wrap.innerHTML =
+                    '<div class="prof-aluno-widget-card__empty" role="status">' +
+                        '<div class="atividades-empty-state atividades-empty-state--center atividades-empty-state--in-detail">' +
+                            '<div class="atividades-empty-state__icon" aria-hidden="true"><i class="fas fa-filter"></i></div>' +
+                            '<h3 class="atividades-empty-state__title">Sem resultados para o filtro</h3>' +
+                            '<p class="atividades-empty-state__desc">Nenhuma das disciplinas seleccionadas tem aproveitamento. Remova um filtro para voltar a ver todos os cartões.</p>' +
+                        '</div>' +
+                    '</div>';
+                return;
+            }
+            wrap.innerHTML = visiveis.map(function (row) {
+                const nome = String(row.disciplina || '').trim();
+                const t = parseInt(String(row.total_atribuicoes != null ? row.total_atribuicoes : 0), 10) || 0;
+                const c = parseInt(String(row.concluidas != null ? row.concluidas : 0), 10) || 0;
+                const pct = t > 0 ? Math.round((c / t) * 100) : 0;
+                const dc = disciplinaClasses[nome] || 'disciplina-portugues';
+                const slug = slugFromDisciplinaClass(dc);
+                // Texto explicativo dinâmico: descreve exatamente o que a percentagem
+                // representa para esta disciplina específica, evitando ambiguidade
+                // entre "atribuições" e "respostas concluídas".
+                const tipText = 'Percentagem de atividades de ' + nome +
+                    ' atribuídas por si que este aluno já concluiu (' + c + ' de ' + t + ').';
+                // A disciplina é comunicada visualmente pela cor de fundo do card
+                // (variantes `[data-disc]` em CSS) e, quando há filtro activo, pela
+                // chip correspondente acima. O nome NÃO aparece como texto dentro
+                // do card (conforme design); fica disponível em `aria-label` para
+                // leitores de ecrã e a tooltip do browser, e dentro de `tipText` no
+                // info-tip explicativo.
+                return '<div class="prof-aluno-aprov-card" data-disc="' + esc(slug) + '"' +
+                    ' aria-label="Aproveitamento de ' + esc(nome) + '" title="Aproveitamento de ' + esc(nome) + '">' +
+                    '<div class="prof-aluno-aprov-card__title">Aproveitamento</div>' +
+                    infoTipHtml(tipText) +
+                    '<div class="prof-aluno-aprov-card__pct">' + pct + '%</div></div>';
+            }).join('');
+        }
+
+        function renderTableSlice() {
+            const tbody = document.getElementById('prof-aluno-respostas-tbody');
+            const pag = document.getElementById('prof-aluno-pagination');
+            const nums = document.getElementById('prof-aluno-pagination-numbers');
+            if (!tbody) return;
+            tbody.removeAttribute('aria-busy');
+
+            const total = filtered.length;
+            if (total === 0) {
+                tbody.innerHTML = '<tr class="respostas-table-empty"><td colspan="5" class="respostas-table-empty-cell"><div class="atividades-empty-state atividades-empty-state--center atividades-empty-state--in-detail" role="status">' +
+                    '<div class="atividades-empty-state__icon" aria-hidden="true"><i class="fas fa-clipboard-check"></i></div>' +
+                    '<h3 class="atividades-empty-state__title">Sem respostas</h3>' +
+                    '<p class="atividades-empty-state__desc">Este aluno ainda não tem envios registados ou não há resultados para a pesquisa.</p></div></td></tr>';
+                if (pag) pag.hidden = true;
+                return;
+            }
+
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (page > totalPages) page = totalPages;
+            const start = (page - 1) * pageSize;
+            const slice = filtered.slice(start, start + pageSize);
+
+            tbody.innerHTML = slice.map(function (resposta) {
+                const disciplinaClass = disciplinaClasses[resposta.disciplina] || 'disciplina-portugues';
+                const notaClass = notaClasses[resposta.disciplina] || 'nota-portugues';
+                return '<tr data-disciplina="' + esc(resposta.disciplinaSlug || '') + '">' +
+                    '<td>' + esc(resposta.atividade) + '</td>' +
+                    '<td>' + esc(resposta.data) + '</td>' +
+                    '<td><span class="disciplina-badge ' + esc(disciplinaClass) + '">' + esc(resposta.disciplina) + '</span></td>' +
+                    '<td>' + esc(resposta.ano) + '</td>' +
+                    '<td><span class="nota-badge ' + esc(notaClass) + '">' + esc(resposta.nota) + '</span></td></tr>';
+            }).join('');
+
+            if (pag && nums) {
+                if (totalPages <= 1) {
+                    pag.hidden = true;
+                } else {
+                    pag.hidden = false;
+                    nums.innerHTML = '';
+                    for (let i = 1; i <= totalPages; i++) {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'pagination-btn pagination-number' + (i === page ? ' active' : '');
+                        b.textContent = String(i);
+                        (function (pi) {
+                            b.addEventListener('click', function () { page = pi; renderTableSlice(); });
+                        })(i);
+                        nums.appendChild(b);
+                    }
+                    document.getElementById('prof-aluno-page-prev').disabled = page <= 1;
+                    document.getElementById('prof-aluno-page-next').disabled = page >= totalPages;
+                }
+            }
+        }
+
+        function applySearch() {
+            const q = (document.getElementById('prof-aluno-busca-respostas') || {}).value || '';
+            const needle = String(q).trim().toLowerCase();
+            if (!needle) {
+                filtered = allRespostas.slice();
+            } else {
+                filtered = allRespostas.filter(function (r) {
+                    return (String(r.atividade || '').toLowerCase().indexOf(needle) !== -1)
+                        || (String(r.disciplina || '').toLowerCase().indexOf(needle) !== -1);
+                });
+            }
+            page = 1;
+            renderTableSlice();
+        }
+
+        function loadRespostas() {
+            const t = token();
+            const url = window.location.origin + '/api/v1/professores/alunos/' + encodeURIComponent(ALUNO_ID) + '/respostas';
+            fetch(url, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': 'Bearer ' + t
+                }
+            }).then(function (res) {
+                if (!res.ok) throw new Error('fetch');
+                return res.json();
+            }).then(function (body) {
+                revealRespostasLive();
+                const data = body && body.data ? body.data : null;
+                const list = (data && data.respostas) ? data.respostas : [];
+                allRespostas = Array.isArray(list) ? list : [];
+                const ap = (data && data.aproveitamento_por_disciplina) ? data.aproveitamento_por_disciplina : [];
+                aproveitamentoPorDisciplina = Array.isArray(ap) ? ap : [];
+                filtered = allRespostas.slice();
+                renderFiltroMenu();
+                renderChipsAtivas();
+                renderAproveitamento();
+                renderTableSlice();
+            }).catch(function () {
+                revealRespostasLive();
+                allRespostas = [];
+                aproveitamentoPorDisciplina = [];
+                filtered = [];
+                renderFiltroMenu();
+                renderChipsAtivas();
+                renderAproveitamento();
+                renderTableSlice();
+            });
+        }
+
+        function renderPendentes(items) {
+            var cardP = document.getElementById('prof-aluno-card-pendentes');
+            if (cardP) cardP.classList.remove('is-async-loading');
+            const wrap = document.getElementById('prof-aluno-pendentes-list');
+            const list = Array.isArray(items) ? items : [];
+            if (wrap) wrap.removeAttribute('aria-busy');
+            applyWidgetCountBadge(
+                document.getElementById('prof-aluno-pendentes-count'),
+                list.length,
+                'atividade pendente',
+                'atividades pendentes'
+            );
+            if (!wrap) return;
+            const MP_CHAVE = 'mp_lembrete_atribuicao_v1';
+            function loadLembretesMap() {
+                try {
+                    const raw = localStorage.getItem(MP_CHAVE);
+                    if (!raw) return {};
+                    const obj = JSON.parse(raw);
+                    return obj && typeof obj === 'object' ? obj : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+            const lembretesMap = loadLembretesMap();
+            if (list.length === 0) {
+                wrap.innerHTML =
+                    '<div class="prof-aluno-widget-card__empty" role="status">' +
+                        '<div class="atividades-empty-state atividades-empty-state--center atividades-empty-state--in-detail">' +
+                            '<div class="atividades-empty-state__icon" aria-hidden="true"><i class="fas fa-clock"></i></div>' +
+                            '<h3 class="atividades-empty-state__title">Sem atividades pendentes</h3>' +
+                            '<p class="atividades-empty-state__desc">Quando atribuíres atividades a este aluno, elas aparecem aqui.</p>' +
+                        '</div>' +
+                    '</div>';
+                return;
+            }
+            wrap.innerHTML = list.slice(0, 2).map(function (it) {
+                const titulo = it.titulo || it.atividade || 'Atividade';
+                const sub = it.descricao || 'Pendente';
+                const cor = String(it.disciplina_cor || it.cor || '').trim();
+                const bg = String(it.disciplina_cor_background || it.cor_clara || '').trim();
+                function pickAtribId(x) {
+                    if (!x) return 0;
+                    const cands = [
+                        x.id,
+                        x.atribuicao_id,
+                        x.atribuicaoId,
+                        x.atividade_atribuida_id,
+                        x.atividadeAtribuidaId
+                    ];
+                    for (let i = 0; i < cands.length; i++) {
+                        const v = cands[i];
+                        if (v == null) continue;
+                        const n = parseInt(String(v), 10) || 0;
+                        if (n > 0) return n;
+                    }
+                    return 0;
+                }
+                const atribId = pickAtribId(it);
+                const sentKey = 'a:' + String(atribId);
+                const alreadySent = !!(atribId > 0 && lembretesMap && lembretesMap[sentKey]);
+                const style = (cor || bg)
+                    ? (' style="' +
+                        (bg ? ('background:' + esc(bg) + ';') : '') +
+                        (cor ? ('color:' + esc(cor) + ';') : '') +
+                      '"')
+                    : '';
+                const sentClass = alreadySent ? ' is-sent' : '';
+                const invalid = atribId <= 0;
+                const sentDisabled = (alreadySent || invalid) ? ' disabled' : '';
+                const sentTitle = invalid
+                    ? ' title="Lembrete indisponível"'
+                    : (alreadySent ? ' title="Lembrete enviado"' : ' title="Enviar lembrete"');
+                // Após enviar, vira check (estado persistido via localStorage).
+                const sentIcon = alreadySent ? '<i class="fas fa-check"></i>' : '<i class="fas fa-bell"></i>';
+                return '<div class="prof-aluno-widget-item" role="listitem">' +
+                    '<div class="prof-aluno-widget-item__left">' +
+                        '<span class="prof-aluno-widget-item__lead" aria-hidden="true"><i class="fas fa-pen"></i></span>' +
+                        '<div class="prof-aluno-widget-item__text">' +
+                            '<div class="prof-aluno-widget-item__title">' + esc(titulo) + '</div>' +
+                            '<div class="prof-aluno-widget-item__sub">' + esc(sub) + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<button type="button" class="prof-aluno-widget-item__action prof-aluno-widget-item__action--lembrete' + sentClass + '" aria-label="Enviar lembrete" data-atribuicao-id="' + atribId + '"' + sentTitle + sentDisabled + style + '>' +
+                        sentIcon +
+                    '</button>' +
+                '</div>';
+            }).join('');
+        }
+
+        function loadPendentes() {
+            var cardP = document.getElementById('prof-aluno-card-pendentes');
+            if (cardP) cardP.classList.add('is-async-loading');
+            setWidgetCountBadgeLoading(document.getElementById('prof-aluno-pendentes-count'), 'A carregar atividades pendentes…');
+            const t = token();
+            fetch(window.location.origin + '/api/v1/atribuicoes/enviadas', {
+                headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+            }).then(function (res) {
+                if (!res.ok) throw new Error('fetch');
+                return res.json();
+            }).then(function (body) {
+                const dataObj = (body && body.data) ? body.data : null;
+                const rows = (dataObj && Array.isArray(dataObj.atribuicoes))
+                    ? dataObj.atribuicoes
+                    : (Array.isArray(dataObj) ? dataObj : []);
+                const arr = Array.isArray(rows) ? rows : [];
+                function getAlunoId(x) {
+                    if (!x) return 0;
+                    const v = (x.aluno_id != null ? x.aluno_id : (x.alunoId != null ? x.alunoId : 0));
+                    return v != null ? (parseInt(String(v), 10) || 0) : 0;
+                }
+                function getStatus(x) {
+                    if (!x) return '';
+                    return String(x.status_geral || x.status || '')
+                        .toLowerCase()
+                        .trim();
+                }
+
+                let mine = arr.filter(function (x) {
+                    const alunoId = getAlunoId(x);
+                    const status = getStatus(x);
+                    return alunoId === ALUNO_ID && (status === 'pendente' || status === 'pendente_geral' || status === 'pending');
+                });
+
+                // Fallback: se o status vier diferente mas houver atribuições para o aluno,
+                // mostramos mesmo assim (card é “pendentes” mas melhor do que vazio).
+                if (mine.length === 0) {
+                    mine = arr.filter(function (x) { return getAlunoId(x) === ALUNO_ID; });
+                }
+
+                renderPendentes(mine);
+            }).catch(function () {
+                renderPendentes([]);
+            });
+        }
+
+        // Lembrete manual (anti-spam via API: 1 por atribuição a cada 24h)
+        document.addEventListener('click', function (e) {
+            const btn = e.target && e.target.closest ? e.target.closest('.prof-aluno-widget-item__action--lembrete') : null;
+            if (!btn) return;
+            e.preventDefault();
+
+            if (btn.disabled) return;
+            const atribId = parseInt(String(btn.getAttribute('data-atribuicao-id') || '0'), 10) || 0;
+            if (atribId <= 0) {
+                btn.disabled = true;
+                btn.setAttribute('title', 'Lembrete indisponível');
+                return;
+            }
+
+            const t = token();
+            btn.disabled = true;
+            const MP_CHAVE = 'mp_lembrete_atribuicao_v1';
+            function saveSent(atrId) {
+                try {
+                    const key = 'a:' + String(atrId);
+                    const raw = localStorage.getItem(MP_CHAVE);
+                    const obj = raw ? JSON.parse(raw) : {};
+                    const out = (obj && typeof obj === 'object') ? obj : {};
+                    out[key] = { sentAt: Date.now() };
+                    localStorage.setItem(MP_CHAVE, JSON.stringify(out));
+                } catch (e) {
+                    // ignore
+                }
+            }
+            const prevTitle = btn.getAttribute('title') || '';
+            btn.setAttribute('title', 'A enviar…');
+
+            fetch(window.location.origin + '/api/v1/atribuicoes/' + encodeURIComponent(String(atribId)) + '/lembrete', {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+            }).then(function (res) {
+                return res.json().catch(function () { return {}; }).then(function (body) {
+                    return { ok: res.ok, status: res.status, body: body };
+                });
+            }).then(function (out) {
+                const msg = (out && out.body && out.body.message) ? String(out.body.message) : '';
+                if (!out.ok) {
+                    // Anti-spam: se já existe cooldown (429), tratamos como "enviado" no UI.
+                    if (out && out.status === 429) {
+                        btn.classList.add('is-sent');
+                        btn.setAttribute('title', msg || 'Lembrete enviado');
+                        btn.innerHTML = '<i class="fas fa-check"></i>';
+                        saveSent(atribId);
+                        return;
+                    }
+                    // Mantém desabilitado para evitar spam; mostra feedback via title.
+                    btn.setAttribute('title', msg || 'Não foi possível enviar lembrete.');
+                    return;
+                }
+                btn.classList.add('is-sent');
+                btn.setAttribute('title', 'Lembrete enviado');
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                saveSent(atribId);
+            }).catch(function () {
+                btn.disabled = false;
+                btn.setAttribute('title', prevTitle || 'Enviar lembrete');
+            });
+        });
+
+        function renderGrupos(list) {
+            var cardG = document.getElementById('prof-aluno-card-grupos');
+            if (cardG) cardG.classList.remove('is-async-loading');
+            const chips = document.getElementById('prof-aluno-grupos-chips');
+            const wrap = document.getElementById('prof-aluno-grupos-list');
+            const arr = Array.isArray(list) ? list : [];
+            if (chips) chips.removeAttribute('aria-busy');
+            if (wrap) wrap.removeAttribute('aria-busy');
+            applyWidgetCountBadge(
+                document.getElementById('prof-aluno-grupos-count'),
+                arr.length,
+                'grupo',
+                'grupos'
+            );
+
+            if (chips) {
+                var GRUPOS_CHIPS_MAX = 4;
+                if (arr.length === 0) {
+                    chips.innerHTML = '<span class="prof-pill prof-pill--muted">Sem grupos</span>';
+                } else {
+                    var vis = arr.slice(0, GRUPOS_CHIPS_MAX);
+                    var parts = vis.map(function (g) {
+                        const dn = (g.disciplina_nome != null && String(g.disciplina_nome).trim()) ? String(g.disciplina_nome).trim() : '';
+                        const dc = disciplinaClasses[dn] || 'disciplina-portugues';
+                        const titleAttr = dn ? (' title="' + esc(dn) + '"') : '';
+                        return '<span class="disciplina-badge ' + esc(dc) + '"' + titleAttr + '>' + esc(g.nome || 'Grupo') + '</span>';
+                    });
+                    if (arr.length > GRUPOS_CHIPS_MAX) {
+                        var more = arr.length - GRUPOS_CHIPS_MAX;
+                        var overflowTip = 'Mais ' + more + (more === 1 ? ' grupo — lista completa abaixo.' : ' grupos — lista completa abaixo.');
+                        parts.push(
+                            '<span class="prof-pill prof-pill--muted prof-pill--grupos-more" role="status" title="' + esc(overflowTip) + '" aria-label="' + esc(overflowTip) + '">+' + more + '</span>'
+                        );
+                    }
+                    chips.innerHTML = parts.join('');
+                }
+            }
+
+            if (!wrap) return;
+            if (arr.length === 0) {
+                wrap.innerHTML =
+                    '<div class="prof-aluno-widget-card__empty" role="status">' +
+                        '<div class="atividades-empty-state atividades-empty-state--center atividades-empty-state--in-detail">' +
+                            '<div class="atividades-empty-state__icon" aria-hidden="true"><i class="fas fa-user-friends"></i></div>' +
+                            '<h3 class="atividades-empty-state__title">Sem grupos</h3>' +
+                            '<p class="atividades-empty-state__desc">Quando este aluno entrar em turmas ou grupos, aparecem aqui.</p>' +
+                        '</div>' +
+                    '</div>';
+                return;
+            }
+            wrap.innerHTML = arr.map(function (g, idx) {
+                const dc = idx % 2 === 0 ? 'prof-aluno-widget-item__action--green' : '';
+                const gid = g.id != null ? parseInt(String(g.id), 10) : 0;
+                const hrefGrupo = gid ? ('/dash/meus-grupos/' + encodeURIComponent(String(gid))) : '#';
+                const dn = (g.disciplina_nome != null && String(g.disciplina_nome).trim()) ? String(g.disciplina_nome).trim() : '';
+                const na = g.total_alunos != null ? parseInt(String(g.total_alunos), 10) : null;
+                const partes = [];
+                if (dn) partes.push(dn);
+                if (na !== null && !isNaN(na)) partes.push(na + (na === 1 ? ' aluno' : ' alunos'));
+                const subLine = partes.length ? ('<div class="prof-aluno-widget-item__sub">' + esc(partes.join(' · ')) + '</div>') : '';
+                return '<div class="prof-aluno-widget-item" role="listitem">' +
+                    '<div class="prof-aluno-widget-item__left">' +
+                        '<span class="prof-aluno-widget-item__lead" aria-hidden="true"><i class="fas fa-user-friends"></i></span>' +
+                        '<div class="prof-aluno-widget-item__text">' +
+                            '<div class="prof-aluno-widget-item__title">' + esc(g.nome || 'Grupo') + '</div>' +
+                            subLine +
+                        '</div>' +
+                    '</div>' +
+                    '<a href="' + esc(hrefGrupo) + '" class="prof-aluno-widget-item__action ' + dc + '" aria-label="Abrir página do grupo" title="Abrir página do grupo">' +
+                        '<i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>' +
+                    '</a>' +
+                '</div>';
+            }).join('');
+        }
+
+        function loadGrupos() {
+            var cardG = document.getElementById('prof-aluno-card-grupos');
+            if (cardG) cardG.classList.add('is-async-loading');
+            setWidgetCountBadgeLoading(document.getElementById('prof-aluno-grupos-count'), 'A carregar grupos…');
+            const t = token();
+            const url = window.location.origin + '/api/v1/grupos?membro_aluno_id=' + encodeURIComponent(String(ALUNO_ID));
+            fetch(url, {
+                headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+            }).then(function (res) {
+                if (!res.ok) throw new Error('fetch');
+                return res.json();
+            }).then(function (body) {
+                const grupos = (body && body.data) ? body.data : [];
+                const arr = Array.isArray(grupos) ? grupos : [];
+                renderGrupos(arr);
+            }).catch(function () {
+                renderGrupos([]);
+            });
+        }
+
+        var desvBtn = document.getElementById('btn-desvincular-perfil');
+        var desvModalEl = document.getElementById('modalConfirmarDesvinculo');
+        var desvDescEl = document.getElementById('prof-desvincular-desc');
+        var desvConfirmarEl = document.getElementById('prof-desvincular-confirmar');
+        var desvCancelarEl = document.getElementById('prof-desvincular-cancelar');
+        var desvModal = null;
+        try { if (desvModalEl && window.bootstrap) desvModal = window.bootstrap.Modal.getOrCreateInstance(desvModalEl); } catch (_) {}
+
+        function resetDesvincularUi() {
+            if (desvDescEl) desvDescEl.textContent = 'Tem certeza que deseja remover o vínculo com este aluno?';
+            if (desvConfirmarEl) {
+                desvConfirmarEl.disabled = false;
+                desvConfirmarEl.innerHTML = 'Confirmar <i class=\"fas fa-arrow-right ms-1\" aria-hidden=\"true\"></i>';
+            }
+            if (desvCancelarEl) desvCancelarEl.disabled = false;
+        }
+
+        if (desvBtn) {
+            desvBtn.addEventListener('click', function () {
+                if (!VINCULO_ID) return;
+                resetDesvincularUi();
+                // Buscar impacto (grupos + atividades pendentes) para avisar antes de confirmar.
+                (function () {
+                    var t = token();
+                    if (!t || !desvDescEl) return;
+                    fetch(window.location.origin + '/api/v1/vinculos/' + encodeURIComponent(VINCULO_ID) + '/impacto-desvinculo', {
+                        method: 'GET',
+                        headers: { 'Authorization': 'Bearer ' + t, 'Accept': 'application/json' },
+                        credentials: 'same-origin',
+                    }).then(function (res) {
+                        if (!res.ok) throw new Error('fetch');
+                        return res.json();
+                    }).then(function (data) {
+                        var d = data && data.data ? data.data : null;
+                        if (!d) return;
+                        var g = parseInt(String(d.grupos_afetados || 0), 10) || 0;
+                        var pi = parseInt(String(d.atividades_pendentes_individuais || 0), 10) || 0;
+                        var pg = parseInt(String(d.atividades_pendentes_grupo || 0), 10) || 0;
+                        var pt = parseInt(String(d.atividades_pendentes_total || (pi + pg)), 10) || 0;
+
+                        var partes = [];
+                        if (g > 0) partes.push('será removido de ' + g + ' ' + (g === 1 ? 'grupo' : 'grupos') + ' teus');
+                        if (pt > 0) {
+                            var det = [];
+                            if (pi > 0) det.push(pi + ' individual' + (pi === 1 ? '' : 'is'));
+                            if (pg > 0) det.push(pg + ' de grupo');
+                            partes.push('tem ' + pt + ' ' + (pt === 1 ? 'atividade pendente' : 'atividades pendentes') + (det.length ? ' (' + det.join(' + ') + ')' : ''));
+                        }
+                        if (partes.length) {
+                            desvDescEl.textContent = 'Atenção: ao desvincular, este aluno ' + partes.join(' e ') + '. Desejas continuar?';
+                        }
+                    }).catch(function () {});
+                })();
+                if (desvModal) desvModal.show();
+            });
+        }
+
+        if (desvConfirmarEl) {
+            desvConfirmarEl.addEventListener('click', function () {
+                if (!VINCULO_ID) return;
+                var t = token();
+                desvConfirmarEl.disabled = true;
+                if (desvCancelarEl) desvCancelarEl.disabled = true;
+                desvConfirmarEl.textContent = 'Removendo…';
+                fetch(window.location.origin + '/api/v1/vinculos/' + encodeURIComponent(VINCULO_ID), {
+                    method: 'DELETE',
+                    headers: t ? { 'Authorization': 'Bearer ' + t, 'Accept': 'application/json' } : { 'Accept': 'application/json' }
+                }).then(function (res) {
+                    if (!res.ok) throw new Error('Erro');
+                    window.location.href = '/dash/meus-alunos';
+                }).catch(function () {
+                    if (desvDescEl) desvDescEl.textContent = 'Não foi possível desvincular. Tenta novamente.';
+                    if (desvConfirmarEl) {
+                        desvConfirmarEl.disabled = false;
+                        desvConfirmarEl.innerHTML = 'Confirmar <i class=\"fas fa-arrow-right ms-1\" aria-hidden=\"true\"></i>';
+                    }
+                    if (desvCancelarEl) desvCancelarEl.disabled = false;
+                });
+            });
+        }
+
+        document.getElementById('prof-aluno-busca-respostas').addEventListener('input', applySearch);
+        document.getElementById('btn-filtrar-respostas-sidebar').addEventListener('click', function () {
+            document.getElementById('prof-aluno-busca-respostas').focus();
+        });
+        document.getElementById('prof-aluno-page-prev').addEventListener('click', function () {
+            if (page > 1) { page--; renderTableSlice(); }
+        });
+        document.getElementById('prof-aluno-page-next').addEventListener('click', function () {
+            const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+            if (page < totalPages) { page++; renderTableSlice(); }
+        });
+
+        // Filtro de disciplinas (Estatísticas): delegação no menu e na barra
+        // de chips. O `data-bs-auto-close="outside"` do botão já evita que o
+        // dropdown feche ao tocar nos items, mas o `stopPropagation` é
+        // belt-and-suspenders e protege caso o handler do Bootstrap mude.
+        var aprovFiltroMenuEl = document.getElementById('prof-aluno-aprov-filtro-menu');
+        if (aprovFiltroMenuEl) {
+            aprovFiltroMenuEl.addEventListener('click', function (ev) {
+                var btn = ev.target.closest('[data-disc]');
+                if (!btn) return;
+                ev.preventDefault();
+                ev.stopPropagation();
+                toggleFiltroDisciplina(btn.getAttribute('data-disc'));
+            });
+        }
+        var aprovChipsEl = document.getElementById('prof-aluno-aprov-chips');
+        if (aprovChipsEl) {
+            aprovChipsEl.addEventListener('click', function (ev) {
+                var rm = ev.target.closest('.prof-aluno-aprov-chip__remove');
+                if (!rm) return;
+                ev.preventDefault();
+                toggleFiltroDisciplina(rm.getAttribute('data-disc'));
+            });
+        }
+
+        // ----------------------------
+        // Modal: atribuir atividades
+        // ----------------------------
+
+        var modalEl = document.getElementById('modalAtribuirAtividadeAluno');
+        var atribuirListEl = document.getElementById('prof-atribuir-list');
+        var atribuirBuscaEl = document.getElementById('prof-atribuir-busca');
+        var atribuirCountEl = document.getElementById('prof-atribuir-count');
+        var atribuirConfirmarEl = document.getElementById('prof-atribuir-confirmar');
+        var atribuirFeedbackEl = document.getElementById('prof-atribuir-feedback');
+        var ddDiscBtn = document.getElementById('prof-atribuir-dd-disciplina-btn');
+        var ddAnoBtn = document.getElementById('prof-atribuir-dd-ano-btn');
+        var ddTemaBtn = document.getElementById('prof-atribuir-dd-tema-btn');
+        var ddProfBtn = document.getElementById('prof-atribuir-dd-professor-btn');
+        var ddDiscMenu = document.getElementById('prof-atribuir-dd-disciplina-menu');
+        var ddAnoMenu = document.getElementById('prof-atribuir-dd-ano-menu');
+        var ddTemaMenu = document.getElementById('prof-atribuir-dd-tema-menu');
+        var ddProfMenu = document.getElementById('prof-atribuir-dd-professor-menu');
+
+        var atividadesRaw = null; // lista básica (/atividades/minhas)
+        var atividadesDetails = {}; // id -> detalhes (/atividades/:id)
+        var alunoAtribOcultasRascunho = 0; // Fase D.1 (Jun 2026): contador para hint do modal
+        var selectedIds = new Set();
+        var atribuidaIds = new Set(); // atividade_id já atribuída a este aluno
+        var filtroDisc = '';
+        var filtroAno = '';
+        var filtroTema = '';
+        var filtroProf = '';
+
+        function setFeedback(type, msg) {
+            if (!atribuirFeedbackEl) return;
+            atribuirFeedbackEl.classList.remove('d-none', 'alert-success', 'alert-danger', 'alert-warning');
+            atribuirFeedbackEl.classList.add(type === 'success' ? 'alert-success' : (type === 'warning' ? 'alert-warning' : 'alert-danger'));
+            atribuirFeedbackEl.textContent = msg;
+        }
+
+        function clearFeedback() {
+            if (!atribuirFeedbackEl) return;
+            atribuirFeedbackEl.classList.add('d-none');
+            atribuirFeedbackEl.textContent = '';
+        }
+
+        function updateSelectedCount() {
+            if (atribuirCountEl) atribuirCountEl.textContent = String(selectedIds.size);
+            if (atribuirConfirmarEl) atribuirConfirmarEl.disabled = selectedIds.size === 0;
+        }
+
+        function uniqPush(map, key, label) {
+            var k = String(key || '').trim();
+            if (!k) return;
+            if (!map[k]) map[k] = label;
+        }
+
+        function setDdLabel(btn, placeholder, val) {
+            if (!btn) return;
+            var span = btn.querySelector('.prof-modal-atribuir__dd-label');
+            if (!span) return;
+            span.textContent = val ? String(val) : placeholder;
+            btn.classList.toggle('prof-modal-atribuir__dd-btn--active', !!val);
+        }
+
+        function fillDdMenu(menuEl, placeholder, values) {
+            if (!menuEl) return;
+            var keys = Object.keys(values || {}).sort();
+            var html = '<li><button class=\"dropdown-item\" type=\"button\" data-value=\"\">' + esc(placeholder) + '</button></li>';
+            html += keys.map(function (k) {
+                return '<li><button class=\"dropdown-item\" type=\"button\" data-value=\"' + esc(k) + '\">' + esc(values[k]) + '</button></li>';
+            }).join('');
+            menuEl.innerHTML = html;
+        }
+
+        /* Delegado a MpAtividadeMeta (assets/js/atividade-display-meta.js):
+           constrói "ano · tema · prof" e omite o tema quando coincide com o
+           nome de qualquer disciplina associada (evita duplicação visual com
+           o chip de disciplina já mostrado no card). */
+        function activityDisplayMeta(det) {
+            if (window.MpAtividadeMeta) return window.MpAtividadeMeta.format(det);
+            var parts = [];
+            if (det && det.ano_letivo_nome) parts.push(det.ano_letivo_nome);
+            if (det && det.tema) parts.push(det.tema);
+            if (det && det.professor_nome) parts.push(mpRotuloProfessorPainel(det.professor_nome));
+            return parts.join(' • ');
+        }
+
+        function getDetail(id) {
+            var k = String(id);
+            return atividadesDetails[k] || null;
+        }
+
+        function renderAtividadesList() {
+            if (!atribuirListEl) return;
+            clearFeedback();
+
+            if (window.MpAtividadeListFilter) {
+                window.MpAtividadeListFilter.actualizarHintRascunho('prof-atribuir', alunoAtribOcultasRascunho);
+            }
+
+            var base = Array.isArray(atividadesRaw) ? atividadesRaw : [];
+            var q = atribuirBuscaEl ? String(atribuirBuscaEl.value || '').trim().toLowerCase() : '';
+            var fDisc = filtroDisc;
+            var fAno = filtroAno;
+            var fTema = filtroTema;
+            var fProf = filtroProf;
+
+            var rows = base.filter(function (a) {
+                var id = a && a.id != null ? String(a.id) : '';
+                if (id && atribuidaIds && typeof atribuidaIds.has === 'function' && atribuidaIds.has(id)) return false;
+                var det = getDetail(id);
+                var titulo = (det && det.titulo) || a.titulo || '';
+                if (q && String(titulo).toLowerCase().indexOf(q) === -1) return false;
+                /* Item 6 Fase 1: o filtro de disciplina passa a aceitar qualquer
+                   disciplina associada (multi-disciplina). `disciplina_nome` continua
+                   a ser fallback para atividades antigas. */
+                if (fDisc) {
+                    var listaDiscs = (det && Array.isArray(det.disciplinas) && det.disciplinas.length)
+                        ? det.disciplinas.map(function (d) { return String(d && d.nome || ''); })
+                        : (det && det.disciplina_nome ? [String(det.disciplina_nome)] : []);
+                    if (listaDiscs.indexOf(fDisc) === -1) return false;
+                }
+                if (fAno && (!det || String(det.ano_letivo_nome || '') !== fAno)) return false;
+                if (fTema && (!det || String(det.tema || '') !== fTema)) return false;
+                if (fProf && (!det || String(det.professor_nome || '') !== fProf)) return false;
+                return true;
+            });
+
+            if (rows.length === 0) {
+                atribuirListEl.innerHTML =
+                    '<div class=\"prof-modal-atribuir__empty\">' +
+                        '<div class=\"prof-modal-atribuir__empty-icon\" aria-hidden=\"true\">' +
+                            '<i class=\"fas fa-search\"></i>' +
+                        '</div>' +
+                        '<div class=\"prof-modal-atribuir__empty-title\">Nenhuma atividade encontrada</div>' +
+                        '<div class=\"prof-modal-atribuir__empty-sub\">Já atribuíste todas as tuas atividades a este aluno ou os filtros estão demasiado restritos.</div>' +
+                    '</div>';
+                return;
+            }
+
+            atribuirListEl.innerHTML = rows.slice(0, 60).map(function (a) {
+                var id = a && a.id != null ? String(a.id) : '';
+                var det = getDetail(id) || a;
+                var titulo = det.titulo || a.titulo || 'Atividade';
+                var meta = activityDisplayMeta(det);
+                var checked = selectedIds.has(id) ? ' checked' : '';
+                var discId = (det && det.disciplina_id != null) ? det.disciplina_id
+                           : (a && a.disciplina_id != null ? a.disciplina_id : 0);
+                var eyeHtml = (window.MpAtividadePreview)
+                    ? window.MpAtividadePreview.renderEyeButton(id, discId, titulo, { visibleOn: 'hover' })
+                    : '';
+                /* Item 6 Fase 1: chips de disciplina (multi-disciplina). Usa
+                   `det.disciplinas` se disponível; fallback para `det.disciplina_nome`
+                   embrulhado para não regredir o visual. */
+                var chipsHtml = '';
+                if (window.MpDisciplinasChips) {
+                    var lista = (Array.isArray(det && det.disciplinas) && det.disciplinas.length)
+                        ? det.disciplinas
+                        : (det && det.disciplina_nome ? [{ id: 0, nome: det.disciplina_nome }] : []);
+                    chipsHtml = window.MpDisciplinasChips.renderHtml(lista);
+                }
+                return '<label class=\"prof-modal-atribuir__item\" role=\"listitem\">' +
+                    '<input class=\"form-check-input prof-modal-atribuir__check\" type=\"checkbox\" data-atividade-id=\"' + esc(id) + '\"' + checked + ' />' +
+                    '<div class=\"prof-modal-atribuir__item-body\">' +
+                        '<div class=\"prof-modal-atribuir__item-title\">' + esc(titulo) + '</div>' +
+                        (chipsHtml ? '<div class=\"prof-modal-atribuir__item-disciplinas\">' + chipsHtml + '</div>' : '') +
+                        '<div class=\"prof-modal-atribuir__item-meta\">' + esc(meta) + '</div>' +
+                    '</div>' +
+                    eyeHtml +
+                '</label>';
+            }).join('');
+
+            wireAtribuirOlhoButtons();
+        }
+
+        /** Liga delegadamente o botão olho do componente MpAtividadePreview
+         *  ao container `prof-atribuir-list`. Idempotente (uma chamada basta;
+         *  re-chamar apenas refresca as `options` se algo mudou). */
+        function wireAtribuirOlhoButtons() {
+            if (!atribuirListEl || !window.MpAtividadePreview) return;
+            window.MpAtividadePreview.wireEyeButtons(atribuirListEl, {
+                headerTitle: 'Pré-visualizar atividade',
+                headerSubtitle: 'Vê como esta atividade aparece antes de a atribuir ao aluno.',
+                getAtividade: function (atvId) {
+                    var key = String(atvId);
+                    return getDetail(key) || null;
+                },
+                buildHref: function (id, did) {
+                    return (id > 0 && did > 0) ? ('/dash/atividades/detalhes/' + did + '/' + id) : '';
+                },
+                footerLabel: function (id) {
+                    return selectedIds.has(String(id)) ? 'Remover da seleção' : 'Selecionar para atribuir';
+                },
+                footerIcon: function (id) {
+                    return selectedIds.has(String(id)) ? 'fas fa-minus' : 'fas fa-plus';
+                },
+                footerClass: function (id) {
+                    return selectedIds.has(String(id)) ? 'is-remover' : '';
+                },
+                onSelect: function (atvId) {
+                    var key = String(atvId);
+                    var cb = atribuirListEl.querySelector('input[type=\"checkbox\"][data-atividade-id=\"' + key + '\"]');
+                    if (selectedIds.has(key)) {
+                        selectedIds.delete(key);
+                        if (cb) cb.checked = false;
+                    } else {
+                        selectedIds.add(key);
+                        if (cb) cb.checked = true;
+                    }
+                    updateSelectedCount();
+                }
+            });
+        }
+
+        function loadAtividadesMinhas() {
+            if (!atribuirListEl) return Promise.resolve();
+            atribuirListEl.innerHTML = '<div class=\"p-3 text-muted small\">A carregar atividades…</div>';
+            var t = token();
+            return fetch(window.location.origin + '/api/v1/atividades/minhas', {
+                headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+            }).then(function (res) {
+                if (!res.ok) throw new Error('fetch');
+                return res.json();
+            }).then(function (body) {
+                // Aceita tanto: { data: [...] } quanto { data: { atividades: [...] } }
+                var data = (body && body.data) ? body.data : null;
+                var list = (data && Array.isArray(data.atividades)) ? data.atividades : data;
+                var raw = Array.isArray(list) ? list : [];
+                // Fase D.1 do plano "Rascunho real end-to-end" (Jun 2026): atividades em
+                // rascunho ficam fora do modal de atribuir. Hint no rodape comunica quantas.
+                if (window.MpAtividadeListFilter) {
+                    alunoAtribOcultasRascunho = window.MpAtividadeListFilter.contarRascunho(raw);
+                    atividadesRaw = window.MpAtividadeListFilter.excluirRascunho(raw);
+                } else {
+                    alunoAtribOcultasRascunho = 0;
+                    atividadesRaw = raw;
+                }
+            }).catch(function () {
+                atividadesRaw = [];
+                alunoAtribOcultasRascunho = 0;
+            });
+        }
+
+        function loadDetailsForFirstN(n) {
+            var base = Array.isArray(atividadesRaw) ? atividadesRaw : [];
+            var ids = base.slice(0, n).map(function (a) { return a && a.id != null ? String(a.id) : ''; }).filter(Boolean);
+            var t = token();
+            return Promise.all(ids.map(function (id) {
+                if (atividadesDetails[id]) return Promise.resolve();
+                return fetch(window.location.origin + '/api/v1/atividades/' + encodeURIComponent(id), {
+                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+                }).then(function (res) {
+                    if (!res.ok) return null;
+                    return res.json();
+                }).then(function (body) {
+                    if (body && body.data) {
+                        atividadesDetails[id] = body.data;
+                    }
+                    return null;
+                }).catch(function () { return null; });
+            })).then(function () { return null; });
+        }
+
+        function loadAtribuidasForAluno() {
+            atribuidaIds = new Set();
+            var t = token();
+            return fetch(window.location.origin + '/api/v1/atribuicoes/enviadas', {
+                headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+            }).then(function (res) {
+                if (!res.ok) throw new Error('fetch');
+                return res.json();
+            }).then(function (body) {
+                var data = (body && body.data) ? body.data : null;
+                var list = (data && Array.isArray(data.atribuicoes)) ? data.atribuicoes : (Array.isArray(data) ? data : []);
+                (Array.isArray(list) ? list : []).forEach(function (x) {
+                    var alunoId = x && x.aluno_id != null ? (parseInt(String(x.aluno_id), 10) || 0) : 0;
+                    var atividadeId = x && x.atividade_id != null ? String(x.atividade_id) : '';
+                    if (alunoId === ALUNO_ID && atividadeId) {
+                        atribuidaIds.add(atividadeId);
+                    }
+                });
+                return null;
+            }).catch(function () {
+                atribuidaIds = new Set();
+                return null;
+            });
+        }
+
+        function buildFiltersFromDetails() {
+            var discs = {};
+            var anos = {};
+            var temas = {};
+            var profs = {};
+            Object.keys(atividadesDetails).forEach(function (id) {
+                var d = atividadesDetails[id];
+                if (!d) return;
+                /* Item 6 Fase 1: o filtro de disciplina deve ofecer TODAS as disciplinas
+                   associadas (multi-disciplina), não apenas a "principal" antiga. */
+                if (Array.isArray(d.disciplinas) && d.disciplinas.length) {
+                    d.disciplinas.forEach(function (dd) {
+                        if (dd && dd.nome) uniqPush(discs, dd.nome, dd.nome);
+                    });
+                } else if (d.disciplina_nome) {
+                    uniqPush(discs, d.disciplina_nome, d.disciplina_nome);
+                }
+                uniqPush(anos, d.ano_letivo_nome, d.ano_letivo_nome);
+                uniqPush(temas, d.tema, d.tema);
+                uniqPush(profs, d.professor_nome, d.professor_nome);
+            });
+            fillDdMenu(ddDiscMenu, 'Disciplina', discs);
+            fillDdMenu(ddAnoMenu, 'Ano', anos);
+            fillDdMenu(ddTemaMenu, 'Tema', temas);
+            fillDdMenu(ddProfMenu, 'Professor', profs);
+
+            setDdLabel(ddDiscBtn, 'Disciplina', filtroDisc);
+            setDdLabel(ddAnoBtn, 'Ano', filtroAno);
+            setDdLabel(ddTemaBtn, 'Tema', filtroTema);
+            setDdLabel(ddProfBtn, 'Professor', filtroProf);
+        }
+
+        function ensureAtividadesLoaded() {
+            if (atividadesRaw !== null) {
+                renderAtividadesList();
+                return Promise.resolve();
+            }
+            selectedIds = new Set();
+            atribuidaIds = new Set();
+            updateSelectedCount();
+            clearFeedback();
+            return loadAtividadesMinhas().then(function () {
+                return loadDetailsForFirstN(40);
+            }).then(function () {
+                return loadAtribuidasForAluno();
+            }).then(function () {
+                buildFiltersFromDetails();
+                renderAtividadesList();
+            });
+        }
+
+        if (modalEl) {
+            modalEl.addEventListener('shown.bs.modal', function () {
+                ensureAtividadesLoaded();
+                if (atribuirBuscaEl) atribuirBuscaEl.focus();
+            });
+        }
+
+        if (atribuirBuscaEl) atribuirBuscaEl.addEventListener('input', function () { renderAtividadesList(); });
+
+        function bindDd(menuEl, kind) {
+            if (!menuEl) return;
+            menuEl.addEventListener('click', function (e) {
+                var btn = e.target && e.target.closest ? e.target.closest('button.dropdown-item[data-value]') : null;
+                if (!btn) return;
+                var v = btn.getAttribute('data-value') || '';
+                if (kind === 'disc') filtroDisc = v;
+                if (kind === 'ano') filtroAno = v;
+                if (kind === 'tema') filtroTema = v;
+                if (kind === 'prof') filtroProf = v;
+                setDdLabel(ddDiscBtn, 'Disciplina', filtroDisc);
+                setDdLabel(ddAnoBtn, 'Ano', filtroAno);
+                setDdLabel(ddTemaBtn, 'Tema', filtroTema);
+                setDdLabel(ddProfBtn, 'Professor', filtroProf);
+                renderAtividadesList();
+            });
+        }
+
+        bindDd(ddDiscMenu, 'disc');
+        bindDd(ddAnoMenu, 'ano');
+        bindDd(ddTemaMenu, 'tema');
+        bindDd(ddProfMenu, 'prof');
+
+        if (atribuirListEl) {
+            atribuirListEl.addEventListener('change', function (e) {
+                var cb = e.target && e.target.closest ? e.target.closest('input[type=\"checkbox\"][data-atividade-id]') : null;
+                if (!cb) return;
+                var id = cb.getAttribute('data-atividade-id');
+                if (!id) return;
+                if (cb.checked) selectedIds.add(String(id));
+                else selectedIds.delete(String(id));
+                updateSelectedCount();
+            });
+        }
+
+        if (atribuirConfirmarEl) {
+            atribuirConfirmarEl.addEventListener('click', function () {
+                clearFeedback();
+                if (selectedIds.size === 0) return;
+                atribuirConfirmarEl.disabled = true;
+                atribuirConfirmarEl.textContent = 'Atribuindo…';
+                var t = token();
+                var ids = Array.from(selectedIds);
+                var ok = 0;
+                var fail = 0;
+
+                function postOne(id) {
+                    return fetch(window.location.origin + '/api/v1/atribuicoes', {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+                        body: JSON.stringify({ atividade_id: parseInt(id, 10), aluno_id: ALUNO_ID })
+                    }).then(function (res) {
+                        if (!res.ok) throw new Error('fail');
+                        ok++;
+                        return null;
+                    }).catch(function () {
+                        fail++;
+                        return null;
+                    });
+                }
+
+                // Sequencial para reduzir carga
+                ids.reduce(function (p, id) {
+                    return p.then(function () { return postOne(id); });
+                }, Promise.resolve()).then(function () {
+                    atribuirConfirmarEl.disabled = false;
+                    atribuirConfirmarEl.innerHTML = 'Confirmar <i class=\"fas fa-arrow-right ms-1\" aria-hidden=\"true\"></i>';
+                    if (fail === 0) {
+                        setFeedback('success', 'Atividades atribuídas com sucesso!');
+                    } else if (ok > 0) {
+                        setFeedback('warning', 'Algumas atividades foram atribuídas, mas houve falhas em ' + fail + ' item(s).');
+                    } else {
+                        setFeedback('error', 'Não foi possível atribuir as atividades selecionadas.');
+                    }
+                    // Atualiza pendentes na página
+                    loadPendentes();
+                });
+            });
+        }
+
+        loadRespostas();
+        loadPendentes();
+        loadGrupos();
+    })();
+    </script>
+
+    {# Modal "Corrigir ano letivo" — permite a admin/professor ajustar o ano
+       de um aluno fora da janela. Submete em POST /api/v1/admin/usuarios/{id}/ano-letivo. #}
+    <div class="modal fade prof-modal-corrigir-ano" id="modalCorrigirAnoAluno" tabindex="-1" aria-labelledby="modalCorrigirAnoAlunoTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content prof-modal-corrigir-ano__content">
+                <div class="modal-header prof-modal-corrigir-ano__header">
+                    <div class="prof-modal-corrigir-ano__identidade">
+                        <div class="prof-modal-corrigir-ano__icon" aria-hidden="true">
+                            <i class="fas fa-pen"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title" id="modalCorrigirAnoAlunoTitulo">Corrigir ano letivo</h5>
+                            <p class="prof-modal-corrigir-ano__sub">Ajuste o ano letivo deste aluno e registe o motivo.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body prof-modal-corrigir-ano__body">
+                    <p class="prof-modal-corrigir-ano__desc">Atualizar o ano letivo fica registado no histórico de progressões e é refletido imediatamente nas atividades e notificações.</p>
+                    <div id="corrigir-ano-feedback" class="alert d-none prof-modal-corrigir-ano__feedback" role="alert"></div>
+
+                    <div class="prof-modal-corrigir-ano__field">
+                        <label for="corrigir-ano-select" class="prof-modal-corrigir-ano__label">Ano letivo</label>
+                        <select id="corrigir-ano-select" class="form-select prof-modal-corrigir-ano__input">
+                            {% for al in anosLetivosDisponiveis|default([]) %}
+                                <option value="{{ al.id }}" {% if al.id == alunoPerfil.ano_letivo_id|default(0) %}selected{% endif %}>{{ al.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <label class="prof-modal-corrigir-ano__check">
+                        <input type="checkbox" id="corrigir-ano-adaptado" {% if alunoPerfil.curriculo_adaptado|default(false) %}checked{% endif %}>
+                        <span>Marcar como currículo adaptado</span>
+                    </label>
+
+                    <div class="prof-modal-corrigir-ano__field">
+                        <label for="corrigir-ano-motivo" class="prof-modal-corrigir-ano__label">Motivo <span class="prof-modal-corrigir-ano__opcional">(opcional)</span></label>
+                        <input type="text" maxlength="120" class="form-control prof-modal-corrigir-ano__input" id="corrigir-ano-motivo" placeholder="ex.: aluno retido, currículo adaptado, correção manual...">
+                    </div>
+                </div>
+                <div class="modal-footer prof-modal-corrigir-ano__footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn prof-modal-corrigir-ano__confirm" id="btn-confirmar-corrigir-ano">
+                        Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        'use strict';
+        var modalEl = document.getElementById('modalCorrigirAnoAluno');
+        var btnAbrir = document.getElementById('btn-corrigir-ano-perfil');
+        if (!modalEl || !btnAbrir) return;
+
+        var selectAno = modalEl.querySelector('#corrigir-ano-select');
+        var chkAdaptado = modalEl.querySelector('#corrigir-ano-adaptado');
+        var inputMotivo = modalEl.querySelector('#corrigir-ano-motivo');
+        var btnConfirmar = modalEl.querySelector('#btn-confirmar-corrigir-ano');
+        var feedbackEl = modalEl.querySelector('#corrigir-ano-feedback');
+
+        var alunoId = Number(btnAbrir.dataset.alunoId || 0);
+        var bloqueado = false;
+
+        function obterToken() {
+            try {
+                if (document.body && document.body.dataset && document.body.dataset.sessionApiToken) {
+                    return String(document.body.dataset.sessionApiToken || '');
+                }
+                return localStorage.getItem('mini_passageiros_api_key')
+                    || localStorage.getItem('token')
+                    || sessionStorage.getItem('mini_passageiros_api_key')
+                    || sessionStorage.getItem('token')
+                    || '';
+            } catch (e) { return ''; }
+        }
+
+        function gerarRequestId() {
+            try {
+                if (window.crypto && window.crypto.randomUUID) {
+                    return window.crypto.randomUUID();
+                }
+            } catch (e) { /* noop */ }
+            return 'req-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+        }
+
+        function mostrarFeedback(ok, msg) {
+            if (!feedbackEl) return;
+            feedbackEl.classList.remove('d-none', 'alert-success', 'alert-danger');
+            feedbackEl.classList.add(ok ? 'alert-success' : 'alert-danger');
+            feedbackEl.textContent = String(msg || '');
+        }
+
+        function limparFeedback() {
+            if (!feedbackEl) return;
+            feedbackEl.classList.add('d-none');
+            feedbackEl.textContent = '';
+        }
+
+        modalEl.addEventListener('show.bs.modal', limparFeedback);
+
+        btnConfirmar.addEventListener('click', function () {
+            if (bloqueado) return;
+            if (!alunoId) {
+                mostrarFeedback(false, 'ID do aluno inválido.');
+                return;
+            }
+            var anoLetivoId = Number(selectAno ? selectAno.value : 0);
+            if (!anoLetivoId || anoLetivoId <= 0) {
+                mostrarFeedback(false, 'Escolhe um ano letivo válido.');
+                return;
+            }
+            var adaptado = chkAdaptado && chkAdaptado.checked ? 1 : 0;
+            var motivo = inputMotivo ? String(inputMotivo.value || '').trim() : '';
+
+            bloqueado = true;
+            btnConfirmar.disabled = true;
+            btnConfirmar.setAttribute('aria-busy', 'true');
+            var textoOriginal = btnConfirmar.textContent;
+            btnConfirmar.textContent = 'A guardar...';
+
+            var token = obterToken();
+            var requestId = gerarRequestId();
+
+            fetch('/api/v1/admin/usuarios/' + alunoId + '/ano-letivo', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'Authorization': token ? 'Bearer ' + token : '',
+                    'Idempotency-Key': requestId,
+                },
+                body: JSON.stringify({
+                    ano_letivo_id: anoLetivoId,
+                    motivo: motivo,
+                    curriculo_adaptado: adaptado,
+                    request_id: requestId,
+                }),
+            })
+            .then(function (res) {
+                return res.json().then(function (data) {
+                    return { res: res, data: data };
+                }).catch(function () {
+                    return { res: res, data: {} };
+                });
+            })
+            .then(function (pair) {
+                if (pair.res.ok && pair.data && pair.data.success) {
+                    mostrarFeedback(true, 'Ano letivo atualizado. A recarregar...');
+                    setTimeout(function () { window.location.reload(); }, 700);
+                    return;
+                }
+                var msg = (pair.data && pair.data.message)
+                    || (pair.data && pair.data.error && pair.data.error.message)
+                    || 'Não foi possível atualizar o ano letivo.';
+                mostrarFeedback(false, msg);
+            })
+            .catch(function () {
+                mostrarFeedback(false, 'Erro de rede. Tenta novamente.');
+            })
+            .then(function () {
+                bloqueado = false;
+                btnConfirmar.disabled = false;
+                btnConfirmar.removeAttribute('aria-busy');
+                btnConfirmar.textContent = textoOriginal;
+            });
+        });
+    })();
+    </script>
+</body>
+</html>

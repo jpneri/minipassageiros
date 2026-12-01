@@ -1,0 +1,3 @@
+# Sempre ignorar mudanças no professores.json durante merges
+# Aceitar a versão local (theirs) para evitar conflitos
+json/professores.json merge=ours

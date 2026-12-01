@@ -1,0 +1,165 @@
+/**
+ * Skeleton com shimmer — partilhado entre páginas /dash (professor).
+ * Reduzido motion: animação desliga-se com prefers-reduced-motion.
+ */
+
+@keyframes mp-dash-skel-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: 0 0; }
+}
+
+.mp-dash-skel {
+    display: inline-block;
+    vertical-align: middle;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #e5e7eb 0%, #f3f4f6 42%, #e5e7eb 88%);
+    background-size: 220% 100%;
+    animation: mp-dash-skel-shimmer 2.8s ease-in-out infinite;
+}
+
+.mp-dash-skel--line {
+    height: 14px;
+}
+
+.mp-dash-skel--long {
+    width: min(88%, 260px);
+}
+
+.mp-dash-skel--med {
+    width: min(62%, 200px);
+}
+
+.mp-dash-skel--short {
+    width: min(48%, 100px);
+}
+
+.mp-dash-skel--pill {
+    width: 56px;
+    height: 22px;
+    border-radius: 999px;
+}
+
+.mp-dash-skel--btn {
+    width: 92px;
+    height: 34px;
+    border-radius: 10px;
+}
+
+.mp-dash-skel--status {
+    width: 88px;
+    height: 26px;
+    border-radius: 999px;
+}
+
+.mp-dash-skel-pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+tr.mp-dash-skel-row td {
+    vertical-align: middle;
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+/* Aside — cartões de métricas */
+.mp-dash-skel-metric {
+    background: #fff;
+    border: 1px solid #e8eaed;
+    border-radius: 14px;
+    padding: 14px 16px;
+    min-height: 96px;
+    display: grid;
+    gap: 10px;
+}
+
+.mp-dash-skel-metric__title {
+    height: 12px;
+    width: 55%;
+    border-radius: 6px;
+}
+
+.mp-dash-skel-metric__value {
+    height: 28px;
+    width: 40%;
+    border-radius: 8px;
+}
+
+/* Meus grupos — cartões placeholder na grelha */
+.mp-dash-skel-grupo-card {
+    pointer-events: none;
+    background: #fff !important;
+    border: 1px solid #e8eaed !important;
+    border-radius: 14px;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 200px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.mp-dash-skel-grupo-card__top {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.mp-dash-skel-grupo-card__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.mp-dash-skel-grupo-card__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mp-dash-skel-grupo-card__meta {
+    display: block;
+    height: 14px;
+    width: 45%;
+}
+
+.mp-dash-skel-grupo-card__btn {
+    display: block;
+    margin-top: auto;
+    height: 40px;
+    width: 100%;
+    border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mp-dash-skel {
+        animation: none;
+        background: #e5e7eb;
+    }
+}
+
+html[data-mp-theme="dark"] .mp-dash-skel {
+    background: linear-gradient(90deg, #334155 0%, #475569 45%, #334155 90%);
+    background-size: 220% 100%;
+}
+
+html[data-mp-theme="dark"] .mp-dash-skel-metric {
+    background: #0f172a;
+    border-color: #334155;
+}
+
+html[data-mp-theme="dark"] .mp-dash-skel-grupo-card {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-mp-theme="dark"] .mp-dash-skel {
+        background: #334155;
+    }
+}

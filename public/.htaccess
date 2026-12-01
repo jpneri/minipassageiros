@@ -1,0 +1,41 @@
+# Força a exibição de erros PHP
+php_flag display_errors On
+php_flag display_startup_errors On
+php_value error_reporting "E_ALL"
+php_flag log_errors On
+php_value error_log "/path/to/your/error.log"
+
+# Configurações de debug
+php_flag html_errors On
+php_flag xmlrpc_errors On
+php_value xmlrpc_error_number 1
+
+# Configurações de memória e tempo
+php_value memory_limit 256M
+php_value max_execution_time 300
+php_value max_input_time 300
+
+# Configurações de upload
+php_value upload_max_filesize 10M
+php_value post_max_size 10M
+
+# Headers para debug
+Header always set X-Debug-Info "PHP Debug Enabled"
+
+# Rewrite rules para a API
+RewriteEngine On
+
+# Redireciona para index.php se o arquivo não existir
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
+
+# Configurações de CORS para debug
+Header always set Access-Control-Allow-Origin "*"
+Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Debug-Info"
+Header always set Access-Control-Max-Age "3600"
+
+# Tratamento de requisições OPTIONS
+RewriteCond %{REQUEST_METHOD} OPTIONS
+RewriteRule ^(.*)$ $1 [R=200,L]

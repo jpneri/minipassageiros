@@ -1,0 +1,88 @@
+{# Modal flutuante — reportar problema #}
+<div id="reportar-app-config" class="d-none" aria-hidden="true"
+    data-api-base="{{ apiBaseUrl|default('')|e('html_attr') }}"
+    data-token="{{ token|default('')|e('html_attr') }}"></div>
+<div class="modal fade" id="modalReportarProblema" tabindex="-1" aria-labelledby="modalReportarProblemaTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mp-report-modal-dialog">
+        <div class="modal-content configuracoes-modal-reportar">
+            <div class="modal-header modal-header-reportar">
+                <div class="modal-identidade">
+                    <span class="modal-identidade-icone modal-identidade-icone-bug" aria-hidden="true"><i class="fas fa-bug"></i></span>
+                    <div>
+                        <h5 class="modal-title" id="modalReportarProblemaTitulo">Reportar um problema</h5>
+                        <p class="modal-identidade-subtitulo">Descreve o que aconteceu — a equipa de suporte receberá o teu reporte.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mp-report-success" id="reportSuccessPanel" role="status" aria-live="polite">
+                    <div class="mp-report-success-icon" aria-hidden="true"><i class="fas fa-check"></i></div>
+                    <h2 class="mp-report-success-title">Reporte recebido</h2>
+                    <p class="mp-report-success-text">Obrigado pelo teu feedback. Enviámos uma confirmação por e-mail com a referência abaixo.</p>
+                    <p class="mp-report-success-ref" id="reportSuccessRef">Referência: MP-000000</p>
+                </div>
+
+                <div class="mp-report-form-wrap" id="reportFormWrap">
+                    <p class="mp-report-types-label">Que tipo de feedback é?</p>
+                    <div class="mp-report-types" id="reportTypes" role="group" aria-label="Tipo de reporte">
+                        <button type="button" class="mp-report-type active" data-type="bug">
+                            <span class="mp-report-type-icon"><i class="fas fa-bug"></i></span>
+                            <span class="mp-report-type-label">Bug</span>
+                        </button>
+                        <button type="button" class="mp-report-type" data-type="broken">
+                            <span class="mp-report-type-icon"><i class="fas fa-exclamation-triangle"></i></span>
+                            <span class="mp-report-type-label">Não funciona</span>
+                        </button>
+                        <button type="button" class="mp-report-type" data-type="suggestion">
+                            <span class="mp-report-type-icon"><i class="fas fa-lightbulb"></i></span>
+                            <span class="mp-report-type-label">Sugestão</span>
+                        </button>
+                        <button type="button" class="mp-report-type" data-type="other">
+                            <span class="mp-report-type-icon"><i class="fas fa-ellipsis-h"></i></span>
+                            <span class="mp-report-type-label">Outro</span>
+                        </button>
+                    </div>
+
+                    <form class="mp-report-form-card" id="reportForm" novalidate>
+                        <div class="mp-report-error" id="reportFormError"></div>
+
+                        <div class="mb-3">
+                            <label for="reportAssunto" class="form-label">Assunto</label>
+                            <input type="text" class="form-control" id="reportAssunto" name="assunto" required maxlength="120" autocomplete="off" placeholder="Resumo breve do problema ou dúvida">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="reportDescricao" class="form-label">Descrição</label>
+                            <textarea class="form-control" id="reportDescricao" name="descricao" required maxlength="2000" placeholder="O que fizeste? O que esperavas? O que aconteceu?"></textarea>
+                        </div>
+
+                        <div class="mp-report-context" id="reportContext">
+                            {% set meta = painel_user_meta() %}
+                            <button type="button" class="mp-report-context-toggle" id="reportContextToggle" aria-expanded="false" aria-controls="reportContextBody">
+                                <span>Contexto automático</span>
+                                <i class="fas fa-chevron-down mp-report-context-chevron" aria-hidden="true"></i>
+                            </button>
+                            <div class="mp-report-context-body is-collapsed" id="reportContextBody">
+                                Perfil: {{ supportUser.tipo|default('—')|e }}<br>
+                                E-mail: {{ supportUser.email|default('—')|e }}<br>
+                                {% if supportUser.nome|default('') %}Nome: {{ supportUser.nome|e }}<br>{% endif %}
+                                {% if meta.tutor %}
+                                <span class="mp-report-context-divider"></span>
+                                Tutor: {{ meta.tutor.nome_completo|default('—')|e }}<br>
+                                E-mail do tutor: {{ meta.tutor.email|default('—')|e }}<br>
+                                {% if meta.tutor.codigo_unico|default('') %}Código do tutor: {{ meta.tutor.codigo_unico|e }}<br>{% endif %}
+                                {% endif %}
+                                Página: <span id="reportPageUrl">—</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="mp-report-submit" id="reportSubmitBtn">Enviar reporte</button>
+                    </form>
+
+                    <a href="/dash/ajuda" class="mp-report-secondary">Ver perguntas frequentes primeiro</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

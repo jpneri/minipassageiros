@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas Atividades - Mini Passageiros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/dash-skeleton.css">
+    <link rel="stylesheet" href="/assets/css/respostas.css">
+    <link rel="stylesheet" href="/assets/css/professores-meus-alunos.css">
+    <link rel="stylesheet" href="/assets/css/professores-minhas-atividades.css?v=20260609-disc1">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    <noscript><style>#minhas-atividades-main-skeleton,#prof-minhas-atividades-aside-metrics-skel{display:none!important}</style></noscript>
+</head>
+<body class="portal-professor professores-meus-alunos-page professores-minhas-atividades-page"{% if apiBearerToken is defined and apiBearerToken %} data-session-api-token="{{ apiBearerToken|e('html_attr') }}"{% endif %}>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <div class="main-content-wrapper">
+                <div class="main-miolo">
+                    <div class="prof-minhas-atividades-layout">
+                        <div class="prof-minhas-atividades__page">
+                            <div class="prof-minhas-atividades__main">
+                                <div id="minhas-atividades-main-skeleton" class="minhas-atividades-main-skel" aria-busy="true" aria-label="A carregar Minhas Atividades">
+                                    <div class="minhas-atividades-main-skel__wrap" aria-hidden="true">
+                                        <div class="minhas-atividades-main-skel__header">
+                                            <div class="minhas-atividades-main-skel__header-text">
+                                                <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                                <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                            </div>
+                                            <span class="mp-dash-skel minhas-atividades-main-skel__logo"></span>
+                                        </div>
+                                        <div class="minhas-atividades-main-skel__card">
+                                            <div class="minhas-atividades-main-skel__card-top">
+                                                <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short"></span>
+                                                <div class="minhas-atividades-main-skel__tools">
+                                                    <span class="mp-dash-skel minhas-atividades-main-skel__search"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                                </div>
+                                            </div>
+                                            <div class="minhas-atividades-main-skel__rows">
+                                                {% for sk in 1..8 %}
+                                                <div class="minhas-atividades-main-skel__row">
+                                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--status"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <div class="minhas-atividades-main-skel__pagination">
+                                            <span class="mp-dash-skel minhas-atividades-main-skel__pag-btn"></span>
+                                            <span class="mp-dash-skel minhas-atividades-main-skel__pag-num"></span>
+                                            <span class="mp-dash-skel minhas-atividades-main-skel__pag-btn"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="miolo-header">
+                                    <div class="header-content">
+                                        <h1 class="page-title">Minhas Atividades</h1>
+                                        <p class="page-subtitle">Atividades que criou como professor. Utilize a pesquisa na tabela para refinar a lista.</p>
+                                    </div>
+                                    <div class="welcome-logo">
+                                        <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                                    </div>
+                                </div>
+
+                                <div class="prof-meus-alunos-card" id="prof-minhas-atividades-card">
+                                    <div class="prof-meus-alunos-card__toolbar">
+                                        <h2 class="prof-meus-alunos-card__title">Atividades</h2>
+                                        <div class="prof-meus-alunos-card__tools">
+                                            <label class="prof-meus-alunos-search-wrap">
+                                                <span class="visually-hidden">Procurar atividade</span>
+                                                <i class="fas fa-search" aria-hidden="true"></i>
+                                                <input type="search" id="table-search-minhas-atividades" class="prof-meus-alunos-search-input" placeholder="Procurar atividade..." autocomplete="off">
+                                            </label>
+                                            <button type="button" class="prof-meus-alunos-tool-btn" id="btn-ordenar-titulo-ma" title="Ordenar por título">
+                                                <i class="fas fa-arrow-down-a-z"></i> Ordenar
+                                            </button>
+                                            <button type="button" class="prof-meus-alunos-tool-btn" id="btn-filtrar-sidebar-ma" title="Aplicar pesquisa na tabela">
+                                                <i class="fas fa-filter" aria-hidden="true"></i> Filtrar
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="prof-meus-alunos-table-wrap">
+                                        <table class="respostas-table prof-meus-alunos-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Atividade</th>
+                                                    <th>Status</th>
+                                                    <th>Disciplina</th>
+                                                    <th>Ano</th>
+                                                    <th>Ação</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tbody-prof-minhas-atividades"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="pagination-container prof-meus-alunos-pagination" id="pagination-minhas-atividades" hidden>
+                                    <button type="button" class="pagination-btn pagination-arrow" id="page-prev-ma" aria-label="Página anterior"><i class="fas fa-chevron-left"></i></button>
+                                    <div class="pagination-numbers" id="pagination-numbers-ma"></div>
+                                    <button type="button" class="pagination-btn pagination-arrow" id="page-next-ma" aria-label="Próxima página"><i class="fas fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+
+                            <aside class="prof-minhas-atividades__aside" aria-label="Resumo e ações">
+                                <div class="prof-minhas-atividades__aside-inner">
+                                    <div class="prof-minhas-atividades__aside-logo">
+                                        <img src="/assets/img/logo.svg" alt="Mini Passageiros" class="logo-img">
+                                    </div>
+                                    <a href="/dash/criacao-atividade/basico?nova=1" class="prof-minhas-atividades__cta">
+                                        Criar atividade <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                    </a>
+                                    <div class="prof-minhas-atividades-aside-metrics-stack">
+                                        <div id="prof-minhas-atividades-aside-metrics" class="d-flex flex-column gap-2"></div>
+                                        <div id="prof-minhas-atividades-aside-metrics-skel" class="prof-minhas-atividades-aside-metrics-skel" aria-hidden="true">
+                                            <div class="prof-minhas-atividades-aside-metric-skel">
+                                                <span class="mp-dash-skel prof-minhas-atividades-aside-metric-skel__title"></span>
+                                                <span class="mp-dash-skel prof-minhas-atividades-aside-metric-skel__corner"></span>
+                                                <span class="mp-dash-skel prof-minhas-atividades-aside-metric-skel__value"></span>
+                                            </div>
+                                            <div class="prof-minhas-atividades-aside-metric-skel">
+                                                <span class="mp-dash-skel prof-minhas-atividades-aside-metric-skel__title"></span>
+                                                <span class="mp-dash-skel prof-minhas-atividades-aside-metric-skel__corner"></span>
+                                                <span class="mp-dash-skel prof-minhas-atividades-aside-metric-skel__value"></span>
+                                            </div>
+                                            <div class="prof-minhas-atividades-aside-metric-skel prof-minhas-atividades-aside-metric-skel--disc">
+                                                <span class="mp-dash-skel prof-minhas-atividades-aside-metric-skel__title"></span>
+                                                <span class="mp-dash-skel mp-dash-skel--pill prof-minhas-atividades-aside-metric-skel__badge"></span>
+                                                <span class="mp-dash-skel prof-minhas-atividades-aside-metric-skel__value"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </aside>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <script src="/assets/js/stat-info-tip.js" defer></script>
+    <script src="/assets/js/dash-refine-sidebar.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/home.js"></script>
+    <script>
+    (function () {
+        const disciplinaClasses = {
+            'Português': 'disciplina-portugues',
+            'Matemática': 'disciplina-matematica',
+            'Ciências Naturais': 'disciplina-ciencias',
+            'Ciências': 'disciplina-ciencias',
+            'História e Geografia': 'disciplina-historia',
+            'Inglês': 'disciplina-ingles',
+            'Educação Física': 'disciplina-fisica',
+            'Educação Visual': 'disciplina-visual',
+            'Educação Musical': 'disciplina-musical',
+            'Educação Tecnológica': 'disciplina-tecnologica',
+            'TIC': 'disciplina-tecnologica',
+            'Cidadania': 'disciplina-portugues',
+            'Filosofia': 'disciplina-visual',
+            'Economia': 'disciplina-historia',
+            'Física-Química': 'disciplina-ciencias',
+            'Geometria': 'disciplina-matematica',
+            'Grupo disciplinar de Ciências Naturais': 'disciplina-ciencias',
+            'Grupo disciplinar de História e Geografia': 'disciplina-historia'
+        };
+
+        let rows = [];
+        let filtered = [];
+        let sortAsc = true;
+        const pageSize = 8;
+        let page = 1;
+        let discMap = {};
+        let refinarAnos = [];
+        let loadFailed = false;
+        let loadErrorMessage = '';
+        var _mpMaSliceWithAside = false;
+
+        var MINHAS_ATIV_MAIN_SKEL_MIN_MS = 320;
+        var MINHAS_ATIV_MAIN_SKEL_FADE_MS = 480;
+
+        function mpMinhasAtividadesSkelPrefersReducedMotion() {
+            try {
+                return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function reporMinhasAtividadesMainSkeletonParaCarregar() {
+            var el = document.getElementById('minhas-atividades-main-skeleton');
+            if (el) {
+                el.classList.remove('minhas-atividades-main-skel--exiting');
+                el.style.display = '';
+                if (el.dataset) {
+                    delete el.dataset.exited;
+                    delete el.dataset.hideScheduled;
+                    delete el.dataset.startedAt;
+                }
+                el.removeAttribute('aria-hidden');
+                el.setAttribute('aria-busy', 'true');
+            }
+
+            var metrics = document.getElementById('prof-minhas-atividades-aside-metrics');
+            if (metrics) {
+                metrics.innerHTML = '';
+                metrics.classList.remove('prof-minhas-atividades-aside-metrics--reveal', 'prof-minhas-atividades-aside-metrics--reveal-active');
+            }
+            var ask = document.getElementById('prof-minhas-atividades-aside-metrics-skel');
+            if (ask) {
+                ask.classList.remove('prof-minhas-atividades-aside-metrics-skel--exiting');
+                ask.style.display = '';
+                if (ask.dataset) delete ask.dataset.exited;
+            }
+
+            var tbodyPrep = document.getElementById('tbody-prof-minhas-atividades');
+            if (tbodyPrep) {
+                tbodyPrep.innerHTML = '';
+                tbodyPrep.removeAttribute('aria-busy');
+            }
+            var pag = document.getElementById('pagination-minhas-atividades');
+            if (pag) pag.hidden = true;
+        }
+
+        function ocultarMinhasAtividadesMainSkeletonImediato() {
+            var el = document.getElementById('minhas-atividades-main-skeleton');
+            if (!el) return;
+            el.classList.remove('minhas-atividades-main-skel--exiting');
+            el.style.display = 'none';
+            if (el.dataset) el.dataset.exited = '1';
+            el.removeAttribute('aria-busy');
+            el.setAttribute('aria-hidden', 'true');
+
+            var ask = document.getElementById('prof-minhas-atividades-aside-metrics-skel');
+            if (ask) {
+                ask.classList.remove('prof-minhas-atividades-aside-metrics-skel--exiting');
+                ask.style.display = 'none';
+                if (ask.dataset) ask.dataset.exited = '1';
+            }
+            var metricsRm = document.getElementById('prof-minhas-atividades-aside-metrics');
+            if (metricsRm) {
+                metricsRm.classList.remove('prof-minhas-atividades-aside-metrics--reveal', 'prof-minhas-atividades-aside-metrics--reveal-active');
+            }
+        }
+
+        function ocultarMinhasAtividadesMainSkeletonComTransicao() {
+            var el = document.getElementById('minhas-atividades-main-skeleton');
+            if (!el) return;
+            if (el.dataset && el.dataset.exited === '1') return;
+
+            var ask = document.getElementById('prof-minhas-atividades-aside-metrics-skel');
+            var metricsEl = document.getElementById('prof-minhas-atividades-aside-metrics');
+
+            if (mpMinhasAtividadesSkelPrefersReducedMotion()) {
+                el.style.display = 'none';
+                if (el.dataset) el.dataset.exited = '1';
+                el.removeAttribute('aria-busy');
+                el.setAttribute('aria-hidden', 'true');
+                if (ask) {
+                    ask.style.display = 'none';
+                    if (ask.dataset) ask.dataset.exited = '1';
+                    ask.classList.remove('prof-minhas-atividades-aside-metrics-skel--exiting');
+                }
+                if (metricsEl) {
+                    metricsEl.classList.remove('prof-minhas-atividades-aside-metrics--reveal', 'prof-minhas-atividades-aside-metrics--reveal-active');
+                }
+                return;
+            }
+
+            el.classList.add('minhas-atividades-main-skel--exiting');
+            if (ask && !(ask.dataset && ask.dataset.exited === '1')) {
+                ask.classList.add('prof-minhas-atividades-aside-metrics-skel--exiting');
+            }
+            if (metricsEl && metricsEl.classList.contains('prof-minhas-atividades-aside-metrics--reveal')) {
+                metricsEl.classList.add('prof-minhas-atividades-aside-metrics--reveal-active');
+            }
+            var done = false;
+            var finish = function () {
+                if (done) return;
+                done = true;
+                el.style.display = 'none';
+                if (el.dataset) el.dataset.exited = '1';
+                el.removeAttribute('aria-busy');
+                el.setAttribute('aria-hidden', 'true');
+                el.classList.remove('minhas-atividades-main-skel--exiting');
+                if (ask) {
+                    ask.style.display = 'none';
+                    if (ask.dataset) ask.dataset.exited = '1';
+                    ask.classList.remove('prof-minhas-atividades-aside-metrics-skel--exiting');
+                }
+                if (metricsEl) {
+                    metricsEl.classList.remove('prof-minhas-atividades-aside-metrics--reveal', 'prof-minhas-atividades-aside-metrics--reveal-active');
+                }
+            };
+            el.addEventListener('transitionend', function (ev) {
+                if (ev && ev.target !== el) return;
+                finish();
+            }, { once: true });
+            setTimeout(finish, MINHAS_ATIV_MAIN_SKEL_FADE_MS + 120);
+        }
+
+        function agendarOcultacaoMinhasAtividadesMainSkeleton() {
+            var el = document.getElementById('minhas-atividades-main-skeleton');
+            if (!el) return;
+            if (el.dataset && el.dataset.hideScheduled === '1') return;
+            if (el.dataset) el.dataset.hideScheduled = '1';
+
+            var startedAt = Number(el.dataset && el.dataset.startedAt ? el.dataset.startedAt : 0);
+            if (!startedAt) {
+                startedAt = Date.now();
+                if (el.dataset) el.dataset.startedAt = String(startedAt);
+            }
+            var elapsed = Date.now() - startedAt;
+            var wait = Math.max(0, MINHAS_ATIV_MAIN_SKEL_MIN_MS - elapsed);
+
+            setTimeout(function () {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(ocultarMinhasAtividadesMainSkeletonComTransicao);
+                });
+            }, wait);
+        }
+
+        function token() {
+            var body = document.body;
+            if (body && body.dataset && body.dataset.sessionApiToken) {
+                var s = String(body.dataset.sessionApiToken).trim();
+                if (s) return s;
+            }
+            return localStorage.getItem('mini_passageiros_api_key')
+                || sessionStorage.getItem('mini_passageiros_api_key')
+                || localStorage.getItem('token')
+                || sessionStorage.getItem('token')
+                || '';
+        }
+
+        function esc(s) {
+            const d = document.createElement('div');
+            d.textContent = s == null ? '' : String(s);
+            return d.innerHTML;
+        }
+
+        function escAttr(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;');
+        }
+
+        /** Cor hex segura para estilos inline (evita injeção). */
+        function safeHexColor(hex) {
+            var s = String(hex || '').trim();
+            if (s.charAt(0) === '#') {
+                s = s.slice(1);
+            }
+            if (s.length === 3 && /^[0-9a-fA-F]{3}$/.test(s)) {
+                s = s.split('').map(function (ch) { return ch + ch; }).join('');
+            }
+            if (!/^[0-9a-fA-F]{6}$/.test(s)) {
+                return '#64748b';
+            }
+            return '#' + s.toLowerCase();
+        }
+
+        /** Fundo e texto do status «Disponível» alinhados à cor da disciplina da linha. */
+        function buildDisciplineStatusStyle(hex) {
+            var c = safeHexColor(hex);
+            var r = parseInt(c.slice(1, 3), 16);
+            var g = parseInt(c.slice(3, 5), 16);
+            var b = parseInt(c.slice(5, 7), 16);
+            var bg = 'rgba(' + r + ',' + g + ',' + b + ',0.17)';
+            var border = 'rgba(' + r + ',' + g + ',' + b + ',0.38)';
+            var tr = Math.min(130, Math.max(40, Math.round(r * 0.5 + 15)));
+            var tg = Math.min(130, Math.max(40, Math.round(g * 0.5 + 12)));
+            var tb = Math.min(130, Math.max(40, Math.round(b * 0.5 + 18)));
+            var color = 'rgb(' + tr + ',' + tg + ',' + tb + ')';
+            return 'background-color:' + bg + ';border-color:' + border + ';color:' + color + ';';
+        }
+
+        function normFiltroTexto(s) {
+            return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        function rowEhRascunho(raw) {
+            if (!raw) return false;
+            var v = raw.eh_rascunho;
+            if (v === true || v === 1) return true;
+            var n = parseInt(String(v != null ? v : ''), 10);
+            return n === 1;
+        }
+
+        function inferStatus(raw) {
+            if (rowEhRascunho(raw)) {
+                return { label: 'Rascunho', cls: 'prof-atividade-status--rascunho' };
+            }
+            var s = String(raw.status_publicacao || raw.estado || raw.status || '').toLowerCase();
+            if (s.indexOf('rasc') !== -1 || raw.is_rascunho == 1) {
+                return { label: 'Rascunho', cls: 'prof-atividade-status--rascunho' };
+            }
+            if (s.indexOf('public') !== -1 || s.indexOf('dispon') !== -1) {
+                return { label: 'Disponível', cls: 'prof-atividade-status--ok' };
+            }
+            var tit = String(raw.titulo || '').trim();
+            if (!tit) {
+                return { label: 'Rascunho', cls: 'prof-atividade-status--rascunho' };
+            }
+            return { label: 'Disponível', cls: 'prof-atividade-status--ok-alt' };
+        }
+
+        /** Alinha ao filtro Twig `formatar_ano` (bootstrap.php): 1a, 5a, 5º… → «Nº ano». */
+        function formatarAno(val) {
+            if (val === null || val === undefined || val === '') return val;
+            var s = String(val).trim();
+            if (s === '') return val;
+            var m = s.match(/^(\d{1,2})/);
+            if (m) {
+                var n = parseInt(m[1], 10);
+                if (n >= 1 && n <= 12) return n + 'º ano';
+            }
+            return s;
+        }
+
+        function anoNomeFromRow(raw) {
+            var anoId = raw.ano_letivo_id != null ? parseInt(String(raw.ano_letivo_id), 10) : 0;
+            var nome;
+            if (!anoId) {
+                nome = raw.ano_letivo_nome ? String(raw.ano_letivo_nome) : '—';
+            } else {
+                var hit = (refinarAnos || []).find(function (x) {
+                    return parseInt(String(x.id || 0), 10) === anoId;
+                });
+                nome = (hit && hit.nome) ? String(hit.nome) : '—';
+            }
+            return formatarAno(nome);
+        }
+
+        function normalizeRow(raw) {
+            var did = raw.disciplina_id != null ? parseInt(String(raw.disciplina_id), 10) : 0;
+            var d = discMap[did] || { nome: '—', cor: '#64748b' };
+            var st = inferStatus(raw);
+            var totalA = parseInt(String(raw.total_atribuicoes != null ? raw.total_atribuicoes : 0), 10) || 0;
+            var conc = parseInt(String(raw.concluidas != null ? raw.concluidas : 0), 10) || 0;
+            var dc = disciplinaClasses[d.nome] || 'disciplina-portugues';
+            return {
+                id: parseInt(String(raw.id || 0), 10) || 0,
+                titulo: String(raw.titulo || 'Sem título').trim() || 'Sem título',
+                isRascunho: st.cls === 'prof-atividade-status--rascunho',
+                statusLabel: st.label,
+                statusClass: st.cls,
+                disciplinaNome: d.nome || '—',
+                disciplinaCor: d.cor || '#64748b',
+                disciplinaId: did,
+                disciplinaClass: dc,
+                ano: anoNomeFromRow(raw),
+                total_atribuicoes: totalA,
+                concluidas: conc
+            };
+        }
+
+        function extractAtividades(body) {
+            if (!body || !body.success) return [];
+            var d = body.data;
+            if (Array.isArray(d)) return d;
+            if (d && Array.isArray(d.atividades)) return d.atividades;
+            return [];
+        }
+
+        function buildDiscMap(list) {
+            var m = {};
+            (list || []).forEach(function (d) {
+                var id = d.id != null ? parseInt(String(d.id), 10) : 0;
+                if (id) {
+                    m[id] = {
+                        nome: d.nome || '',
+                        cor: d.cor || d.cor_nome_materia || '#64748b'
+                    };
+                }
+            });
+            return m;
+        }
+
+        function discAggForNome(nomeDisc) {
+            var target = normFiltroTexto(nomeDisc);
+            var t = 0;
+            var c = 0;
+            var cls = disciplinaClasses[nomeDisc] || 'disciplina-portugues';
+            rows.forEach(function (r) {
+                if (normFiltroTexto(r.disciplinaNome) === target) {
+                    t += r.total_atribuicoes || 0;
+                    c += r.concluidas || 0;
+                    if (r.disciplinaClass) cls = r.disciplinaClass;
+                }
+            });
+            return {
+                nome: nomeDisc,
+                cls: cls,
+                pct: t > 0 ? Math.round((c / t) * 100) : null
+            };
+        }
+
+        // Converte a classe `disciplina-{slug}` num slug utilizável em
+        // `data-disc="..."` (consumido pelo CSS para pintar o fundo do card com
+        // a cor da disciplina). Igual ao helper de `aluno-perfil.html.twig` —
+        // mantemos a paridade do padrão visual entre `/dash/minhas-atividades`
+        // e `/dash/meus-alunos/{id}`.
+        function slugFromDisciplinaClass(disciplinaCss) {
+            var s = String(disciplinaCss || '').trim();
+            if (s.indexOf('disciplina-') === 0) return s.slice('disciplina-'.length) || 'portugues';
+            return s || 'portugues';
+        }
+
+        /** Disciplinas na ordem em que aparecem em `rows` (nome de exibição da primeira linha). */
+        function disciplinasDistintasPorOrdemDasLinhas() {
+            var vistos = {};
+            var ordem = [];
+            rows.forEach(function (r) {
+                var nome = String(r.disciplinaNome || '').trim();
+                if (!nome || nome === '—') return;
+                var nk = normFiltroTexto(nome);
+                if (vistos[nk]) return;
+                vistos[nk] = true;
+                ordem.push(nome);
+            });
+            return ordem;
+        }
+
+        /** Total + Engajamento; um cartão «Aproveitamento» só por disciplina com atividades e com atribuições (dá para calcular %). */
+        function renderAside() {
+            var el = document.getElementById('prof-minhas-atividades-aside-metrics');
+            if (!el) return;
+            var n = rows.length;
+            var sumT = 0;
+            var sumC = 0;
+            rows.forEach(function (r) {
+                sumT += r.total_atribuicoes || 0;
+                sumC += r.concluidas || 0;
+            });
+            var eng = sumT > 0 ? Math.round((sumC / sumT) * 100) : null;
+
+            // Tooltip helper — botão "i" amarelo no canto superior direito do
+            // card (delegado a MpStatInfoTip.tipHtml; fonte única do SVG está
+            // em assets/js/stat-info-tip.js). Substitui simultaneamente o
+            // ornamento `fa-star` e o `fa-circle-info` que antes coexistiam.
+            // Jun 2026: passa a ser usado também pelo card "--disc" (a versao
+            // inline cinza foi descontinuada — ver bloco do forEach abaixo).
+            function infoTipHtml(texto) {
+                if (!texto) return '';
+                if (window.MpStatInfoTip) return window.MpStatInfoTip.tipHtml(texto, { variant: 'metric' });
+                return '<button type="button" class="stat-info-tip" data-stat-info="' + esc(texto) + '" aria-label="' + esc(texto) + '"><i class="fas fa-circle-info" aria-hidden="true"></i></button>';
+            }
+
+            var h = '';
+            h += '<div class="prof-minhas-atividades-metric">' +
+                '<p class="prof-minhas-atividades-metric__title">Total de atividades</p>' +
+                infoTipHtml('Atividades suas listadas na tabela (após filtros aplicados).') +
+                '<div class="prof-minhas-atividades-metric__value">' + esc(String(n)) + '</div></div>';
+
+            h += '<div class="prof-minhas-atividades-metric">' +
+                '<p class="prof-minhas-atividades-metric__title">Engajamento</p>' +
+                infoTipHtml('Percentagem de atribuições concluídas em relação ao total atribuído nas suas atividades.') +
+                '<div class="prof-minhas-atividades-metric__value">' + (eng == null ? '—' : esc(String(eng) + '%')) + '</div></div>';
+
+            // Jun 2026 — paridade visual com os cards de Aproveitamento por
+            // disciplina em `/dash/meus-alunos/{id}` (ver `aluno-perfil.html.twig`):
+            // a disciplina deixa de ser comunicada pela `disciplina-badge` textual
+            // (verde "Matemática", azul "Português" etc.) e passa a ser comunicada
+            // pela cor de fundo do próprio card via `data-disc="<slug>"`. O nome
+            // continua disponível para acessibilidade em `aria-label`/`title` e é
+            // mencionado no texto explicativo do info-tip. Grid volta a 2 colunas
+            // (titulo · info) — sem coluna `badge`.
+            disciplinasDistintasPorOrdemDasLinhas().forEach(function (nomeDisc) {
+                var agg = discAggForNome(nomeDisc);
+                if (agg.pct == null) return;
+                var slug = slugFromDisciplinaClass(agg.cls);
+                var tipText = 'Média percentual de acertos dos alunos nas suas atividades de ' + agg.nome + '.';
+                h += '<div class="prof-minhas-atividades-metric prof-minhas-atividades-metric--disc"' +
+                    ' data-disc="' + esc(slug) + '"' +
+                    ' aria-label="Aproveitamento de ' + esc(agg.nome) + '"' +
+                    ' title="Aproveitamento de ' + esc(agg.nome) + '">' +
+                    '<p class="prof-minhas-atividades-metric__title">Aproveitamento</p>' +
+                    infoTipHtml(tipText) +
+                    '<div class="prof-minhas-atividades-metric__value">' + esc(String(agg.pct) + '%') + '</div></div>';
+            });
+
+            el.innerHTML = h;
+        }
+
+        function tbodyEl() {
+            return document.getElementById('tbody-prof-minhas-atividades');
+        }
+
+        function clearMinhasAtividadesTbodyLoading() {
+            var tbody = tbodyEl();
+            if (!tbody) return;
+            tbody.removeAttribute('aria-busy');
+        }
+
+        function renderPagination(totalPages) {
+            var wrap = document.getElementById('pagination-minhas-atividades');
+            var nums = document.getElementById('pagination-numbers-ma');
+            if (!wrap || !nums) return;
+            nums.innerHTML = '';
+            totalPages = Math.max(1, totalPages);
+            wrap.hidden = false;
+            for (var i = 1; i <= totalPages; i++) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'pagination-btn pagination-number' + (i === page ? ' active' : '');
+                b.textContent = String(i);
+                b.addEventListener('click', (function (pi) {
+                    return function () {
+                        page = pi;
+                        renderPageSlice();
+                    };
+                })(i));
+                nums.appendChild(b);
+            }
+            document.getElementById('page-prev-ma').disabled = page <= 1;
+            document.getElementById('page-next-ma').disabled = page >= totalPages;
+        }
+
+        function renderPageSlice() {
+            var tbody = tbodyEl();
+            if (!tbody) return;
+            var withAside = _mpMaSliceWithAside;
+            _mpMaSliceWithAside = false;
+
+            if (withAside) {
+                var mAside = document.getElementById('prof-minhas-atividades-aside-metrics');
+                if (mAside && !mpMinhasAtividadesSkelPrefersReducedMotion()) {
+                    mAside.classList.remove('prof-minhas-atividades-aside-metrics--reveal-active');
+                    mAside.classList.add('prof-minhas-atividades-aside-metrics--reveal');
+                }
+                renderAside();
+            }
+            clearMinhasAtividadesTbodyLoading();
+            tbody.innerHTML = '';
+            var total = filtered.length;
+            if (total === 0) {
+                var tr = document.createElement('tr');
+                tr.className = 'respostas-table-empty';
+                var extra = '';
+                if (loadFailed && loadErrorMessage) {
+                    extra = '<p class="atividades-empty-state__desc prof-minhas-atividades__empty-alert" role="status">' + esc(loadErrorMessage) + '</p>';
+                }
+                tr.innerHTML = '<td colspan="5" class="respostas-table-empty-cell"><div class="atividades-empty-state atividades-empty-state--center atividades-empty-state--in-detail" role="status"><div class="atividades-empty-state__icon" aria-hidden="true"><i class="fas fa-pen-to-square"></i></div><h3 class="atividades-empty-state__title">Sem atividades</h3>' + extra + '<p class="atividades-empty-state__desc">Ainda não há atividades suas ou a pesquisa não devolveu resultados.</p></div></td>';
+                tbody.appendChild(tr);
+                renderPagination(1);
+                agendarOcultacaoMinhasAtividadesMainSkeleton();
+                return;
+            }
+
+            var totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (page > totalPages) page = totalPages;
+            var start = (page - 1) * pageSize;
+            var slice = filtered.slice(start, start + pageSize);
+
+            slice.forEach(function (r) {
+                var tr = document.createElement('tr');
+                var detHref = r.disciplinaId > 0 && r.id > 0
+                    ? ('/dash/atividades/detalhes/' + encodeURIComponent(String(r.disciplinaId)) + '/' + encodeURIComponent(String(r.id)))
+                    : '#';
+                var continuarHref = r.id > 0
+                    ? ('/dash/criacao-atividade/basico?resume=' + encodeURIComponent(String(r.id)))
+                    : '#';
+                var editarWizardHref = r.id > 0
+                    ? ('/dash/criacao-atividade/editar/' + encodeURIComponent(String(r.id)) + '/basico')
+                    : '#';
+                var titleHref = r.isRascunho ? continuarHref : detHref;
+                var actionHref = r.isRascunho ? continuarHref : editarWizardHref;
+                var actionLabel = r.isRascunho ? 'Continuar' : 'Editar';
+                var statusTd;
+                if (r.statusClass === 'prof-atividade-status--rascunho') {
+                    statusTd = '<td><span class="prof-atividade-status prof-atividade-status--rascunho">' + esc(r.statusLabel) + '</span></td>';
+                } else {
+                    statusTd = '<td><span class="prof-atividade-status disciplina-badge ' + esc(r.disciplinaClass) + '">' + esc(r.statusLabel) + '</span></td>';
+                }
+                tr.innerHTML =
+                    '<td><a class="prof-minhas-atividades-title-link text-decoration-none fw-semibold" href="' + esc(titleHref) + '">' + esc(r.titulo) + '</a></td>' +
+                    statusTd +
+                    '<td><span class="disciplina-badge ' + esc(r.disciplinaClass) + '">' + esc(r.disciplinaNome) + '</span></td>' +
+                    '<td>' + esc(r.ano) + '</td>' +
+                    '<td><a class="btn-editar-atividade" href="' + esc(actionHref) + '">' + esc(actionLabel) + '</a></td>';
+                tbody.appendChild(tr);
+            });
+
+            renderPagination(totalPages);
+            agendarOcultacaoMinhasAtividadesMainSkeleton();
+        }
+
+        function sortRows() {
+            filtered.sort(function (a, b) {
+                var cmp = (a.titulo || '').localeCompare(b.titulo || '', 'pt');
+                return sortAsc ? cmp : -cmp;
+            });
+        }
+
+        function applyFilters() {
+            var qTable = (document.getElementById('table-search-minhas-atividades').value || '').toLowerCase().trim();
+            filtered = rows.filter(function (r) {
+                var hay = (r.titulo + ' ' + r.statusLabel + ' ' + r.disciplinaNome + ' ' + r.ano).toLowerCase();
+                if (qTable && hay.indexOf(qTable) === -1) return false;
+                return true;
+            });
+            sortRows();
+            page = 1;
+            renderPageSlice();
+        }
+
+        var debouncedApply = (window.MpDashRefine && window.MpDashRefine.debounce)
+            ? window.MpDashRefine.debounce(applyFilters, 300)
+            : applyFilters;
+
+        function setLoadFailed(flag, msg) {
+            loadFailed = !!flag;
+            loadErrorMessage = msg ? String(msg) : '';
+        }
+
+        function loadRefinarAnos() {
+            var t = token();
+            if (!t) return Promise.resolve();
+            return fetch(window.location.origin + '/api/v1/vinculos/alunos', {
+                headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+            }).then(function (res) {
+                if (!res.ok) return null;
+                return res.json();
+            }).then(function (body) {
+                if (body && Array.isArray(body.refinar_anos)) {
+                    refinarAnos = body.refinar_anos;
+                }
+            }).catch(function () {});
+        }
+
+        function loadDisciplinas() {
+            var t = token();
+            var h = { 'Accept': 'application/json' };
+            if (t) h['Authorization'] = 'Bearer ' + t;
+            return fetch(window.location.origin + '/api/v1/disciplinas', {
+                headers: h
+            }).then(function (res) {
+                if (!res.ok) throw new Error('disc');
+                return res.json();
+            }).then(function (body) {
+                var list = (body && body.data && body.data.disciplinas) ? body.data.disciplinas : [];
+                discMap = buildDiscMap(list);
+            }).catch(function () {
+                discMap = {};
+            });
+        }
+
+        function loadAtividades() {
+            var t = token();
+            setLoadFailed(false, '');
+            if (!t) {
+                ocultarMinhasAtividadesMainSkeletonImediato();
+                setLoadFailed(true, 'Sessão sem token. Inicie sessão novamente.');
+                rows = [];
+                filtered = [];
+                _mpMaSliceWithAside = true;
+                renderPageSlice();
+                return;
+            }
+
+            reporMinhasAtividadesMainSkeletonParaCarregar();
+
+            var limit = 100;
+            var p = 1;
+            var acc = [];
+
+            function parseJsonBodyFromText(text) {
+                if (!text || !String(text).trim()) return null;
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function messageForFailedAtividadesRequest(res, body) {
+                if (body && body.message) return String(body.message);
+                if (res.status === 401) return 'Sessão expirada ou token inválido. Inicie sessão novamente.';
+                if (res.status === 403) return 'Não tem permissão para ver as suas atividades.';
+                if (res.status >= 500) return 'Erro no servidor ao carregar as atividades. Tente mais tarde ou contacte o suporte.';
+                return 'Não foi possível carregar as suas atividades (código ' + res.status + ').';
+            }
+
+            function nextPage() {
+                return fetch(window.location.origin + '/api/v1/atividades/minhas?limit=' + encodeURIComponent(String(limit)) + '&page=' + encodeURIComponent(String(p)), {
+                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+                }).then(function (res) {
+                    return res.text().then(function (text) {
+                        var body = parseJsonBodyFromText(text);
+                        if (!res.ok) {
+                            throw new Error(messageForFailedAtividadesRequest(res, body));
+                        }
+                        if (!body || body.success !== true) {
+                            var m = (body && body.message) ? String(body.message) : 'Resposta inválida ao carregar atividades.';
+                            throw new Error(m);
+                        }
+                        var chunk = extractAtividades(body);
+                        acc = acc.concat(chunk);
+                        if (chunk.length < limit) return acc;
+                        p += 1;
+                        return nextPage();
+                    });
+                });
+            }
+
+            Promise.all([loadDisciplinas(), loadRefinarAnos()]).then(function () {
+                return nextPage();
+            }).then(function (rawList) {
+                setLoadFailed(false, '');
+                rows = (rawList || []).map(normalizeRow);
+                filtered = rows.slice();
+                sortRows();
+                page = 1;
+                _mpMaSliceWithAside = true;
+                renderPageSlice();
+            }).catch(function (err) {
+                var msg = (err && err.message) ? String(err.message) : 'Não foi possível carregar as suas atividades.';
+                setLoadFailed(true, msg);
+                rows = [];
+                filtered = [];
+                _mpMaSliceWithAside = true;
+                renderPageSlice();
+            });
+        }
+
+        var inpTable = document.getElementById('table-search-minhas-atividades');
+        if (inpTable) inpTable.addEventListener('input', debouncedApply);
+
+        document.getElementById('btn-ordenar-titulo-ma').addEventListener('click', function () {
+            sortAsc = !sortAsc;
+            this.classList.toggle('is-sort-desc', !sortAsc);
+            sortRows();
+            renderPageSlice();
+        });
+
+        document.getElementById('btn-filtrar-sidebar-ma').addEventListener('click', function () {
+            var inp = document.getElementById('table-search-minhas-atividades');
+            if (inp) {
+                inp.focus({ preventScroll: true });
+                inp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            applyFilters();
+        });
+
+        document.getElementById('page-prev-ma').addEventListener('click', function () {
+            if (page > 1) { page--; renderPageSlice(); }
+        });
+        document.getElementById('page-next-ma').addEventListener('click', function () {
+            var totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+            if (page < totalPages) { page++; renderPageSlice(); }
+        });
+
+        loadAtividades();
+    })();
+    </script>
+</body>
+</html>

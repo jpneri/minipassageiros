@@ -1,0 +1,243 @@
+/**
+ * Diálogo MP (substitui alert/confirm nativos) — mesmo visual que criacao-atividade.
+ * Incluir em páginas que usam /assets/js/mp-ca-dialog.js
+ */
+
+@keyframes mp-ca-dialog-overlay-in {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0);
+    -webkit-backdrop-filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+@keyframes mp-ca-dialog-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes mp-ca-dialog-overlay-out {
+  from {
+    opacity: 1;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  to {
+    opacity: 0;
+    backdrop-filter: blur(0);
+    -webkit-backdrop-filter: blur(0);
+  }
+}
+@keyframes mp-ca-dialog-panel-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+.mp-ca-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  background: rgba(15, 23, 42, 0.42);
+  box-sizing: border-box;
+}
+.mp-ca-dialog-overlay:not([hidden]):not(.mp-ca-dialog-overlay--closing) {
+  animation: mp-ca-dialog-overlay-in 0.28s ease-out forwards;
+}
+.mp-ca-dialog-overlay:not([hidden]).mp-ca-dialog-overlay--closing {
+  animation: mp-ca-dialog-overlay-out 0.26s ease-in forwards;
+  pointer-events: none;
+}
+.mp-ca-dialog-overlay[hidden] {
+  display: none !important;
+}
+.mp-ca-dialog {
+  width: min(400px, 100%);
+  max-height: min(90vh, 640px);
+  overflow: auto;
+  background: #fff9d6;
+  border-radius: 20px;
+  padding: 22px 20px 20px;
+  text-align: center;
+  position: relative;
+}
+.mp-ca-dialog-overlay:not([hidden]):not(.mp-ca-dialog-overlay--closing) .mp-ca-dialog {
+  animation: mp-ca-dialog-panel-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.05s backwards;
+}
+.mp-ca-dialog-overlay:not([hidden]).mp-ca-dialog-overlay--closing .mp-ca-dialog {
+  animation: mp-ca-dialog-panel-out 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-ca-dialog-overlay:not([hidden]):not(.mp-ca-dialog-overlay--closing) {
+    animation: none;
+    opacity: 1;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .mp-ca-dialog-overlay:not([hidden]):not(.mp-ca-dialog-overlay--closing) .mp-ca-dialog {
+    animation: none;
+  }
+  .mp-ca-dialog-overlay:not([hidden]).mp-ca-dialog-overlay--closing {
+    animation: mp-ca-dialog-overlay-out 0.16s ease forwards;
+  }
+  .mp-ca-dialog-overlay:not([hidden]).mp-ca-dialog-overlay--closing .mp-ca-dialog {
+    animation: mp-ca-dialog-panel-out 0.16s ease forwards;
+  }
+}
+.mp-ca-dialog__bee {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 16px;
+}
+.mp-ca-dialog__bee-img {
+  width: 115px;
+  height: 128px;
+  object-fit: contain;
+  display: block;
+}
+.mp-ca-dialog__bubble {
+  position: relative;
+  background: #fff;
+  border-radius: 16px;
+  padding: 18px 16px 20px;
+  margin: 0 0 18px;
+  text-align: center;
+  border: 1px solid #e5e7eb;
+}
+.mp-ca-dialog__bubble::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 10px solid #fff;
+  filter: drop-shadow(0 -1px 0 #e5e7eb);
+}
+.mp-ca-dialog__title {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: #000000;
+  margin: 0 0 8px;
+  line-height: 1.25;
+}
+.mp-ca-dialog__body {
+  margin: 0;
+  font-size: 14px;
+  color: #64748b;
+  font-weight: 400;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.mp-ca-dialog__actions {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  justify-content: stretch;
+  align-items: center;
+}
+.mp-ca-dialog__actions--single {
+  flex-direction: column;
+}
+.mp-ca-dialog__actions--single .mp-ca-dialog__btn--primary {
+  width: 100%;
+  justify-content: center;
+}
+.mp-ca-dialog__btn {
+  flex: 1;
+  appearance: none;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+}
+.mp-ca-dialog__btn:active {
+  transform: scale(0.99);
+}
+.mp-ca-dialog__btn--ghost {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #111827;
+}
+.mp-ca-dialog__btn--ghost:hover {
+  background: #f9fafb;
+  border-color: #cbd5e1;
+}
+.mp-ca-dialog__btn--primary {
+  border: none;
+  background: #ffd300;
+  color: #111827;
+}
+.mp-ca-dialog__btn--primary:hover {
+  filter: brightness(1.03);
+}
+.mp-ca-dialog__arrow {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+}
+.mp-ca-dialog__arrow-img {
+  display: block;
+  width: 11px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+/* Tema escuro (dash / portal) */
+html[data-mp-theme="dark"] .mp-ca-dialog-overlay {
+  background: rgba(0, 0, 0, 0.55);
+}
+html[data-mp-theme="dark"] .mp-ca-dialog {
+  background: #1e293b;
+}
+html[data-mp-theme="dark"] .mp-ca-dialog__bubble {
+  background: #0f172a;
+  border-color: #334155;
+}
+html[data-mp-theme="dark"] .mp-ca-dialog__bubble::before {
+  border-bottom-color: #0f172a;
+  filter: drop-shadow(0 -1px 0 #334155);
+}
+html[data-mp-theme="dark"] .mp-ca-dialog__title {
+  color: #f1f5f9;
+}
+html[data-mp-theme="dark"] .mp-ca-dialog__body {
+  color: #94a3b8;
+}
+html[data-mp-theme="dark"] .mp-ca-dialog__btn--ghost {
+  background: #1e293b;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+html[data-mp-theme="dark"] .mp-ca-dialog__btn--ghost:hover {
+  background: #334155;
+  border-color: #64748b;
+}
+html[data-mp-theme="dark"] .mp-ca-dialog__bee-img {
+  opacity: 0.92;
+}

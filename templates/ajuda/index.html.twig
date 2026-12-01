@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Ajuda - Mini Passageiros</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/central-ajuda.css">
+    <link rel="stylesheet" href="/assets/css/ajuda-suporte.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+</head>
+
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <!-- Main Content Wrapper -->
+            <div class="main-content-wrapper">
+                <!-- Main Miolo (Área Principal) -->
+                <div class="main-miolo central-ajuda-page">
+                    <div class="central-ajuda-container">
+                        <!-- Left Sidebar (Search & Filters) -->
+                        <div class="help-sidebar">
+                            <!-- Logo -->
+                            <div class="help-logo">
+                                <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img" width="248">
+                            </div>
+
+                            <!-- Search Section -->
+                            <div class="help-search-section">
+                                <h3 class="help-section-title">Pesquisar</h3>
+                                <div class="search-input-wrapper">
+                                    <i class="fas fa-search search-icon"></i>
+                                    <input type="text" class="search-input" placeholder="Pesquisar...">
+                                </div>
+                            </div>
+
+                            <!-- Refine Section -->
+                            <div class="help-refine-section">
+                                <h3 class="help-section-title">Refinar</h3>
+                                <button class="filter-category-btn active">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M9 6H20M12 12H20M15 18H20M5 6V6.01M8 12V12.01M11 18V18.01" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                      </svg>
+                                    Assunto
+                                </button>
+                                <div class="filter-options">
+                                    <label class="filter-option">
+                                        <input type="checkbox" checked>
+                                        <span>Todos</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox">
+                                        <span>Primeiros Passos</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox">
+                                        <span>Conta e Perfil</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox">
+                                        <span>Atividades</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox">
+                                        <span>Notificações</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox">
+                                        <span>Privacidade</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox">
+                                        <span>Problemas Técnicos</span>
+                                    </label>
+                                </div>
+                                <div class="filter-buttons">
+                                    <button class="btn-clear-filters">Limpar Filtros</button>
+                                    <button class="btn-apply-filters">Aplicar Filtros</button>
+                                </div>
+                            </div>
+
+                            <!-- Support Section -->
+                            <div class="help-support-section">
+                                <h3 class="help-support-title">Ainda tens dúvidas?</h3>
+                                <button type="button" class="btn-contact-support" data-mp-report-open>Contactar Suporte</button>
+                            </div>
+                        </div>
+
+                        <!-- Main Content Area -->
+                        <div class="help-main-content">
+
+
+                            <!-- Header with Logo -->
+                            <div class="help-content-header">
+                                <div class="help-logo-top-right">
+                                    <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img" width="248">
+                                </div>
+                            </div>
+                            <!-- Back Link -->
+                            <a href="/dash/configuracoes" class="back-link">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16" fill="none">
+                                    <path d="M0.293701 7.29365C-0.0969238 7.68428 -0.0969238 8.31865 0.293701 8.70928L5.2937 13.7093C5.68433 14.0999 6.3187 14.0999 6.70933 13.7093C7.09995 13.3187 7.09995 12.6843 6.70933 12.2937L3.41245 8.9999H13C13.5531 8.9999 14 8.55303 14 7.9999C14 7.44678 13.5531 6.9999 13 6.9999H3.41558L6.7062 3.70615C7.09683 3.31553 7.09683 2.68115 6.7062 2.29053C6.31558 1.8999 5.6812 1.8999 5.29058 2.29053L0.290576 7.29053L0.293701 7.29365Z" fill="#6B7280"/>
+                                </svg> Voltar às Configurações
+                            </a>
+                            <!-- Title Section -->
+                            <div class="help-title-section">
+                                <h1 class="help-main-title">Perguntas Frequentes</h1>
+                                <p class="help-subtitle">Encontra respostas para as tuas dúvidas sobre o Mini Passageiros</p>
+                            </div>
+
+                            <!-- FAQ Items -->
+                            <div class="faq-container">
+                                {% for pergunta in perguntas|default([]) %}
+                                <div class="faq-item {% if loop.first %}active{% endif %}">
+                                    <div class="faq-header" {% if loop.first %}aria-expanded="true"{% endif %}>
+                                        <div class="faq-icon-wrapper" {% if pergunta.icone == 'custom' %}style="position: relative;"{% endif %}>
+                                            {% if pergunta.icone == 'custom' %}
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="12" viewBox="0 0 20 12" fill="none">
+                                                <path d="M6 0C2.6875 0 0 2.6875 0 6C0 9.3125 2.6875 12 6 12H14C17.3125 12 20 9.3125 20 6C20 2.6875 17.3125 0 14 0H6ZM15.5 3.25C15.8315 3.25 16.1495 3.3817 16.3839 3.61612C16.6183 3.85054 16.75 4.16848 16.75 4.5C16.75 4.83152 16.6183 5.14946 16.3839 5.38388C16.1495 5.6183 15.8315 5.75 15.5 5.75C15.1685 5.75 14.8505 5.6183 14.6161 5.38388C14.3817 5.14946 14.25 4.83152 14.25 4.5C14.25 4.16848 14.3817 3.85054 14.6161 3.61612C14.8505 3.3817 15.1685 3.25 15.5 3.25ZM12.25 7.5C12.25 7.16848 12.3817 6.85054 12.6161 6.61612C12.8505 6.3817 13.1685 6.25 13.5 6.25C13.8315 6.25 14.1495 6.3817 14.3839 6.61612C14.6183 6.85054 14.75 7.16848 14.75 7.5C14.75 7.83152 14.6183 8.14946 14.3839 8.38388C14.1495 8.6183 13.8315 8.75 13.5 8.75C13.1685 8.75 12.8505 8.6183 12.6161 8.38388C12.3817 8.14946 12.25 7.83152 12.25 7.5ZM5.25 4.25C5.25 3.83437 5.58437 3.5 6 3.5C6.41563 3.5 6.75 3.83437 6.75 4.25V5.25H7.75C8.16562 5.25 8.5 5.58437 8.5 6C8.5 6.41563 8.16562 6.75 7.75 6.75H6.75V7.75C6.75 8.16562 6.41563 8.5 6 8.5C5.58437 8.5 5.25 8.16562 5.25 7.75V6.75H4.25C3.83437 6.75 3.5 6.41563 3.5 6C3.5 5.58437 3.83437 5.25 4.25 5.25H5.25V4.25Z" fill="#FFD300"/>
+                                            </svg>
+                                            {% else %}
+                                            <i class="fas {{ pergunta.icone }} faq-icon"></i>
+                                            {% endif %}
+                                        </div>
+                                        <h3 class="faq-question">{{ pergunta.titulo|e }}</h3>
+                                        <i class="fas fa-chevron-down faq-chevron"></i>
+                                    </div>
+                                    <div class="faq-content">
+                                        <p>{{ pergunta.descricao|e }}</p>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'suporte/_reportar_modal.html.twig' %}
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/assets/js/home.js"></script>
+    <script src="/assets/js/ajuda.js"></script>
+    <script src="/assets/js/reportar-problema.js"></script>
+</body>
+
+</html>
+

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova palavra-passe - Mini Passageiros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/login.css">
+    <link rel="stylesheet" href="/assets/css/recuperar-palavra-passe.css">
+</head>
+<body>
+    <a href="/" class="back-button" aria-label="Voltar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 16 18" fill="none" aria-hidden="true">
+            <path d="M0.330566 8.20566C-0.108887 8.64512 -0.108887 9.35879 0.330566 9.79824L5.95557 15.4232C6.39502 15.8627 7.10869 15.8627 7.54814 15.4232C7.9876 14.9838 7.9876 14.2701 7.54814 13.8307L3.83916 10.1252H14.6251C15.2474 10.1252 15.7501 9.62246 15.7501 9.0002C15.7501 8.37793 15.2474 7.8752 14.6251 7.8752H3.84268L7.54463 4.16973C7.98408 3.73027 7.98408 3.0166 7.54463 2.57715C7.10518 2.1377 6.3915 2.1377 5.95205 2.57715L0.327051 8.20215L0.330566 8.20566Z" fill="black"/>
+        </svg>
+    </a>
+    <div class="container">
+        <div class="logo">
+            <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+        </div>
+
+        <div class="login-card" id="redefinirCard" data-token="{{ token|e('html_attr') }}">
+            <div class="auth-icon-top auth-icon-top--shield" aria-hidden="true"></div>
+
+            {% if token_missing or token_invalid %}
+                <h1 class="welcome-title">Link inválido</h1>
+                <p class="welcome-subtitle">{% if token_invalid %}Este link já expirou ou foi substituído por um pedido mais recente.{% else %}Este link já não é válido ou está incompleto.{% endif %}</p>
+                <div class="login-role-alert login-role-alert--error" role="alert">
+                    <p class="login-role-alert__text">Pede um novo link de recuperação para continuar.</p>
+                </div>
+                <a href="/recuperar-palavra-passe" class="btn-primary auth-full-btn">Pedir novo link</a>
+            {% else %}
+                <h1 class="welcome-title">Nova palavra-passe</h1>
+                <p class="welcome-subtitle">Escolhe uma palavra-passe segura para a tua conta.</p>
+
+                <div class="login-role-alert login-role-alert--error" id="redefinirAlert" hidden role="alert">
+                    <p class="login-role-alert__text" id="redefinirAlertText"></p>
+                </div>
+
+                <div class="login-role-alert login-role-alert--success" id="redefinirSuccess" hidden role="status">
+                    <p class="login-role-alert__text">Palavra-passe atualizada com sucesso!</p>
+                </div>
+
+                <form class="login-form" id="redefinirForm">
+                    <input type="hidden" id="resetToken" value="{{ token|e('html_attr') }}">
+
+                    <div class="input-group">
+                        <label for="nova-senha">Cria a nova palavra-passe</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="nova-senha" name="nova-senha" class="form-input" autocomplete="new-password" minlength="8" required>
+                            <div class="input-icon eye-icon" data-target="nova-senha" role="button" tabindex="0" aria-label="Mostrar palavra-passe">
+                                {% include 'auth/_password_eye_icon.html.twig' with { clip_id: 'clip0_nova_senha' } %}
+                            </div>
+                        </div>
+                        <p class="auth-form-hint">Mínimo: 8+ caracteres com maiúscula, minúscula, número e símbolo.</p>
+                    </div>
+
+                    <div class="senha-strength-block" id="senhaStrengthBlock">
+                        <p class="senha-strength-title">Segurança da palavra-passe</p>
+                        <div class="senha-strength" aria-live="polite">
+                            <div class="senha-strength-bar" id="senha-strength-bar"></div>
+                        </div>
+                        <div class="senha-strength-meta">
+                            <p class="senha-strength-label" id="senha-strength-label">Nível: muito fraca</p>
+                            <span class="senha-strength-value" id="senha-strength-value">0%</span>
+                        </div>
+                        <ul class="senha-checklist" id="senha-checklist">
+                            <li id="regra-len">8+ caracteres</li>
+                            <li id="regra-upper">1 letra maiúscula</li>
+                            <li id="regra-lower">1 letra minúscula</li>
+                            <li id="regra-number">1 número</li>
+                            <li id="regra-symbol">1 símbolo (!@#$...)</li>
+                        </ul>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="confirmar-senha">Confirma a nova palavra-passe</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="confirmar-senha" name="confirmar-senha" class="form-input" autocomplete="new-password" minlength="8" required>
+                            <div class="input-icon eye-icon" data-target="confirmar-senha" role="button" tabindex="0" aria-label="Mostrar palavra-passe">
+                                {% include 'auth/_password_eye_icon.html.twig' with { clip_id: 'clip0_confirmar_senha' } %}
+                            </div>
+                        </div>
+                        <p class="senha-match-text" id="senha-match-text"></p>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="redefinirSubmit" disabled>
+                        <span>Guardar palavra-passe</span>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        <div class="footer">
+            <p class="footer-text">
+                Ao iniciar sessão, aceita os nossos
+                <a href="/termos" class="footer-link" target="_blank" rel="noopener">Termos de Uso</a>
+                e <br>
+                <a href="/privacidade" class="footer-link" target="_blank" rel="noopener">Política de Privacidade</a>
+            </p>
+        </div>
+    </div>
+
+    {% if not token_missing and not token_invalid %}
+    <script src="/assets/js/senha-strength.js?v=20260619"></script>
+    <script src="/assets/js/redefinir-palavra-passe.js?v=20260617"></script>
+    {% endif %}
+</body>
+</html>

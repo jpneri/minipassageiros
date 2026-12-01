@@ -1,0 +1,5 @@
+{% if tipoUsuario|default('aluno') == 'professor' %}
+{% include 'professores/meus-alunos.html.twig' %}
+{% else %}
+{% include 'professores/aluno-index.html.twig' %}
+{% endif %}

@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Os meus grupos - Mini Passageiros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/dash-skeleton.css">
+    <link rel="stylesheet" href="/assets/css/respostas.css">
+    <link rel="stylesheet" href="/assets/css/professores-meus-alunos.css">
+    <link rel="stylesheet" href="/assets/css/professores-aluno-perfil.css?v=20260609-rascunho">
+    <link rel="stylesheet" href="/assets/css/atividade-preview.css">
+    <link rel="stylesheet" href="/assets/css/professores-meus-grupos.css">
+    <link rel="stylesheet" href="/assets/css/disciplinas-chips.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    <noscript><style>#meus-grupos-page-skeleton{display:none!important}</style></noscript>
+</head>
+<body class="portal-professor professores-meus-grupos-page"{% if apiBearerToken is defined and apiBearerToken %} data-session-api-token="{{ apiBearerToken|e('html_attr') }}"{% endif %}>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <div class="main-content-wrapper">
+                <div class="main-content">
+                    <header class="main-header">
+                        <div class="header-logo">
+                            <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                        </div>
+                    </header>
+
+                    <div class="content-wrapper" id="painel-filtros-meus-grupos">
+                        <h2 class="section-title">Pesquisar</h2>
+                        <div class="search-container">
+                            <div class="input-wrapper">
+                                <i class="fas fa-search search-icon"></i>
+                                <input type="text" class="search-input" id="filtro-lateral-grupos" placeholder="Pesquisar grupo..." autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="filters-active" id="active-filters-grupos"></div>
+
+                        <h2 class="section-title">Refinar</h2>
+                        <div class="refine-options">
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="disciplina-grupos">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <path d="M5 18C5 18.5304 5.21071 19.0391 5.58579 19.4142C5.96086 19.7893 6.46957 20 7 20H19V4H7C6.46957 4 5.96086 4.21071 5.58579 4.58579C5.21071 4.96086 5 5.46957 5 6V18ZM5 18C5 17.4696 5.21071 16.9609 5.58579 16.5858C5.96086 16.2107 6.46957 16 7 16H19M9 8H15" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Disciplina</span>
+                                </div>
+                                <div class="refine-dropdown refine-dropdown--disciplina-grupos" aria-live="polite">
+                                    <p class="small text-muted px-2 py-2 mb-0" id="prof-grupos-refine-disc-placeholder">A carregar disciplinas…</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-clear" id="btn-limpar-filtros-grupos">Limpar Filtros</button>
+                            <button type="button" class="btn btn-apply" id="btn-aplicar-filtros-grupos">Aplicar Filtros</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="main-miolo">
+                    <div id="meus-grupos-page-skeleton" class="meus-grupos-page-skel" aria-busy="true" aria-label="A carregar Os Meus Grupos">
+                        <div class="meus-grupos-page-skel__wrap" aria-hidden="true">
+                            <div class="meus-grupos-page-skel__header">
+                                <div class="meus-grupos-page-skel__header-text">
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                </div>
+                                <span class="mp-dash-skel meus-grupos-page-skel__logo"></span>
+                            </div>
+
+                            <div class="meus-grupos-page-skel__grid">
+                                {% for sk in 1..7 %}
+                                <article class="mp-dash-skel-grupo-card" aria-hidden="true">
+                                    <div class="mp-dash-skel-grupo-card__top">
+                                        <span class="mp-dash-skel mp-dash-skel-grupo-card__icon"></span>
+                                        <div class="mp-dash-skel-grupo-card__text">
+                                            <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                            <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                        </div>
+                                    </div>
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel-grupo-card__meta"></span>
+                                    <span class="mp-dash-skel mp-dash-skel-grupo-card__btn"></span>
+                                </article>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="prof-meus-grupos-layout">
+                        <div class="miolo-header">
+                            <div class="header-content">
+                                <h1 class="page-title">Os Meus Grupos</h1>
+                                <p class="page-subtitle">Organize os seus alunos para atribuir<br />atividades com facilidade.</p>
+                            </div>
+                            <div class="miolo-header__actions">
+                                <button type="button" class="prof-grupos-btn-selecionar" id="btn-modo-selecao-grupos" aria-pressed="false" title="Selecionar vários grupos para eliminar em massa">
+                                    <i class="fas fa-list-check prof-grupos-btn-selecionar__icon" aria-hidden="true"></i>
+                                    <span class="prof-grupos-btn-selecionar__label">Selecionar grupos</span>
+                                </button>
+                                <div class="welcome-logo">
+                                    <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="prof-grupos-bulk-toolbar" id="prof-grupos-bulk-toolbar" hidden role="region" aria-label="Ações em massa de grupos">
+                            <div class="prof-grupos-bulk-toolbar__left">
+                                <label class="prof-grupos-bulk-toolbar__check-all">
+                                    <input type="checkbox" id="prof-grupos-bulk-check-all" />
+                                    <span>Selecionar todos</span>
+                                </label>
+                                <span class="prof-grupos-bulk-toolbar__sep" aria-hidden="true">·</span>
+                                <span class="prof-grupos-bulk-toolbar__count" id="prof-grupos-bulk-count" aria-live="polite">0 grupos selecionados</span>
+                            </div>
+                            <div class="prof-grupos-bulk-toolbar__right">
+                                <button type="button" class="prof-grupos-bulk-toolbar__btn-excluir" id="prof-grupos-bulk-excluir" disabled>
+                                    <i class="fas fa-trash" aria-hidden="true"></i>
+                                    <span>Eliminar <span id="prof-grupos-bulk-excluir-num">0</span></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="prof-grupos-bulk-feedback" id="prof-grupos-bulk-feedback" hidden role="status"></div>
+
+                        <div id="prof-grupos-load-error" class="alert alert-warning d-none" role="alert"></div>
+
+                        <div class="prof-grupos-grid" id="prof-grupos-grid" aria-busy="true"></div>
+
+                        <div class="pagination-container prof-meus-alunos-pagination" id="pagination-grupos" hidden>
+                            <button type="button" class="pagination-btn pagination-arrow" id="page-prev-grupos" aria-label="Página anterior"><i class="fas fa-chevron-left"></i></button>
+                            <div class="pagination-numbers" id="pagination-numbers-grupos"></div>
+                            <button type="button" class="pagination-btn pagination-arrow" id="page-next-grupos" aria-label="Próxima página"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade prof-grupo-modal-criar-root" id="modalCriarGrupo" tabindex="-1" aria-labelledby="modalCriarGrupoTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered prof-grupo-modal-criar__dialog">
+            <div class="modal-content prof-grupo-modal-criar">
+                <div class="prof-grupo-modal-criar__header">
+                    <div class="prof-grupo-modal-criar__identidade">
+                        <div class="prof-grupo-modal-criar__icon" aria-hidden="true">
+                            <img src="/assets/img/abelha.svg" alt="" width="26" height="26" />
+                        </div>
+                        <div class="prof-grupo-modal-criar__titles">
+                            <h2 class="prof-grupo-modal-criar__title" id="modalCriarGrupoTitulo">Criar novo grupo</h2>
+                            <p class="prof-grupo-modal-criar__sub">Define o nome do grupo; podes acrescentar alunos agora ou mais tarde.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close prof-grupo-modal-criar__close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body prof-grupo-modal-criar__body">
+                    <div class="prof-grupo-modal-criar__field">
+                        <label for="input-novo-grupo-nome" class="prof-grupo-modal-criar__label">Nome do grupo</label>
+                        <div class="input-group prof-grupo-modal-criar__input-group">
+                            <span class="input-group-text prof-grupo-modal-criar__input-addon" aria-hidden="true"><i class="fas fa-user-friends"></i></span>
+                            <input type="text" class="form-control prof-grupo-modal-criar__input" id="input-novo-grupo-nome" maxlength="48" placeholder="Digite o nome do grupo (máx. 48 caracteres)..." autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="prof-grupo-modal-criar__secao-alunos">
+                        <div class="prof-grupo-modal-criar__secao-head">
+                            <span class="prof-grupo-modal-criar__secao-label">Alunos no grupo (opcional)</span>
+                            <span class="prof-grupo-modal-criar__badge" id="modal-grupo-badge-selecionados" aria-live="polite">0 selecionados</span>
+                        </div>
+                        <div class="prof-grupo-modal-criar__search">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" class="form-control prof-grupo-modal-criar__search-input" id="modal-grupo-busca-aluno" placeholder="Buscar aluno..." autocomplete="off">
+                        </div>
+                        <div class="prof-grupo-modal-criar__filters" role="group" aria-label="Filtros da lista de alunos">
+                            <div class="prof-grupo-modal-criar__select-wrap">
+                                <label class="visually-hidden" for="modal-grupo-filtro-disciplina">Disciplina</label>
+                                <div class="input-group">
+                                    <span class="input-group-text prof-grupo-modal-criar__input-addon"><i class="fas fa-book" aria-hidden="true"></i></span>
+                                    <select class="form-select prof-grupo-modal-criar__select" id="modal-grupo-filtro-disciplina" aria-label="Filtrar por disciplina">
+                                        <option value="">Disciplina</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="prof-grupo-modal-criar__select-wrap">
+                                <label class="visually-hidden" for="modal-grupo-filtro-ano">Ano</label>
+                                <div class="input-group">
+                                    <span class="input-group-text prof-grupo-modal-criar__input-addon"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span>
+                                    <select class="form-select prof-grupo-modal-criar__select" id="modal-grupo-filtro-ano" aria-label="Filtrar por ano">
+                                        <option value="">Ano</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="prof-grupo-modal-criar__select-wrap prof-grupo-modal-criar__select-wrap--full">
+                                <label class="visually-hidden" for="modal-grupo-filtro-escola">Escola</label>
+                                <div class="input-group">
+                                    <span class="input-group-text prof-grupo-modal-criar__input-addon"><i class="fas fa-school" aria-hidden="true"></i></span>
+                                    <select class="form-select prof-grupo-modal-criar__select" id="modal-grupo-filtro-escola" aria-label="Filtrar por escola">
+                                        <option value="">Escola</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="prof-grupo-modal-criar__lista-wrap" id="modal-grupo-lista-scroll">
+                            <div class="prof-grupo-modal-criar__lista" id="modal-grupo-lista-alunos" role="group" aria-label="Lista de alunos"></div>
+                        </div>
+                    </div>
+
+                    <p class="prof-grupo-modal-criar__erro text-danger small mb-0 d-none" id="input-novo-grupo-erro"></p>
+                </div>
+                <div class="modal-footer prof-grupo-modal-criar__footer">
+                    <button type="button" class="btn btn-outline-secondary prof-grupo-modal-criar__btn-cancelar" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn prof-grupo-modal-criar__btn-confirmar" id="btn-confirmar-criar-grupo">
+                        Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: gerir atividades do grupo (layout alinhado ao «Atribuir atividade» no perfil do aluno) -->
+    {# Modal "Gerir atividades do grupo" — markup partilhado em
+       templates/professores/_modal_atribuir_atividade.html.twig.
+       Os IDs internos (prefix 'prof-meus-grupos-atribuir-') estão hardcoded no
+       IIFE deste ficheiro; manter coerência se forem alterados. #}
+    {% include 'professores/_modal_atribuir_atividade.html.twig' with {
+        modal_id: 'modalAtribuirAtividadeGrupoMeusGrupos',
+        titulo: 'Gerir atividades do grupo',
+        subtitulo: 'Seleciona as atividades e confirma para atribuir ao grupo.',
+        label_readonly: 'Nome do Grupo',
+        icone_readonly: 'fas fa-user-friends',
+        nome_readonly_html: '<span id="prof-meus-grupos-atribuir-nome-disp">—</span>',
+        prefix: 'prof-meus-grupos-atribuir'
+    } only %}
+
+    <!-- Modal: confirmação de exclusão em lote de grupos (reusa estética de prof-alert-modal) -->
+    <div class="modal fade prof-alert-modal" id="modalBulkExcluirGrupos" tabindex="-1" aria-labelledby="modalBulkExcluirGruposTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content prof-alert-modal__content">
+                <div class="prof-alert-modal__top" aria-hidden="true">
+                    <img class="prof-alert-modal__bee" src="/assets/img/abelha.svg" alt="" />
+                </div>
+                <div class="prof-alert-modal__bubble">
+                    <h5 class="prof-alert-modal__title" id="modalBulkExcluirGruposTitulo">Eliminar grupo?</h5>
+                    <p class="prof-alert-modal__desc" id="prof-bulk-excluir-desc">…</p>
+                </div>
+                <div class="prof-alert-modal__actions">
+                    <button type="button" class="btn prof-alert-modal__cancel" data-bs-dismiss="modal" id="prof-bulk-excluir-cancelar">Cancelar</button>
+                    <button type="button" class="btn prof-modal-atribuir__confirm" id="prof-bulk-excluir-confirmar">
+                        Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <script src="/assets/js/dash-refine-sidebar.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/home.js"></script>
+    <script src="/assets/js/mp-professor-nome.js"></script>
+    <script src="/assets/js/disciplinas-chips.js"></script>
+    <script src="/assets/js/atividade-display-meta.js"></script>
+    <script src="/assets/js/atividade-list-filter.js?v=20260609-rascunho"></script>
+    <script src="/assets/js/atividade-preview.js"></script>
+
+    {% include 'partials/atividade-preview-modal.html.twig' %}
+    <script>
+    (function () {
+        const MEUS_GRUPOS_PAGE_SKEL_MIN_MS = 320;
+        const MEUS_GRUPOS_PAGE_SKEL_FADE_MS = 480;
+        const meusGruposSkelStart = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
+        let meusGruposSkelHideScheduled = false;
+
+        function ocultarMeusGruposPageSkeletonComTransicao() {
+            const skel = document.getElementById('meus-grupos-page-skeleton');
+            if (!skel || skel.hidden) {
+                return;
+            }
+
+            const reduced = mpGruposPrefersReducedMotion();
+
+            function finalizar() {
+                skel.hidden = true;
+                skel.setAttribute('aria-hidden', 'true');
+                skel.removeAttribute('aria-busy');
+                skel.classList.remove('meus-grupos-page-skel--exiting');
+            }
+
+            if (reduced) {
+                finalizar();
+                return;
+            }
+
+            let done = false;
+            function once() {
+                if (done) return;
+                done = true;
+                finalizar();
+            }
+
+            requestAnimationFrame(function () {
+                skel.classList.add('meus-grupos-page-skel--exiting');
+            });
+
+            skel.addEventListener('transitionend', function onEnd(ev) {
+                if (ev.target !== skel || ev.propertyName !== 'opacity') {
+                    return;
+                }
+                skel.removeEventListener('transitionend', onEnd);
+                once();
+            });
+
+            window.setTimeout(once, MEUS_GRUPOS_PAGE_SKEL_FADE_MS);
+        }
+
+        function agendarOcultacaoMeusGruposPageSkeleton() {
+            if (meusGruposSkelHideScheduled) {
+                return;
+            }
+            meusGruposSkelHideScheduled = true;
+            const wait = Math.max(
+                0,
+                MEUS_GRUPOS_PAGE_SKEL_MIN_MS - ((typeof performance !== 'undefined' && performance.now) ? (performance.now() - meusGruposSkelStart) : 0)
+            );
+            window.setTimeout(ocultarMeusGruposPageSkeletonComTransicao, wait);
+        }
+
+        const DEBUG_GRUPOS_VISUAL = {{ debugGruposVisual|default(false) ? 'true' : 'false' }};
+        const pageSize = 8;
+        /** Mesmo mapa que /dash/minhas-atividades — cores em `respostas.css` (.disciplina-*) */
+        const disciplinaClasses = {
+            'Português': 'disciplina-portugues',
+            'Matemática': 'disciplina-matematica',
+            'Ciências Naturais': 'disciplina-ciencias',
+            'Ciências': 'disciplina-ciencias',
+            'História e Geografia': 'disciplina-historia',
+            'Inglês': 'disciplina-ingles',
+            'Educação Física': 'disciplina-fisica',
+            'Educação Visual': 'disciplina-visual',
+            'Educação Musical': 'disciplina-musical',
+            'Educação Tecnológica': 'disciplina-tecnologica',
+            'TIC': 'disciplina-tecnologica',
+            'Cidadania': 'disciplina-portugues',
+            'Filosofia': 'disciplina-visual',
+            'Economia': 'disciplina-historia',
+            'Física-Química': 'disciplina-ciencias',
+            'Geometria': 'disciplina-matematica',
+            'Grupo disciplinar de Ciências Naturais': 'disciplina-ciencias',
+            'Grupo disciplinar de História e Geografia': 'disciplina-historia'
+        };
+        let allGrupos = [];
+        let filtered = [];
+        let page = 1;
+
+        /** Estado do modo "Seleção múltipla" da grelha. */
+        let modoSelecaoAtivo = false;
+        let grupoIdsSelecionados = new Set();
+        /** Estado da 2ª etapa do modal de confirmação (force=1 quando há atividades atribuídas). */
+        let bulkExcluirForce = false;
+        let bulkExcluirIdsPendentes = [];
+        let bulkExcluirInFlight = false;
+        let bulkSucessosParciais = 0;
+        let bulkFeedbackTimer = null;
+
+        /** Estado do modal «Criar grupo» (lista de vinculados + seleção). */
+        let modalAlunosAll = [];
+        let modalRefinarAnos = [];
+        let modalRefinarDisciplinas = [];
+        let modalSelecionados = new Set();
+
+        /** Catálogo para o painel «Refinar» (eco do GET /grupos). */
+        let lateralRefinarDisciplinas = [];
+
+        function token() {
+            var body = document.body;
+            if (body && body.dataset && body.dataset.sessionApiToken) {
+                var s = String(body.dataset.sessionApiToken).trim();
+                if (s) return s;
+            }
+            return localStorage.getItem('mini_passageiros_api_key')
+                || sessionStorage.getItem('mini_passageiros_api_key')
+                || localStorage.getItem('token')
+                || sessionStorage.getItem('token')
+                || '';
+        }
+
+        function esc(s) {
+            const d = document.createElement('div');
+            d.textContent = s == null ? '' : String(s);
+            return d.innerHTML;
+        }
+
+        /** Ícone “turma / grupo” (sem matéria definida) — ardósia, alinhado ao cartão neutro. */
+        function iconSvgGrupoGeral() {
+            return '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">' +
+                '<circle cx="20" cy="20" r="18" fill="#e8eef5"/>' +
+                '<path d="M14 24c0-2.2 1.6-4 3.8-4h4.4c2.2 0 3.8 1.8 3.8 4v1H14v-1z" stroke="#475569" stroke-width="1.6" fill="none" stroke-linejoin="round"/>' +
+                '<circle cx="17.5" cy="15" r="2.2" fill="#475569"/>' +
+                '<circle cx="22.5" cy="15" r="2.2" fill="#475569"/>' +
+                '<path d="M23 12.5c0-1.4 1.1-2.5 2.5-2.5s2.5 1.1 2.5 2.5c0 .9-.4 1.6-1.1 2.1" stroke="#64748b" stroke-width="1.3" fill="none" stroke-linecap="round"/>' +
+                '</svg>';
+        }
+
+        /** Ícone “Atribuir atividade” — currentColor herda a cor do botão (matéria). */
+        function iconSvgAtribuirAtividadeBtn() {
+            return '<svg class="prof-grupo-card__btn-icon" width="18" height="18" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+                '<path d="M7.08333 1.96891L9.75 4.63558M8.75 10.3022H12.75M10.75 8.30225V12.3022M0.75 10.969H3.41667L10.4167 3.96895C10.5918 3.79386 10.7307 3.58599 10.8254 3.35721C10.9202 3.12844 10.969 2.88324 10.969 2.63562C10.969 2.388 10.9202 2.1428 10.8254 1.91402C10.7307 1.68525 10.5918 1.47738 10.4167 1.30228C10.2416 1.12719 10.0337 0.988296 9.80493 0.893534C9.57615 0.798773 9.33096 0.75 9.08333 0.75C8.83571 0.75 8.59051 0.798773 8.36174 0.893534C8.13297 0.988296 7.9251 1.12719 7.75 1.30228L0.75 8.30229V10.969Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '</svg>';
+        }
+
+        /** Gráfico circular (estilo modelo “Turma / disciplina”) — fatias com --grupo-accent. */
+        function iconSvgDisciplinaPie() {
+            return '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">' +
+                '<circle cx="20" cy="20" r="18" fill="var(--grupo-accent-soft, #dbeafe)"/>' +
+                '<path d="M20 20L20 9A11 11 0 0 1 29.53 25.5z" fill="var(--grupo-accent, #2563eb)" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round"/>' +
+                '<path d="M20 20L29.53 25.5A11 11 0 0 1 10.47 25.5z" fill="#1e40af" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round"/>' +
+                '<path d="M20 20L10.47 25.5A11 11 0 0 1 20 9z" fill="#ffffff" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round"/>' +
+                '</svg>';
+        }
+
+        /** Comparação estável de nome de disciplina (acentos → ASCII). */
+        function normDiscNomeCompare(s) {
+            return String(s || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        /**
+         * Ícones dedicados para matérias frequentes; resto usa ícones Font Awesome (já carregado na página).
+         */
+        function iconHtmlDisciplinaGrupo(disciplinaNome) {
+            var n = normDiscNomeCompare(disciplinaNome);
+            var src = '';
+            if (n.indexOf('matematica') !== -1) {
+                src = '/assets/img/calculadora.png';
+            } else if (n.indexOf('portugues') !== -1) {
+                src = '/assets/img/portugues.png';
+            } else if (n.indexOf('ciencias') !== -1 && n.indexOf('naturais') !== -1) {
+                src = '/assets/img/ciencias.png';
+            }
+            if (src) {
+                return '<img class="prof-grupo-card__disc-img" src="' + esc(src) + '" alt="" width="40" height="40" decoding="async" />';
+            }
+
+            // Font Awesome (6.4.0) — usa o mesmo círculo do card para cor/fundo.
+            // Preferir ícones "solid" genéricos e estáveis.
+            var fa = '';
+            if (n.indexOf('ingles') !== -1) {
+                fa = 'fa-language';
+            } else if (n.indexOf('historia') !== -1 || n.indexOf('geografia') !== -1) {
+                fa = 'fa-globe';
+            } else if (n.indexOf('educacao fisica') !== -1 || n.indexOf('ed fisica') !== -1) {
+                fa = 'fa-person-running';
+            } else if (n.indexOf('educacao visual') !== -1 || n.indexOf('artes') !== -1) {
+                fa = 'fa-palette';
+            } else if (n.indexOf('educacao tecnologica') !== -1 || n.indexOf('tic') !== -1 || n.indexOf('tecnolog') !== -1) {
+                fa = 'fa-microchip';
+            } else if (n.indexOf('educacao musical') !== -1 || n.indexOf('musical') !== -1 || n.indexOf('musica') !== -1) {
+                fa = 'fa-music';
+            } else if (n.indexOf('economia') !== -1) {
+                fa = 'fa-coins';
+            } else if (n.indexOf('filosofia') !== -1) {
+                fa = 'fa-lightbulb';
+            } else if (n.indexOf('fisica') !== -1 || n.indexOf('quimica') !== -1) {
+                fa = 'fa-flask';
+            }
+
+            if (fa) {
+                return '<i class="fa-solid ' + esc(fa) + '" aria-hidden="true" style="font-size: 22px; line-height: 1; color: currentColor;"></i>';
+            }
+
+            return iconSvgDisciplinaPie();
+        }
+
+        function sanitizeDisciplinaHex(c) {
+            var s = String(c || '').trim();
+            if (/^#[0-9a-fA-F]{6}$/.test(s) || /^#[0-9a-fA-F]{3}$/.test(s)) {
+                return s;
+            }
+            return '#6366f1';
+        }
+
+        function hexToSoftFill(hex) {
+            var h = sanitizeDisciplinaHex(hex);
+            if (h.length === 4) {
+                return 'rgba(99,102,241,0.14)';
+            }
+            var r = parseInt(h.slice(1, 3), 16);
+            var g = parseInt(h.slice(3, 5), 16);
+            var b = parseInt(h.slice(5, 7), 16);
+            if (isNaN(r) || isNaN(g) || isNaN(b)) {
+                return 'rgba(99,102,241,0.14)';
+            }
+            return 'rgba(' + r + ',' + g + ',' + b + ',0.16)';
+        }
+
+        function parseLista(body) {
+            const raw = body && body.data;
+            if (Array.isArray(raw)) return raw;
+            if (raw && Array.isArray(raw.grupos)) return raw.grupos;
+            return [];
+        }
+
+        function normalizeGrupo(g, idx) {
+            const id = parseInt(String(g.id != null ? g.id : 0), 10);
+            const n = parseInt(String(g.total_alunos != null ? g.total_alunos : 0), 10);
+            const dn = (g.disciplina_nome != null ? String(g.disciplina_nome) : '').trim();
+            const dc = (g.disciplina_cor != null ? String(g.disciplina_cor) : '').trim();
+            const rawDisc = Array.isArray(g.disciplinas) ? g.disciplinas : [];
+            const disciplinas = rawDisc.map(function (d) {
+                const nome = String(d && d.nome != null ? d.nome : '').trim();
+                const cor = String(d && d.cor != null ? d.cor : '').trim() || '#64748b';
+                return nome ? { nome: nome, cor: cor } : null;
+            }).filter(Boolean);
+            return {
+                id: id,
+                nome: (g.nome != null ? String(g.nome) : '').trim() || ('Grupo #' + id),
+                totalAlunos: isNaN(n) ? 0 : n,
+                disciplinaNome: dn,
+                disciplinaCor: dc,
+                hasDisciplina: dn !== '',
+                disciplinas: disciplinas
+            };
+        }
+
+        function updateGruposFilterTags() {
+            var c = document.getElementById('active-filters-grupos');
+            var p = document.getElementById('painel-filtros-meus-grupos');
+            if (!window.MpDashRefine || !c || !p) {
+                return;
+            }
+            window.MpDashRefine.renderFilterTags(c, p, { onAfterRemove: applyFilters });
+        }
+
+        function wireGruposDisciplineCheckboxes() {
+            var p = document.getElementById('painel-filtros-meus-grupos');
+            if (!p) {
+                return;
+            }
+            p.querySelectorAll('.filter-checkbox[data-category="disciplina-grupos"]').forEach(function (cb) {
+                cb.addEventListener('change', function () {
+                    updateGruposFilterTags();
+                });
+            });
+        }
+
+        function buildGruposRefineDisciplinas() {
+            var drop = document.querySelector('.refine-dropdown--disciplina-grupos');
+            if (!drop) return;
+            var rd = Array.isArray(lateralRefinarDisciplinas) ? lateralRefinarDisciplinas : [];
+            if (rd.length) {
+                drop.innerHTML = rd.map(function (x) {
+                    var n = (x && x.nome) ? String(x.nome) : '';
+                    if (!n) return '';
+                    return '<label class="filter-option"><input type="checkbox" value="' + esc(n) + '" class="filter-checkbox" data-category="disciplina-grupos"><span>' + esc(n) + '</span></label>';
+                }).filter(Boolean).join('');
+            } else {
+                drop.innerHTML = '<p class="small text-muted px-2 py-2 mb-0">Sem disciplinas no perfil para refinar. Usa a pesquisa por nome.</p>';
+            }
+            wireGruposDisciplineCheckboxes();
+            updateGruposFilterTags();
+        }
+
+        function seedDebugGruposVisual() {
+            const base = [
+                { id: 1, nome: 'Português', cor: '#0E4BA6' },
+                { id: 2, nome: 'Matemática', cor: '#16A34A' },
+                { id: 3, nome: 'História e Geografia', cor: '#E69C12' },
+                { id: 4, nome: 'Inglês', cor: '#05888F' },
+                { id: 5, nome: 'Educação Física', cor: '#AC21A0' },
+                { id: 6, nome: 'Ciências Naturais', cor: '#749200' },
+                { id: 7, nome: 'Educação Visual', cor: '#6B21A8' },
+                { id: 8, nome: 'Educação Tecnológica', cor: '#C04E01' },
+                { id: 9, nome: 'Educação Musical', cor: '#CD0808' },
+            ];
+
+            lateralRefinarDisciplinas = base.map(function (d) { return { id: d.id, nome: d.nome }; });
+            buildGruposRefineDisciplinas();
+
+            const fake = {
+                data: {
+                    grupos: base.map(function (d, idx) {
+                        return {
+                            id: 9000 + idx,
+                            nome: 'Grupo — ' + d.nome,
+                            total_alunos: 8 + (idx % 7),
+                            disciplina_nome: d.nome,
+                            disciplina_cor: d.cor,
+                            disciplinas: [{ nome: d.nome, cor: d.cor }],
+                        };
+                    }),
+                },
+                refinar_disciplinas: lateralRefinarDisciplinas,
+            };
+
+            const list = parseLista(fake);
+            allGrupos = (Array.isArray(list) ? list : []).map(normalizeGrupo);
+            filtered = allGrupos.slice();
+            page = 1;
+            applyFilters();
+        }
+
+        function alunoAnoRefinaMatch(anoAluno, sel) {
+            var a = String(anoAluno || '').trim();
+            var s = String(sel || '').trim();
+            if (!s) return true;
+            if (a === s) return true;
+            var na = a.replace(/\s+/g, ' ').toLowerCase();
+            var ns = s.replace(/\s+/g, ' ').toLowerCase();
+            if (na === ns) return true;
+            return na.indexOf(ns) !== -1 || ns.indexOf(na) !== -1;
+        }
+
+        // Normaliza variações conhecidas para o formato canónico "Nº ano"
+        // (sem ponto). Aceita: "5", "5a", "5o", "5º", "5°", "5º ano",
+        // "5.º ano", etc. Devolve a string original quando não casa.
+        function normalizeAnoLabel(v) {
+            var s = String(v || '').trim();
+            if (!s) return '';
+            var m = s.match(/^(\d{1,2})\s*\.?\s*[aoº°]?\s*(?:ano)?$/i);
+            if (m && m[1]) return m[1] + 'º ano';
+            return s;
+        }
+
+        function normalizeAlunoVinculo(r) {
+            var disc = Array.isArray(r.disciplinas) ? r.disciplinas : [];
+            return {
+                vinculoId: parseInt(String(r.id != null ? r.id : 0), 10) || 0,
+                alunoId: parseInt(String(r.aluno_id != null ? r.aluno_id : 0), 10) || 0,
+                nome: String(r.nome_completo != null ? r.nome_completo : '').trim() || '—',
+                escola: String(r.escola_nome != null ? r.escola_nome : '').trim() || '—',
+                ano: (r.ano_letivo_texto && String(r.ano_letivo_texto).trim()) ? normalizeAnoLabel(String(r.ano_letivo_texto).trim()) : '—',
+                disciplinas: disc
+            };
+        }
+
+        function updateBadgeSelecionados() {
+            var el = document.getElementById('modal-grupo-badge-selecionados');
+            if (!el) return;
+            var n = modalSelecionados.size;
+            el.textContent = n === 1 ? '1 selecionado' : (n + ' selecionados');
+        }
+
+        function fillSelectOptions(selectEl, firstLabel, values) {
+            if (!selectEl) return;
+            selectEl.innerHTML = '';
+            var o0 = document.createElement('option');
+            o0.value = '';
+            o0.textContent = firstLabel;
+            selectEl.appendChild(o0);
+            var seen = {};
+            values.forEach(function (v) {
+                var isObj = v && typeof v === 'object';
+                var value = isObj && v.value != null ? String(v.value).trim() : String(v || '').trim();
+                var label = isObj && v.label != null ? String(v.label).trim() : value;
+                if (!value || seen[value]) return;
+                seen[value] = true;
+                var o = document.createElement('option');
+                o.value = value;
+                o.textContent = label || value;
+                selectEl.appendChild(o);
+            });
+        }
+
+        function populateModalFilterSelects() {
+            // Disciplina: catálogo oficial do professor (com ID) para persistir no grupo.
+            var discVals = (Array.isArray(modalRefinarDisciplinas) ? modalRefinarDisciplinas : [])
+                .map(function (d) {
+                    var id = d && d.id != null ? parseInt(String(d.id), 10) : NaN;
+                    var nome = d && d.nome ? String(d.nome).trim() : '';
+                    /* id === 0 é válido (catálogo / perfil); não usar !id — em JS !0 é true. */
+                    if (!nome || Number.isNaN(id) || id < 0) return null;
+                    return { value: String(id), label: nome };
+                })
+                .filter(Boolean)
+                .sort(function (a, b) { return String(a.label).localeCompare(String(b.label), 'pt'); });
+            fillSelectOptions(document.getElementById('modal-grupo-filtro-disciplina'), 'Disciplina', discVals);
+
+            var anoSet = {};
+            modalRefinarAnos.forEach(function (x) {
+                var n = x && x.nome ? String(x.nome).trim() : '';
+                n = normalizeAnoLabel(n);
+                if (n) anoSet[n] = true;
+            });
+            modalAlunosAll.forEach(function (a) {
+                if (a.ano && String(a.ano).trim() && a.ano !== '—') anoSet[normalizeAnoLabel(String(a.ano).trim())] = true;
+            });
+            var anos = Object.keys(anoSet).sort(function (x, y) { return x.localeCompare(y, 'pt'); });
+            fillSelectOptions(document.getElementById('modal-grupo-filtro-ano'), 'Ano', anos);
+
+            var escSet = {};
+            modalAlunosAll.forEach(function (a) {
+                if (a.escola && a.escola !== '—') escSet[a.escola] = true;
+            });
+            var escolas = Object.keys(escSet).sort(function (x, y) { return x.localeCompare(y, 'pt'); });
+            fillSelectOptions(document.getElementById('modal-grupo-filtro-escola'), 'Escola', escolas);
+        }
+
+        function getModalFilteredAlunos() {
+            var buscaEl = document.getElementById('modal-grupo-busca-aluno');
+            var q = buscaEl ? String(buscaEl.value || '').trim().toLowerCase() : '';
+            var fd = (document.getElementById('modal-grupo-filtro-disciplina') || {}).value || '';
+            var fa = (document.getElementById('modal-grupo-filtro-ano') || {}).value || '';
+            var fe = (document.getElementById('modal-grupo-filtro-escola') || {}).value || '';
+            // Primeiro aplica filtros "universais" (pesquisa/ano/escola).
+            var base = modalAlunosAll.filter(function (a) {
+                if (q && String(a.nome || '').toLowerCase().indexOf(q) === -1) return false;
+                if (fa && !alunoAnoRefinaMatch(a.ano, fa)) return false;
+                if (fe && String(a.escola || '').trim() !== String(fe).trim()) return false;
+                return true;
+            });
+            // Filtro de disciplina: se a disciplina selecionada não tiver alunos, faz fallback para "todos".
+            if (!fd) {
+                return base;
+            }
+            // fd agora é ID da disciplina (catálogo do professor). Converter para nome para comparar com a lista do aluno (quando existir).
+            var fdId = parseInt(String(fd), 10) || 0;
+            var fdNome = '';
+            (Array.isArray(modalRefinarDisciplinas) ? modalRefinarDisciplinas : []).some(function (d) {
+                var id = d && d.id != null ? (parseInt(String(d.id), 10) || 0) : 0;
+                if (id === fdId) {
+                    fdNome = d && d.nome ? String(d.nome).trim() : '';
+                    return true;
+                }
+                return false;
+            });
+            if (!fdNome) {
+                return base;
+            }
+            var fdNorm = String(fdNome).trim().toLowerCase();
+            var hasAnyForDisc = base.some(function (a) {
+                return (a.disciplinas || []).some(function (d) {
+                    return String(d.nome || '').trim().toLowerCase() === fdNorm;
+                });
+            });
+            if (!hasAnyForDisc) {
+                return base;
+            }
+            return base.filter(function (a) {
+                return (a.disciplinas || []).some(function (d) {
+                    return String(d.nome || '').trim().toLowerCase() === fdNorm;
+                });
+            });
+        }
+
+        function renderModalListaAlunos() {
+            var wrap = document.getElementById('modal-grupo-lista-alunos');
+            if (!wrap) return;
+            if (modalAlunosAll.length === 0) {
+                wrap.innerHTML = '<p class="text-muted small px-3 py-4 mb-0 text-center">Não há alunos vinculados para mostrar. Vincula alunos na página <span class="fw-semibold">Meus alunos</span> primeiro.</p>';
+                return;
+            }
+            var rows = getModalFilteredAlunos();
+            if (rows.length === 0) {
+                wrap.innerHTML = '<p class="text-muted small px-3 py-4 mb-0 text-center">Nenhum aluno corresponde à pesquisa ou aos filtros.</p>';
+                return;
+            }
+            wrap.innerHTML = rows.map(function (a) {
+                var id = a.alunoId;
+                var checked = modalSelecionados.has(id) ? ' checked' : '';
+                var meta = esc(a.ano) + ' \u2022 ' + esc(a.escola);
+                return '<label class="prof-grupo-modal-criar__aluno">' +
+                    '<input type="checkbox" class="form-check-input prof-grupo-modal-criar__check" data-aluno-id="' + id + '"' + checked + ' />' +
+                    '<span class="prof-grupo-modal-criar__aluno-text">' +
+                    '<span class="prof-grupo-modal-criar__aluno-nome">' + esc(a.nome) + '</span>' +
+                    '<span class="prof-grupo-modal-criar__aluno-meta">' + meta + '</span></span></label>';
+            }).join('');
+        }
+
+        function fetchVinculosParaModal(onDone) {
+            var tk = token();
+            var lista = document.getElementById('modal-grupo-lista-alunos');
+            if (!tk) {
+                modalAlunosAll = [];
+                modalRefinarAnos = [];
+                modalRefinarDisciplinas = [];
+                if (lista) lista.innerHTML = '<p class="text-danger small px-3 py-3 mb-0">Sessão inválida. Volta a iniciar sessão.</p>';
+                if (onDone) onDone();
+                return;
+            }
+            // Alunos elegíveis: mesmo ano/ciclo (inclui alunos sem vínculo direto).
+            fetch(window.location.origin + '/api/v1/grupos/alunos-elegiveis', {
+                method: 'GET',
+                headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + tk }
+            }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            }).then(function (body) {
+                var raw = body && body.data;
+                var arr = Array.isArray(raw) ? raw : [];
+                modalAlunosAll = arr.map(normalizeAlunoVinculo).filter(function (a) { return a.alunoId > 0; });
+                modalRefinarAnos = Array.isArray(body.refinar_anos) ? body.refinar_anos : [];
+                modalRefinarDisciplinas = Array.isArray(body.refinar_disciplinas) ? body.refinar_disciplinas : [];
+                if (onDone) onDone();
+            }).catch(function () {
+                modalAlunosAll = [];
+                modalRefinarAnos = [];
+                modalRefinarDisciplinas = [];
+                if (lista) lista.innerHTML = '<p class="text-danger small px-3 py-3 mb-0">Não foi possível carregar os alunos.</p>';
+            });
+        }
+
+        function openModalCriarGrupo() {
+            var nomeEl = document.getElementById('input-novo-grupo-nome');
+            if (nomeEl) nomeEl.value = '';
+            var busca = document.getElementById('modal-grupo-busca-aluno');
+            if (busca) busca.value = '';
+            ['modal-grupo-filtro-disciplina', 'modal-grupo-filtro-ano', 'modal-grupo-filtro-escola'].forEach(function (id) {
+                var s = document.getElementById(id);
+                if (s) s.value = '';
+            });
+            var err = document.getElementById('input-novo-grupo-erro');
+            if (err) { err.textContent = ''; err.classList.add('d-none'); }
+            modalSelecionados = new Set();
+            updateBadgeSelecionados();
+            var lista = document.getElementById('modal-grupo-lista-alunos');
+            if (lista) lista.innerHTML = '<p class="text-muted small px-3 py-4 mb-0">A carregar alunos...</p>';
+            var m = document.getElementById('modalCriarGrupo');
+            if (m && window.bootstrap && window.bootstrap.Modal) {
+                window.bootstrap.Modal.getOrCreateInstance(m).show();
+            }
+            fetchVinculosParaModal(function () {
+                populateModalFilterSelects();
+                renderModalListaAlunos();
+                updateBadgeSelecionados();
+            });
+        }
+
+        function getSelectedDisciplinasPainelGrupos() {
+            var sel = [];
+            document.querySelectorAll('.refine-dropdown--disciplina-grupos .filter-checkbox[data-category="disciplina-grupos"]:checked').forEach(function (c) {
+                sel.push(c.value);
+            });
+            return sel;
+        }
+
+        /** Chave estável para comparar nomes de disciplina (checkbox vs API). */
+        function normalizeDiscNomeFiltro(s) {
+            return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        /** Disciplina para o filtro lateral: igual à badge do cartão (`disciplinaNome`), não à união de vínculos dos alunos. */
+        function grupoNormDiscSet(g) {
+            var s = {};
+            var dest = normalizeDiscNomeFiltro(g.disciplinaNome);
+            if (dest) {
+                s[dest] = true;
+            }
+            return s;
+        }
+
+        function grupoMatchesDisciplinasSelecionadas(g, discSel) {
+            if (!discSel.length) {
+                return true;
+            }
+            var set = grupoNormDiscSet(g);
+            return discSel.some(function (dnome) {
+                var k = normalizeDiscNomeFiltro(dnome);
+                return k && set[k];
+            });
+        }
+
+        function applyFilters() {
+            var lateral = (document.getElementById('filtro-lateral-grupos') || {}).value || '';
+            var q = String(lateral).trim().toLowerCase();
+            var discSel = getSelectedDisciplinasPainelGrupos();
+
+            filtered = allGrupos.filter(function (g) {
+                if (q && String(g.nome || '').toLowerCase().indexOf(q) === -1) {
+                    return false;
+                }
+                if (!grupoMatchesDisciplinasSelecionadas(g, discSel)) {
+                    return false;
+                }
+                return true;
+            });
+            page = 1;
+            renderGrid();
+        }
+
+        var debouncedApplyGrupos = (window.MpDashRefine && window.MpDashRefine.debounce)
+            ? window.MpDashRefine.debounce(applyFilters, 300)
+            : applyFilters;
+
+        function mpGruposPrefersReducedMotion() {
+            try {
+                return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('prof-grupos-grid');
+            const pag = document.getElementById('pagination-grupos');
+            const nums = document.getElementById('pagination-numbers-grupos');
+            if (!grid) return;
+
+            const total = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (page > totalPages) page = totalPages;
+            const start = (page - 1) * pageSize;
+            // Em modo seleção, mostrar TODOS os grupos filtrados (sem paginação) — facilita a seleção em massa.
+            const slice = modoSelecaoAtivo ? filtered.slice() : filtered.slice(start, start + pageSize);
+
+            const createCard = modoSelecaoAtivo
+                ? ''
+                : (DEBUG_GRUPOS_VISUAL
+                    ? ('<div class="prof-grupo-card prof-grupo-card--criar" aria-hidden="true" style="pointer-events:none; cursor: default;">' +
+'<span class="prof-grupo-card__criar-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 10V38M10 24H38" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+                        '<span class="prof-grupo-card__criar-text">Criar novo grupo</span>' +
+                        '</div>')
+                    : ('<button type="button" class="prof-grupo-card prof-grupo-card--criar" id="btn-card-criar-grupo">' +
+                        '<span class="prof-grupo-card__criar-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 10V38M10 24H38" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+                        '<span class="prof-grupo-card__criar-text">Criar novo grupo</span>' +
+                    '</button>'));
+
+            const cards = slice.map(function (g) {
+                const alunosTxt = g.totalAlunos === 1 ? '1 aluno' : (g.totalAlunos + ' alunos');
+                const themed = !!g.hasDisciplina;
+                const accent = themed ? sanitizeDisciplinaHex(g.disciplinaCor) : '';
+                const soft = themed ? hexToSoftFill(g.disciplinaCor) : '';
+                const isSelected = modoSelecaoAtivo && grupoIdsSelecionados.has(g.id);
+                const cardClass = (themed ? 'prof-grupo-card prof-grupo-card--themed' : 'prof-grupo-card prof-grupo-card--neutral')
+                    + (isSelected ? ' is-selected' : '');
+                const styleAttr = themed
+                    ? ' style="--grupo-accent:' + esc(accent) + ';--grupo-accent-soft:' + esc(soft) + '"'
+                    : '';
+                const tagText = themed ? g.disciplinaNome : 'Grupo geral';
+                const discCls = themed ? (disciplinaClasses[g.disciplinaNome] || 'disciplina-portugues') : '';
+                const tagClass = themed
+                    ? ('prof-grupo-card__tag disciplina-badge ' + discCls)
+                    : 'prof-grupo-card__tag';
+                const iconInner = themed ? iconHtmlDisciplinaGrupo(g.disciplinaNome) : iconSvgGrupoGeral();
+
+                const hrefGrupo = '/dash/meus-grupos/' + encodeURIComponent(String(g.id));
+                let navAttrs;
+                if (DEBUG_GRUPOS_VISUAL) {
+                    navAttrs = ' aria-label="Grupo ' + esc(g.nome) + '"';
+                } else if (modoSelecaoAtivo) {
+                    // Em modo seleção, o card vira "checkbox" — anuncia estado para leitores de tela.
+                    navAttrs = ' tabindex="0" role="checkbox" aria-checked="' + (isSelected ? 'true' : 'false') + '" data-grupo-id="' + esc(String(g.id)) + '" data-grupo-href="' + esc(hrefGrupo) + '" aria-label="' + esc(g.nome) + ', ' + (isSelected ? 'selecionado' : 'não selecionado') + '"';
+                } else {
+                    navAttrs = ' tabindex="0" role="link" data-grupo-id="' + esc(String(g.id)) + '" data-grupo-href="' + esc(hrefGrupo) + '" aria-label="Abrir grupo ' + esc(g.nome) + '"';
+                }
+                const metaHtml = '<div class="prof-grupo-card__meta"><img class="prof-grupo-card__meta-icon" src="/assets/img/alunos.svg" alt="" width="18" height="18" decoding="async" /> ' + esc(alunosTxt) + '</div>';
+                const btnAtribuir = DEBUG_GRUPOS_VISUAL
+                    ? ('<div class="prof-grupo-card__btn" aria-hidden="true">' +
+                        iconSvgAtribuirAtividadeBtn() +
+                        '<span class="prof-grupo-card__btn-label">Atribuir Atividade</span>' +
+                        '</div>')
+                    : ('<button type="button" class="prof-grupo-card__btn js-atribuir-atividade-grupo" data-grupo-id="' + esc(String(g.id)) + '" data-grupo-nome="' + esc(String(g.nome || '')) + '" title="Atribuir atividade" aria-label="Atribuir atividade">' +
+                        iconSvgAtribuirAtividadeBtn() +
+                        '<span class="prof-grupo-card__btn-label">Atribuir Atividade</span>' +
+                        '</button>');
+                const metaBlock = metaHtml + '<div class="prof-grupo-card__actions">' + btnAtribuir + '</div>';
+
+                const checkOverlay = '<span class="prof-grupo-card__sel-check' + (isSelected ? ' is-checked' : '') + '" aria-hidden="true"><i class="fas fa-check"></i></span>';
+
+                return '<article class="' + cardClass + '"' + navAttrs + styleAttr + '>' +
+                    checkOverlay +
+                    '<div class="prof-grupo-card__top">' +
+                        '<div class="prof-grupo-card__icon" aria-hidden="true">' + iconInner + '</div>' +
+                        '<div class="prof-grupo-card__head-text">' +
+                            '<h3 class="prof-grupo-card__title">' + esc(g.nome) + '</h3>' +
+                            '<span class="' + tagClass + '">' + esc(tagText) + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    metaBlock +
+                '</article>';
+            }).join('');
+
+            function mountGruposGrid() {
+                grid.innerHTML = createCard + cards;
+                grid.setAttribute('aria-busy', 'false');
+                agendarOcultacaoMeusGruposPageSkeleton();
+
+                if (!DEBUG_GRUPOS_VISUAL) {
+                    var btnCriar = document.getElementById('btn-card-criar-grupo');
+                    if (btnCriar) {
+                        btnCriar.addEventListener('click', function () {
+                            openModalCriarGrupo();
+                        });
+                    }
+                }
+
+                if (!DEBUG_GRUPOS_VISUAL) {
+                    var atribBtns = grid.querySelectorAll('button.js-atribuir-atividade-grupo[data-grupo-id]');
+                    atribBtns.forEach(function (btn) {
+                        btn.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            openModalAtribuirAtividadeGrupoFromCard(btn);
+                        });
+                    });
+                }
+
+                if (pag && nums) {
+                    if (modoSelecaoAtivo) {
+                        // Modo seleção: tudo numa página só, sem controles de paginação.
+                        pag.hidden = true;
+                        nums.innerHTML = '';
+                    } else if (totalPages <= 1) {
+                        // Regra real: manter a paginação visível mesmo com 1 página (referência consistente de layout).
+                        pag.hidden = false;
+                        nums.innerHTML = '';
+                        var only = document.createElement('button');
+                        only.type = 'button';
+                        only.className = 'pagination-btn pagination-number active';
+                        only.textContent = '1';
+                        only.disabled = true;
+                        nums.appendChild(only);
+                        var prevOnly = document.getElementById('page-prev-grupos');
+                        var nextOnly = document.getElementById('page-next-grupos');
+                        if (prevOnly) prevOnly.disabled = true;
+                        if (nextOnly) nextOnly.disabled = true;
+                    } else {
+                        pag.hidden = false;
+                        nums.innerHTML = '';
+                        for (var i = 1; i <= totalPages; i++) {
+                            var b = document.createElement('button');
+                            b.type = 'button';
+                            b.className = 'pagination-btn pagination-number' + (i === page ? ' active' : '');
+                            b.textContent = String(i);
+                            (function (pi) {
+                                b.addEventListener('click', function () { page = pi; renderGrid(); });
+                            })(i);
+                            nums.appendChild(b);
+                        }
+                        var prev = document.getElementById('page-prev-grupos');
+                        var next = document.getElementById('page-next-grupos');
+                        if (prev) prev.disabled = page <= 1;
+                        if (next) next.disabled = page >= totalPages;
+                    }
+                }
+
+                // Mantém a toolbar de seleção sincronizada com a página atual (checkbox "todos" + link "todos filtrados").
+                if (modoSelecaoAtivo && typeof atualizarToolbarBulk === 'function') {
+                    atualizarToolbarBulk();
+                }
+            }
+
+            if (mpGruposPrefersReducedMotion()) {
+                mountGruposGrid();
+            } else {
+                grid.classList.remove('prof-grupos-grid--reveal', 'prof-grupos-grid--reveal-active');
+                grid.classList.add('prof-grupos-grid--reveal');
+                mountGruposGrid();
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        grid.classList.add('prof-grupos-grid--reveal-active');
+                    });
+                });
+            }
+        }
+
+        function showGruposGridSkeleton() {
+            const grid = document.getElementById('prof-grupos-grid');
+            if (!grid) return;
+            grid.classList.remove('prof-grupos-grid--reveal', 'prof-grupos-grid--reveal-active');
+            grid.setAttribute('aria-busy', 'true');
+            var h = '';
+            var s;
+            for (s = 0; s < 12; s++) {
+                h += '<article class="mp-dash-skel-grupo-card" aria-hidden="true">' +
+                    '<div class="mp-dash-skel-grupo-card__top">' +
+                    '<span class="mp-dash-skel mp-dash-skel-grupo-card__icon"></span>' +
+                    '<div class="mp-dash-skel-grupo-card__text">' +
+                    '<span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>' +
+                    '<span class="mp-dash-skel mp-dash-skel--pill"></span></div></div>' +
+                    '<span class="mp-dash-skel mp-dash-skel--line mp-dash-skel-grupo-card__meta"></span>' +
+                    '<span class="mp-dash-skel mp-dash-skel-grupo-card__btn"></span>' +
+                    '</article>';
+            }
+            grid.innerHTML = h;
+            const pag = document.getElementById('pagination-grupos');
+            if (pag) pag.hidden = true;
+        }
+
+        function loadGrupos() {
+            const t = token();
+            const errEl = document.getElementById('prof-grupos-load-error');
+            if (DEBUG_GRUPOS_VISUAL) {
+                if (errEl) {
+                    errEl.classList.add('d-none');
+                }
+                showGruposGridSkeleton();
+                seedDebugGruposVisual();
+                return;
+            }
+            if (!t) {
+                if (errEl) {
+                    errEl.textContent = 'Sessão sem token. Inicia sessão novamente para ver os grupos.';
+                    errEl.classList.remove('d-none');
+                }
+                allGrupos = [];
+                filtered = [];
+                lateralRefinarDisciplinas = [];
+                buildGruposRefineDisciplinas();
+                renderGrid();
+                return;
+            }
+            showGruposGridSkeleton();
+            fetch(window.location.origin + '/api/v1/grupos', {
+                method: 'GET',
+                headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+            }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            }).then(function (body) {
+                if (errEl) errEl.classList.add('d-none');
+                lateralRefinarDisciplinas = Array.isArray(body && body.refinar_disciplinas) ? body.refinar_disciplinas : [];
+                buildGruposRefineDisciplinas();
+                const list = parseLista(body);
+                allGrupos = (Array.isArray(list) ? list : []).map(normalizeGrupo);
+                filtered = allGrupos.slice();
+                applyFilters();
+            }).catch(function () {
+                allGrupos = [];
+                filtered = [];
+                lateralRefinarDisciplinas = [];
+                buildGruposRefineDisciplinas();
+                if (errEl) {
+                    errEl.textContent = 'Não foi possível carregar os grupos. Tenta atualizar a página.';
+                    errEl.classList.remove('d-none');
+                }
+                renderGrid();
+            });
+        }
+
+        function wireGrupoCardNav() {
+            if (DEBUG_GRUPOS_VISUAL) {
+                return;
+            }
+            const grid = document.getElementById('prof-grupos-grid');
+            if (!grid || grid.getAttribute('data-grupo-nav') === '1') {
+                return;
+            }
+            grid.setAttribute('data-grupo-nav', '1');
+            grid.addEventListener('click', function (e) {
+                const card = e.target.closest('article.prof-grupo-card[data-grupo-href]');
+                if (!card) {
+                    return;
+                }
+                if (e.target.closest('a')) {
+                    return;
+                }
+                // Modo seleção: clique alterna seleção em vez de navegar.
+                if (modoSelecaoAtivo) {
+                    if (e.target.closest('.js-atribuir-atividade-grupo')) {
+                        return;
+                    }
+                    e.preventDefault();
+                    const gid = parseInt(String(card.getAttribute('data-grupo-id') || '0'), 10);
+                    if (gid > 0) {
+                        toggleSelecaoGrupo(gid);
+                    }
+                    return;
+                }
+                const href = card.getAttribute('data-grupo-href');
+                if (href) {
+                    window.location.href = href;
+                }
+            });
+            grid.addEventListener('keydown', function (e) {
+                if (e.key !== 'Enter' && e.key !== ' ') {
+                    return;
+                }
+                const card = e.target.closest('article.prof-grupo-card[data-grupo-href]');
+                if (!card) {
+                    return;
+                }
+                e.preventDefault();
+                if (modoSelecaoAtivo) {
+                    const gid = parseInt(String(card.getAttribute('data-grupo-id') || '0'), 10);
+                    if (gid > 0) {
+                        toggleSelecaoGrupo(gid);
+                    }
+                    return;
+                }
+                const href = card.getAttribute('data-grupo-href');
+                if (href) {
+                    window.location.href = href;
+                }
+            });
+        }
+
+        function wireFilters() {
+            if (window.MpDashRefine) {
+                window.MpDashRefine.initToggles();
+                window.MpDashRefine.initCloseOnOutsideClick();
+            }
+
+            document.getElementById('btn-aplicar-filtros-grupos') && document.getElementById('btn-aplicar-filtros-grupos').addEventListener('click', applyFilters);
+            var inpLateral = document.getElementById('filtro-lateral-grupos');
+            if (inpLateral) {
+                inpLateral.addEventListener('input', debouncedApplyGrupos);
+            }
+            document.getElementById('btn-limpar-filtros-grupos') && document.getElementById('btn-limpar-filtros-grupos').addEventListener('click', function () {
+                var i = document.getElementById('filtro-lateral-grupos');
+                if (i) i.value = '';
+                document.querySelectorAll('.refine-dropdown--disciplina-grupos .filter-checkbox').forEach(function (c) {
+                    c.checked = false;
+                });
+                filtered = allGrupos.slice();
+                page = 1;
+                updateGruposFilterTags();
+                renderGrid();
+            });
+            var prev = document.getElementById('page-prev-grupos');
+            var next = document.getElementById('page-next-grupos');
+            if (prev) prev.addEventListener('click', function () { if (page > 1) { page--; renderGrid(); } });
+            if (next) next.addEventListener('click', function () {
+                var tp = Math.max(1, Math.ceil(filtered.length / pageSize));
+                if (page < tp) { page++; renderGrid(); }
+            });
+
+            var scrollLista = document.getElementById('modal-grupo-lista-scroll');
+            if (scrollLista) {
+                scrollLista.addEventListener('change', function (e) {
+                    var t = e.target;
+                    if (!t || t.type !== 'checkbox' || !t.classList.contains('prof-grupo-modal-criar__check')) return;
+                    var id = parseInt(String(t.getAttribute('data-aluno-id') || '0'), 10);
+                    if (!id) return;
+                    if (t.checked) modalSelecionados.add(id);
+                    else modalSelecionados.delete(id);
+                    updateBadgeSelecionados();
+                });
+            }
+            var buscaAl = document.getElementById('modal-grupo-busca-aluno');
+            if (buscaAl) buscaAl.addEventListener('input', function () { renderModalListaAlunos(); });
+            ['modal-grupo-filtro-disciplina', 'modal-grupo-filtro-ano', 'modal-grupo-filtro-escola'].forEach(function (id) {
+                var s = document.getElementById(id);
+                if (s) s.addEventListener('change', function () { renderModalListaAlunos(); });
+            });
+
+            var criarGrupoInFlight = false;
+            var btnCriarGrupoConfirmar = document.getElementById('btn-confirmar-criar-grupo');
+            btnCriarGrupoConfirmar && btnCriarGrupoConfirmar.addEventListener('click', function () {
+                if (criarGrupoInFlight) {
+                    return;
+                }
+                var nomeEl = document.getElementById('input-novo-grupo-nome');
+                var err = document.getElementById('input-novo-grupo-erro');
+                var nome = nomeEl ? String(nomeEl.value || '').trim() : '';
+                if (!nome) {
+                    if (err) { err.textContent = 'Indica um nome para o grupo.'; err.classList.remove('d-none'); }
+                    return;
+                }
+                if (nome.length > 48) {
+                    if (err) { err.textContent = 'O nome do grupo não pode exceder 48 caracteres.'; err.classList.remove('d-none'); }
+                    return;
+                }
+                var fd = document.getElementById('modal-grupo-filtro-disciplina');
+                if (!fd || !String(fd.value || '').trim()) {
+                    if (err) { err.textContent = 'Escolhe uma disciplina no filtro antes de confirmar.'; err.classList.remove('d-none'); }
+                    return;
+                }
+                var alunoIds = Array.from(modalSelecionados).filter(function (id) { return id > 0; });
+                if (err) err.classList.add('d-none');
+                var disciplinaId = 0;
+                try {
+                    disciplinaId = fd && fd.value != null ? (parseInt(String(fd.value), 10) || 0) : 0;
+                } catch (e) {
+                    disciplinaId = 0;
+                }
+                criarGrupoInFlight = true;
+                if (btnCriarGrupoConfirmar) {
+                    btnCriarGrupoConfirmar.disabled = true;
+                    btnCriarGrupoConfirmar.textContent = 'A criar…';
+                }
+                var tk = token();
+                fetch(window.location.origin + '/api/v1/grupos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': 'Bearer ' + tk },
+                    body: JSON.stringify({ nome: nome, alunos: alunoIds, disciplina_id: disciplinaId })
+                }).then(function (res) {
+                    return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+                }).then(function (x) {
+                    if (!x.ok || !x.body || x.body.success !== true) {
+                        var msg = (x.body && x.body.message) ? x.body.message : 'Não foi possível criar o grupo.';
+                        if (err) { err.textContent = msg; err.classList.remove('d-none'); }
+                        return;
+                    }
+                    var m = document.getElementById('modalCriarGrupo');
+                    if (m && window.bootstrap && window.bootstrap.Modal) {
+                        window.bootstrap.Modal.getOrCreateInstance(m).hide();
+                    }
+                    loadGrupos();
+                }).catch(function () {
+                    if (err) { err.textContent = 'Erro de rede. Tenta de novo.'; err.classList.remove('d-none'); }
+                }).finally(function () {
+                    criarGrupoInFlight = false;
+                    if (btnCriarGrupoConfirmar) {
+                        btnCriarGrupoConfirmar.disabled = false;
+                        btnCriarGrupoConfirmar.innerHTML = 'Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>';
+                    }
+                });
+            });
+        }
+
+        // ----------------------------
+        // Modal: atribuir atividades ao grupo (nesta página)
+        // ----------------------------
+
+        var mgModalEl = document.getElementById('modalAtribuirAtividadeGrupoMeusGrupos');
+        var mgNomeDispEl = document.getElementById('prof-meus-grupos-atribuir-nome-disp');
+        var mgListEl = document.getElementById('prof-meus-grupos-atribuir-list');
+        var mgBuscaEl = document.getElementById('prof-meus-grupos-atribuir-busca');
+        var mgCountEl = document.getElementById('prof-meus-grupos-atribuir-count');
+        var mgConfirmarEl = document.getElementById('prof-meus-grupos-atribuir-confirmar');
+        var mgFeedbackEl = document.getElementById('prof-meus-grupos-atribuir-feedback');
+        var mgDdDiscBtn = document.getElementById('prof-meus-grupos-atribuir-dd-disciplina-btn');
+        var mgDdAnoBtn = document.getElementById('prof-meus-grupos-atribuir-dd-ano-btn');
+        var mgDdTemaBtn = document.getElementById('prof-meus-grupos-atribuir-dd-tema-btn');
+        var mgDdProfBtn = document.getElementById('prof-meus-grupos-atribuir-dd-professor-btn');
+        var mgDdDiscMenu = document.getElementById('prof-meus-grupos-atribuir-dd-disciplina-menu');
+        var mgDdAnoMenu = document.getElementById('prof-meus-grupos-atribuir-dd-ano-menu');
+        var mgDdTemaMenu = document.getElementById('prof-meus-grupos-atribuir-dd-tema-menu');
+        var mgDdProfMenu = document.getElementById('prof-meus-grupos-atribuir-dd-professor-menu');
+
+        var mgCurrentGrupoId = 0;
+        var mgAtividadesRaw = null;
+        var mgAtividadesDetails = {};
+        var mgOcultasRascunho = 0; // Fase D.1 (Jun 2026): contador para hint do modal
+        var mgSelectedIds = new Set();
+        var mgAtribuidaIds = new Set();
+        var mgFiltroDisc = '';
+        var mgFiltroAno = '';
+        var mgFiltroTema = '';
+        var mgFiltroProf = '';
+
+        function mgSetFeedback(type, msg) {
+            if (!mgFeedbackEl) return;
+            mgFeedbackEl.classList.remove('d-none', 'alert-success', 'alert-danger', 'alert-warning');
+            mgFeedbackEl.classList.add(type === 'success' ? 'alert-success' : (type === 'warning' ? 'alert-warning' : 'alert-danger'));
+            mgFeedbackEl.textContent = msg;
+        }
+
+        function mgClearFeedback() {
+            if (!mgFeedbackEl) return;
+            mgFeedbackEl.classList.add('d-none');
+            mgFeedbackEl.textContent = '';
+        }
+
+        function mgUpdateSelectedCount() {
+            if (mgCountEl) mgCountEl.textContent = String(mgSelectedIds.size);
+            if (mgConfirmarEl) mgConfirmarEl.disabled = mgSelectedIds.size === 0;
+        }
+
+        function mgUniqPush(map, key, label) {
+            var k = String(key || '').trim();
+            if (!k) return;
+            if (!map[k]) map[k] = label;
+        }
+
+        function mgSetDdLabel(btn, placeholder, val) {
+            if (!btn) return;
+            var span = btn.querySelector('.prof-modal-atribuir__dd-label');
+            if (!span) return;
+            span.textContent = val ? String(val) : placeholder;
+            btn.classList.toggle('prof-modal-atribuir__dd-btn--active', !!val);
+        }
+
+        function mgFillDdMenu(menuEl, placeholder, values) {
+            if (!menuEl) return;
+            var keys = Object.keys(values || {}).sort();
+            var html = '<li><button class="dropdown-item" type="button" data-value="">' + esc(placeholder) + '</button></li>';
+            html += keys.map(function (k) {
+                return '<li><button class="dropdown-item" type="button" data-value="' + esc(k) + '">' + esc(values[k]) + '</button></li>';
+            }).join('');
+            menuEl.innerHTML = html;
+        }
+
+        /* Delegado a MpAtividadeMeta (assets/js/atividade-display-meta.js):
+           constrói "ano · tema · prof" e omite o tema quando coincide com o
+           nome de qualquer disciplina associada (evita duplicação visual com
+           o chip de disciplina já mostrado no card). */
+        function mgActivityMeta(det) {
+            if (window.MpAtividadeMeta) return window.MpAtividadeMeta.format(det);
+            var parts = [];
+            if (det && det.ano_letivo_nome) parts.push(det.ano_letivo_nome);
+            if (det && det.tema) parts.push(det.tema);
+            if (det && det.professor_nome) parts.push(mpRotuloProfessorPainel(det.professor_nome));
+            return parts.join(' • ');
+        }
+
+        function mgGetDetail(id) {
+            var k = String(id);
+            return mgAtividadesDetails[k] || null;
+        }
+
+        function mgRenderList() {
+            if (!mgListEl) return;
+            mgClearFeedback();
+            if (window.MpAtividadeListFilter) {
+                window.MpAtividadeListFilter.actualizarHintRascunho('prof-meus-grupos-atribuir', mgOcultasRascunho);
+            }
+            var base = Array.isArray(mgAtividadesRaw) ? mgAtividadesRaw : [];
+            var q = mgBuscaEl ? String(mgBuscaEl.value || '').trim().toLowerCase() : '';
+            var rows = base.filter(function (a) {
+                var id = a && a.id != null ? String(a.id) : '';
+                if (id && mgAtribuidaIds.has(id)) return false;
+                var det = mgGetDetail(id);
+                var titulo = (det && det.titulo) || a.titulo || '';
+                if (q && String(titulo).toLowerCase().indexOf(q) === -1) return false;
+                /* Item 6 Fase 1: filtro de disciplina aceita qualquer disciplina associada. */
+                if (mgFiltroDisc) {
+                    var listaDiscsMg = (det && Array.isArray(det.disciplinas) && det.disciplinas.length)
+                        ? det.disciplinas.map(function (d) { return String(d && d.nome || ''); })
+                        : (det && det.disciplina_nome ? [String(det.disciplina_nome)] : []);
+                    if (listaDiscsMg.indexOf(mgFiltroDisc) === -1) return false;
+                }
+                if (mgFiltroAno && (!det || String(det.ano_letivo_nome || '') !== mgFiltroAno)) return false;
+                if (mgFiltroTema && (!det || String(det.tema || '') !== mgFiltroTema)) return false;
+                if (mgFiltroProf && (!det || String(det.professor_nome || '') !== mgFiltroProf)) return false;
+                return true;
+            });
+
+            if (rows.length === 0) {
+                mgListEl.innerHTML =
+                    '<div class="prof-modal-atribuir__empty">' +
+                        '<div class="prof-modal-atribuir__empty-icon" aria-hidden="true"><i class="fas fa-search"></i></div>' +
+                        '<div class="prof-modal-atribuir__empty-title">Nenhuma atividade encontrada</div>' +
+                        '<div class="prof-modal-atribuir__empty-sub">Já atribuíste todas as tuas atividades a este grupo ou os filtros estão demasiado restritos.</div>' +
+                    '</div>';
+                return;
+            }
+
+            mgListEl.innerHTML = rows.slice(0, 60).map(function (a) {
+                var id = a && a.id != null ? String(a.id) : '';
+                var det = mgGetDetail(id) || a;
+                var titulo = det.titulo || a.titulo || 'Atividade';
+                var meta = mgActivityMeta(det);
+                var checked = mgSelectedIds.has(id) ? ' checked' : '';
+                var discId = (det && det.disciplina_id != null) ? det.disciplina_id
+                           : (a && a.disciplina_id != null ? a.disciplina_id : 0);
+                var eyeHtml = (window.MpAtividadePreview)
+                    ? window.MpAtividadePreview.renderEyeButton(id, discId, titulo, { visibleOn: 'hover' })
+                    : '';
+                /* Item 6 Fase 1: chips de disciplinas (multi-disciplina). */
+                var chipsHtmlMg = '';
+                if (window.MpDisciplinasChips) {
+                    var listaMg = (Array.isArray(det && det.disciplinas) && det.disciplinas.length)
+                        ? det.disciplinas
+                        : (det && det.disciplina_nome ? [{ id: 0, nome: det.disciplina_nome }] : []);
+                    chipsHtmlMg = window.MpDisciplinasChips.renderHtml(listaMg);
+                }
+                return '<label class="prof-modal-atribuir__item" role="listitem">' +
+                    '<input class="form-check-input prof-modal-atribuir__check" type="checkbox" data-atividade-id="' + esc(id) + '"' + checked + ' />' +
+                    '<div class="prof-modal-atribuir__item-body">' +
+                        '<div class="prof-modal-atribuir__item-title">' + esc(titulo) + '</div>' +
+                        (chipsHtmlMg ? '<div class="prof-modal-atribuir__item-disciplinas">' + chipsHtmlMg + '</div>' : '') +
+                        '<div class="prof-modal-atribuir__item-meta">' + esc(meta) + '</div>' +
+                    '</div>' +
+                    eyeHtml +
+                '</label>';
+            }).join('');
+
+            mgWireOlhoButtons();
+        }
+
+        function mgWireOlhoButtons() {
+            if (!mgListEl || !window.MpAtividadePreview) return;
+            window.MpAtividadePreview.wireEyeButtons(mgListEl, {
+                headerTitle: 'Pré-visualizar atividade',
+                headerSubtitle: 'Vê como esta atividade aparece antes de a atribuir aos grupos.',
+                getAtividade: function (atvId) {
+                    return mgGetDetail(String(atvId)) || null;
+                },
+                buildHref: function (id, did) {
+                    return (id > 0 && did > 0) ? ('/dash/atividades/detalhes/' + did + '/' + id) : '';
+                },
+                footerLabel: function (id) {
+                    return mgSelectedIds.has(String(id)) ? 'Remover da seleção' : 'Selecionar para atribuir';
+                },
+                footerIcon: function (id) {
+                    return mgSelectedIds.has(String(id)) ? 'fas fa-minus' : 'fas fa-plus';
+                },
+                footerClass: function (id) {
+                    return mgSelectedIds.has(String(id)) ? 'is-remover' : '';
+                },
+                onSelect: function (atvId) {
+                    var key = String(atvId);
+                    var cb = mgListEl.querySelector('input[type="checkbox"][data-atividade-id="' + key + '"]');
+                    if (mgSelectedIds.has(key)) {
+                        mgSelectedIds.delete(key);
+                        if (cb) cb.checked = false;
+                    } else {
+                        mgSelectedIds.add(key);
+                        if (cb) cb.checked = true;
+                    }
+                    mgUpdateSelectedCount();
+                }
+            });
+        }
+
+        function mgLoadMinhas() {
+            if (!mgListEl) return Promise.resolve();
+            mgListEl.innerHTML = '<div class="p-3 text-muted small">A carregar atividades…</div>';
+            var t = token();
+            return fetch(window.location.origin + '/api/v1/atividades/minhas', {
+                headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+            }).then(function (res) {
+                if (!res.ok) throw new Error('fetch');
+                return res.json();
+            }).then(function (body) {
+                var data = (body && body.data) ? body.data : null;
+                var list = (data && Array.isArray(data.atividades)) ? data.atividades : data;
+                var raw = Array.isArray(list) ? list : [];
+                // Fase D.1 do plano "Rascunho real end-to-end" (Jun 2026).
+                if (window.MpAtividadeListFilter) {
+                    mgOcultasRascunho = window.MpAtividadeListFilter.contarRascunho(raw);
+                    mgAtividadesRaw = window.MpAtividadeListFilter.excluirRascunho(raw);
+                } else {
+                    mgOcultasRascunho = 0;
+                    mgAtividadesRaw = raw;
+                }
+            }).catch(function () {
+                mgAtividadesRaw = [];
+                mgOcultasRascunho = 0;
+            });
+        }
+
+        function mgLoadDetailsFirstN(n) {
+            var base = Array.isArray(mgAtividadesRaw) ? mgAtividadesRaw : [];
+            var ids = base.slice(0, n).map(function (a) { return a && a.id != null ? String(a.id) : ''; }).filter(Boolean);
+            var t = token();
+            return Promise.all(ids.map(function (id) {
+                if (mgAtividadesDetails[id]) return Promise.resolve();
+                return fetch(window.location.origin + '/api/v1/atividades/' + encodeURIComponent(id), {
+                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+                }).then(function (res) {
+                    if (!res.ok) return null;
+                    return res.json();
+                }).then(function (body) {
+                    if (body && body.data) mgAtividadesDetails[id] = body.data;
+                    return null;
+                }).catch(function () { return null; });
+            })).then(function () { return null; });
+        }
+
+        function mgLoadAtribuidasForGrupo() {
+            mgAtribuidaIds = new Set();
+            var t = token();
+            return fetch(window.location.origin + '/api/v1/atribuicoes/enviadas?limit=300', {
+                headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+            }).then(function (res) {
+                if (!res.ok) throw new Error('fetch');
+                return res.json();
+            }).then(function (body) {
+                var data = (body && body.data) ? body.data : null;
+                var list = (data && Array.isArray(data.atribuicoes)) ? data.atribuicoes : (Array.isArray(data) ? data : []);
+                (Array.isArray(list) ? list : []).forEach(function (x) {
+                    var gId = x && x.grupo_id != null ? (parseInt(String(x.grupo_id), 10) || 0) : 0;
+                    var atividadeId = x && x.atividade_id != null ? String(x.atividade_id) : '';
+                    if (gId === mgCurrentGrupoId && atividadeId) mgAtribuidaIds.add(atividadeId);
+                });
+                return null;
+            }).catch(function () {
+                mgAtribuidaIds = new Set();
+                return null;
+            });
+        }
+
+        function mgBuildFilters() {
+            var discs = {};
+            var anos = {};
+            var temas = {};
+            var profs = {};
+            Object.keys(mgAtividadesDetails).forEach(function (id) {
+                var d = mgAtividadesDetails[id];
+                if (!d) return;
+                /* Item 6 Fase 1: dropdown lista TODAS as disciplinas da atividade. */
+                if (Array.isArray(d.disciplinas) && d.disciplinas.length) {
+                    d.disciplinas.forEach(function (dd) {
+                        if (dd && dd.nome) mgUniqPush(discs, dd.nome, dd.nome);
+                    });
+                } else if (d.disciplina_nome) {
+                    mgUniqPush(discs, d.disciplina_nome, d.disciplina_nome);
+                }
+                mgUniqPush(anos, d.ano_letivo_nome, d.ano_letivo_nome);
+                mgUniqPush(temas, d.tema, d.tema);
+                mgUniqPush(profs, d.professor_nome, d.professor_nome);
+            });
+            mgFillDdMenu(mgDdDiscMenu, 'Disciplina', discs);
+            mgFillDdMenu(mgDdAnoMenu, 'Ano', anos);
+            mgFillDdMenu(mgDdTemaMenu, 'Tema', temas);
+            mgFillDdMenu(mgDdProfMenu, 'Professor', profs);
+            mgSetDdLabel(mgDdDiscBtn, 'Disciplina', mgFiltroDisc);
+            mgSetDdLabel(mgDdAnoBtn, 'Ano', mgFiltroAno);
+            mgSetDdLabel(mgDdTemaBtn, 'Tema', mgFiltroTema);
+            mgSetDdLabel(mgDdProfBtn, 'Professor', mgFiltroProf);
+        }
+
+        function mgEnsureLoaded() {
+            if (mgAtividadesRaw !== null) {
+                mgRenderList();
+                return Promise.resolve();
+            }
+            mgSelectedIds = new Set();
+            mgAtribuidaIds = new Set();
+            mgUpdateSelectedCount();
+            mgClearFeedback();
+            return mgLoadMinhas().then(function () {
+                return mgLoadDetailsFirstN(40);
+            }).then(function () {
+                return mgLoadAtribuidasForGrupo();
+            }).then(function () {
+                mgBuildFilters();
+                mgRenderList();
+            });
+        }
+
+        function mgBindDd(menuEl, kind) {
+            if (!menuEl) return;
+            menuEl.addEventListener('click', function (e) {
+                var btn = e.target && e.target.closest ? e.target.closest('button.dropdown-item[data-value]') : null;
+                if (!btn) return;
+                var v = btn.getAttribute('data-value') || '';
+                if (kind === 'disc') mgFiltroDisc = v;
+                if (kind === 'ano') mgFiltroAno = v;
+                if (kind === 'tema') mgFiltroTema = v;
+                if (kind === 'prof') mgFiltroProf = v;
+                mgSetDdLabel(mgDdDiscBtn, 'Disciplina', mgFiltroDisc);
+                mgSetDdLabel(mgDdAnoBtn, 'Ano', mgFiltroAno);
+                mgSetDdLabel(mgDdTemaBtn, 'Tema', mgFiltroTema);
+                mgSetDdLabel(mgDdProfBtn, 'Professor', mgFiltroProf);
+                mgRenderList();
+            });
+        }
+
+        mgBindDd(mgDdDiscMenu, 'disc');
+        mgBindDd(mgDdAnoMenu, 'ano');
+        mgBindDd(mgDdTemaMenu, 'tema');
+        mgBindDd(mgDdProfMenu, 'prof');
+
+        if (mgBuscaEl) mgBuscaEl.addEventListener('input', function () { mgRenderList(); });
+
+        if (mgListEl) {
+            mgListEl.addEventListener('change', function (e) {
+                var cb = e.target && e.target.closest ? e.target.closest('input[type="checkbox"][data-atividade-id]') : null;
+                if (!cb) return;
+                var id = cb.getAttribute('data-atividade-id');
+                if (!id) return;
+                if (cb.checked) mgSelectedIds.add(String(id));
+                else mgSelectedIds.delete(String(id));
+                mgUpdateSelectedCount();
+            });
+        }
+
+        function openModalAtribuirAtividadeGrupoFromCard(btn) {
+            if (!btn) return;
+            var id = parseInt(String(btn.getAttribute('data-grupo-id') || '0'), 10) || 0;
+            var nome = String(btn.getAttribute('data-grupo-nome') || '').trim();
+            if (!id) return;
+            mgCurrentGrupoId = id;
+            if (mgNomeDispEl) mgNomeDispEl.textContent = nome || '—';
+            mgFiltroDisc = '';
+            mgFiltroAno = '';
+            mgFiltroTema = '';
+            mgFiltroProf = '';
+            mgSelectedIds = new Set();
+            mgUpdateSelectedCount();
+            mgClearFeedback();
+            if (mgModalEl && window.bootstrap && window.bootstrap.Modal) {
+                window.bootstrap.Modal.getOrCreateInstance(mgModalEl).show();
+            }
+        }
+
+        if (mgModalEl) {
+            mgModalEl.addEventListener('shown.bs.modal', function () {
+                mgEnsureLoaded();
+                if (mgBuscaEl) mgBuscaEl.focus();
+            });
+        }
+
+        if (mgConfirmarEl) {
+            mgConfirmarEl.addEventListener('click', function () {
+                mgClearFeedback();
+                if (mgSelectedIds.size === 0 || !mgCurrentGrupoId) return;
+                mgConfirmarEl.disabled = true;
+                mgConfirmarEl.textContent = 'Atribuindo…';
+                var t = token();
+                var ids = Array.from(mgSelectedIds);
+                var ok = 0;
+                var fail = 0;
+
+                function postOne(id) {
+                    return fetch(window.location.origin + '/api/v1/atribuicoes', {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+                        body: JSON.stringify({ atividade_id: parseInt(id, 10), grupo_id: mgCurrentGrupoId })
+                    }).then(function (res) {
+                        if (!res.ok) throw new Error('fail');
+                        ok++;
+                        return null;
+                    }).catch(function () {
+                        fail++;
+                        return null;
+                    });
+                }
+
+                ids.reduce(function (p, id) {
+                    return p.then(function () { return postOne(id); });
+                }, Promise.resolve()).then(function () {
+                    mgConfirmarEl.disabled = false;
+                    mgConfirmarEl.innerHTML = 'Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>';
+                    if (fail === 0) {
+                        mgSetFeedback('success', 'Atividades atribuídas com sucesso!');
+                    } else if (ok > 0) {
+                        mgSetFeedback('warning', 'Algumas atividades foram atribuídas, mas houve falhas em ' + fail + ' item(s).');
+                    } else {
+                        mgSetFeedback('error', 'Não foi possível atribuir as atividades selecionadas.');
+                    }
+                    // força refresh da lista para remover as recém atribuídas
+                    mgAtividadesRaw = null;
+                    mgAtividadesDetails = {};
+                    mgSelectedIds = new Set();
+                    mgEnsureLoaded();
+                });
+            });
+        }
+
+        // ----------------------------
+        // Modo "Seleção múltipla" — entrada, toggle, toolbar, exclusão em lote.
+        // ----------------------------
+
+        function atualizarBtnModoSelecao() {
+            const btn = document.getElementById('btn-modo-selecao-grupos');
+            if (!btn) return;
+            btn.setAttribute('aria-pressed', modoSelecaoAtivo ? 'true' : 'false');
+            const label = btn.querySelector('.prof-grupos-btn-selecionar__label');
+            const icon = btn.querySelector('.prof-grupos-btn-selecionar__icon');
+            if (modoSelecaoAtivo) {
+                if (label) label.textContent = 'Cancelar seleção';
+                if (icon) icon.className = 'fas fa-xmark prof-grupos-btn-selecionar__icon';
+                btn.setAttribute('title', 'Sair do modo de seleção');
+            } else {
+                if (label) label.textContent = 'Selecionar grupos';
+                if (icon) icon.className = 'fas fa-list-check prof-grupos-btn-selecionar__icon';
+                btn.setAttribute('title', 'Selecionar vários grupos para eliminar em massa');
+            }
+        }
+
+        function getGridGroupIds() {
+            return filtered.map(function (g) { return g.id; });
+        }
+
+        function getCurrentPageGroupIds() {
+            // Em modo seleção, todos os grupos filtrados são considerados "visíveis" (sem paginação).
+            if (modoSelecaoAtivo) {
+                return getGridGroupIds();
+            }
+            const total = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            const p = Math.min(Math.max(1, page), totalPages);
+            const start = (p - 1) * pageSize;
+            return filtered.slice(start, start + pageSize).map(function (g) { return g.id; });
+        }
+
+        function atualizarToolbarBulk() {
+            const toolbar = document.getElementById('prof-grupos-bulk-toolbar');
+            const countEl = document.getElementById('prof-grupos-bulk-count');
+            const btnExcluir = document.getElementById('prof-grupos-bulk-excluir');
+            const numEl = document.getElementById('prof-grupos-bulk-excluir-num');
+            const checkAll = document.getElementById('prof-grupos-bulk-check-all');
+            if (!toolbar) return;
+
+            const n = grupoIdsSelecionados.size;
+            if (countEl) {
+                countEl.textContent = n === 1 ? '1 grupo selecionado' : (n + ' grupos selecionados');
+            }
+            if (numEl) numEl.textContent = String(n);
+            if (btnExcluir) btnExcluir.disabled = n === 0;
+
+            if (checkAll) {
+                // Como no modo seleção mostramos todos os filtrados sem paginar, o "Selecionar todos"
+                // cobre TODOS os grupos filtrados de uma vez.
+                const visibleIds = getCurrentPageGroupIds();
+                const allSelected = visibleIds.length > 0 && visibleIds.every(function (id) { return grupoIdsSelecionados.has(id); });
+                const someSelected = visibleIds.some(function (id) { return grupoIdsSelecionados.has(id); });
+                checkAll.checked = allSelected;
+                checkAll.indeterminate = !allSelected && someSelected;
+            }
+        }
+
+        function entrarModoSelecao() {
+            if (modoSelecaoAtivo) return;
+            modoSelecaoAtivo = true;
+            grupoIdsSelecionados = new Set();
+            document.body.classList.add('prof-grupos-modo-selecao');
+            const toolbar = document.getElementById('prof-grupos-bulk-toolbar');
+            if (toolbar) toolbar.hidden = false;
+            atualizarBtnModoSelecao();
+            renderGrid();
+            atualizarToolbarBulk();
+            wireStickyToolbar();
+            limparFeedbackBulk(true);
+        }
+
+        function sairModoSelecao(options) {
+            const opts = options || {};
+            if (!modoSelecaoAtivo) return;
+            modoSelecaoAtivo = false;
+            grupoIdsSelecionados = new Set();
+            document.body.classList.remove('prof-grupos-modo-selecao');
+            const toolbar = document.getElementById('prof-grupos-bulk-toolbar');
+            if (toolbar) {
+                toolbar.hidden = true;
+                toolbar.classList.remove('is-sticky');
+            }
+            atualizarBtnModoSelecao();
+            renderGrid();
+            // Devolver foco ao botão de entrada (a menos que outro elemento esteja em foco propositadamente).
+            if (!opts.skipFocus) {
+                const btn = document.getElementById('btn-modo-selecao-grupos');
+                if (btn) btn.focus();
+            }
+        }
+
+        function updateCardVisualSelecao(id) {
+            const grid = document.getElementById('prof-grupos-grid');
+            if (!grid) return;
+            const card = grid.querySelector('article.prof-grupo-card[data-grupo-id="' + String(id) + '"]');
+            if (!card) return;
+            const isSel = grupoIdsSelecionados.has(id);
+            card.classList.toggle('is-selected', isSel);
+            const check = card.querySelector('.prof-grupo-card__sel-check');
+            if (check) check.classList.toggle('is-checked', isSel);
+            // Atualiza aria-checked e aria-label (estado anunciado para leitores de tela)
+            card.setAttribute('aria-checked', isSel ? 'true' : 'false');
+            const grupo = allGrupos.find(function (g) { return g.id === id; });
+            const nome = grupo ? grupo.nome : '';
+            card.setAttribute('aria-label', nome + ', ' + (isSel ? 'selecionado' : 'não selecionado'));
+        }
+
+        function toggleSelecaoGrupo(id) {
+            if (!modoSelecaoAtivo) return;
+            if (grupoIdsSelecionados.has(id)) {
+                grupoIdsSelecionados.delete(id);
+            } else {
+                grupoIdsSelecionados.add(id);
+            }
+            updateCardVisualSelecao(id);
+            atualizarToolbarBulk();
+        }
+
+        function selecionarTodosNaPagina(checked) {
+            const pageIds = getCurrentPageGroupIds();
+            if (checked) {
+                pageIds.forEach(function (id) { grupoIdsSelecionados.add(id); });
+            } else {
+                pageIds.forEach(function (id) { grupoIdsSelecionados.delete(id); });
+            }
+            pageIds.forEach(function (id) { updateCardVisualSelecao(id); });
+            atualizarToolbarBulk();
+        }
+
+        function selecionarTodosFiltrados() {
+            getGridGroupIds().forEach(function (id) { grupoIdsSelecionados.add(id); });
+            // Re-render página atual para refletir, pois alguns IDs podem estar fora da página visível.
+            const pageIds = getCurrentPageGroupIds();
+            pageIds.forEach(function (id) { updateCardVisualSelecao(id); });
+            atualizarToolbarBulk();
+        }
+
+        function wireStickyToolbar() {
+            const toolbar = document.getElementById('prof-grupos-bulk-toolbar');
+            if (!toolbar || toolbar.getAttribute('data-sticky-wired') === '1') return;
+            toolbar.setAttribute('data-sticky-wired', '1');
+            // Cria sentinel logo acima da toolbar: quando sai do viewport, ativa is-sticky.
+            let sentinel = document.getElementById('prof-grupos-bulk-toolbar-sentinel');
+            if (!sentinel) {
+                sentinel = document.createElement('div');
+                sentinel.id = 'prof-grupos-bulk-toolbar-sentinel';
+                sentinel.style.cssText = 'position:relative;width:100%;height:1px;pointer-events:none;';
+                sentinel.setAttribute('aria-hidden', 'true');
+                toolbar.parentNode.insertBefore(sentinel, toolbar);
+            }
+            if (!('IntersectionObserver' in window)) return;
+            const observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (toolbar.hidden) {
+                        toolbar.classList.remove('is-sticky');
+                        return;
+                    }
+                    toolbar.classList.toggle('is-sticky', !entry.isIntersecting);
+                });
+            }, { threshold: 0, rootMargin: '0px 0px 0px 0px' });
+            observer.observe(sentinel);
+        }
+
+        // ----------------------------
+        // Modal de confirmação + exclusão em lote
+        // ----------------------------
+
+        let bulkModalInstance = null;
+        function getBulkModalInstance() {
+            if (bulkModalInstance) return bulkModalInstance;
+            const el = document.getElementById('modalBulkExcluirGrupos');
+            if (!el || !window.bootstrap || !window.bootstrap.Modal) return null;
+            bulkModalInstance = window.bootstrap.Modal.getOrCreateInstance(el);
+            return bulkModalInstance;
+        }
+
+        function resetBulkConfirmUi() {
+            const btn = document.getElementById('prof-bulk-excluir-confirmar');
+            const cancel = document.getElementById('prof-bulk-excluir-cancelar');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = 'Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>';
+            }
+            if (cancel) cancel.disabled = false;
+        }
+
+        function abrirModalConfirmacaoBulk() {
+            if (!modoSelecaoAtivo || grupoIdsSelecionados.size === 0) return;
+            const ids = Array.from(grupoIdsSelecionados);
+            bulkExcluirForce = false;
+            bulkExcluirIdsPendentes = ids.slice();
+            bulkSucessosParciais = 0;
+            const tituloEl = document.getElementById('modalBulkExcluirGruposTitulo');
+            const descEl = document.getElementById('prof-bulk-excluir-desc');
+            if (ids.length === 1) {
+                const grupo = allGrupos.find(function (g) { return g.id === ids[0]; });
+                const nome = grupo ? grupo.nome : 'este grupo';
+                if (tituloEl) tituloEl.textContent = 'Eliminar grupo?';
+                if (descEl) descEl.textContent = 'Vais eliminar o grupo «' + nome + '». Esta ação é irreversível.';
+            } else {
+                if (tituloEl) tituloEl.textContent = 'Eliminar ' + ids.length + ' grupos?';
+                if (descEl) descEl.textContent = 'Os ' + ids.length + ' grupos selecionados serão permanentemente eliminados. Esta ação é irreversível.';
+            }
+            resetBulkConfirmUi();
+            const modal = getBulkModalInstance();
+            if (modal) modal.show();
+        }
+
+        function abrirModalConfirmacaoForce(idsComAtividades) {
+            bulkExcluirForce = true;
+            bulkExcluirIdsPendentes = idsComAtividades.slice();
+            const tituloEl = document.getElementById('modalBulkExcluirGruposTitulo');
+            const descEl = document.getElementById('prof-bulk-excluir-desc');
+            if (tituloEl) tituloEl.textContent = 'Há atividades atribuídas';
+            if (descEl) {
+                if (idsComAtividades.length === 1) {
+                    descEl.textContent = '1 destes grupos tem atividades atribuídas aos alunos. Queres desvincular as atividades e eliminar mesmo assim?';
+                } else {
+                    descEl.textContent = idsComAtividades.length + ' destes grupos têm atividades atribuídas aos alunos. Queres desvincular as atividades e eliminar mesmo assim?';
+                }
+            }
+            resetBulkConfirmUi();
+            const modal = getBulkModalInstance();
+            if (modal) modal.show();
+        }
+
+        function executarExclusaoBulk() {
+            if (bulkExcluirInFlight) return;
+            const ids = bulkExcluirIdsPendentes.slice();
+            if (ids.length === 0) {
+                const modal = getBulkModalInstance();
+                if (modal) modal.hide();
+                return;
+            }
+            const tk = token();
+            if (!tk) {
+                const descEl = document.getElementById('prof-bulk-excluir-desc');
+                if (descEl) descEl.textContent = 'Sessão inválida. Inicia sessão novamente.';
+                return;
+            }
+            bulkExcluirInFlight = true;
+            const confirmBtn = document.getElementById('prof-bulk-excluir-confirmar');
+            const cancelBtn = document.getElementById('prof-bulk-excluir-cancelar');
+            if (confirmBtn) {
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = 'A eliminar…';
+            }
+            if (cancelBtn) cancelBtn.disabled = true;
+
+            const useForce = bulkExcluirForce === true;
+            const promises = ids.map(function (id) {
+                const url = window.location.origin + '/api/v1/grupos/' + encodeURIComponent(String(id)) + (useForce ? '?force=1' : '');
+                return fetch(url, {
+                    method: 'DELETE',
+                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + tk }
+                }).then(function (res) {
+                    return res.json().then(function (body) {
+                        return { id: id, status: res.status, ok: res.ok, body: body };
+                    }).catch(function () {
+                        return { id: id, status: res.status, ok: res.ok, body: null };
+                    });
+                }).catch(function () {
+                    return { id: id, status: 0, ok: false, body: null, networkError: true };
+                });
+            });
+
+            Promise.all(promises).then(function (results) {
+                bulkExcluirInFlight = false;
+                tratarRespostasBulk(results, useForce);
+            });
+        }
+
+        function tratarRespostasBulk(results, eraForce) {
+            const sucessos = results.filter(function (r) { return r.ok; }).map(function (r) { return r.id; });
+            const comAtividades = results.filter(function (r) {
+                if (r.ok) return false;
+                if (eraForce) return false; // já foi com force; não pedir novamente
+                if (r.status === 400 && r.body && typeof r.body.message === 'string') {
+                    return r.body.message.toLowerCase().indexOf('atividades atribu') !== -1;
+                }
+                return false;
+            }).map(function (r) { return r.id; });
+            const outrasFalhas = results.filter(function (r) {
+                if (r.ok) return false;
+                if (comAtividades.indexOf(r.id) !== -1) return false;
+                return true;
+            }).map(function (r) { return r.id; });
+
+            // Remove imediatamente do Set quem foi excluído com sucesso.
+            sucessos.forEach(function (id) { grupoIdsSelecionados.delete(id); });
+            bulkSucessosParciais += sucessos.length;
+
+            if (comAtividades.length > 0) {
+                // 2ª etapa: pedir confirmação para forçar.
+                abrirModalConfirmacaoForce(comAtividades);
+                return;
+            }
+
+            // Fechar modal e mostrar feedback final.
+            const modal = getBulkModalInstance();
+            if (modal) modal.hide();
+            resetBulkConfirmUi();
+
+            const totalTentados = results.length;
+            const ok = sucessos.length;
+            const fail = outrasFalhas.length;
+
+            // Total acumulado de sucessos (1ª + 2ª etapa). bulkSucessosParciais já foi incrementado acima.
+            const sucessosTotais = bulkSucessosParciais;
+
+            if (fail === 0 && sucessosTotais > 0) {
+                const msg = sucessosTotais === 1 ? '1 grupo eliminado com sucesso.' : (sucessosTotais + ' grupos eliminados com sucesso.');
+                mostrarFeedbackBulk('success', msg);
+            } else if (sucessosTotais > 0 && fail > 0) {
+                mostrarFeedbackBulk('warning', sucessosTotais + ' eliminado(s), ' + fail + ' com falha. Tenta novamente.');
+            } else if (sucessosTotais === 0 && fail > 0) {
+                mostrarFeedbackBulk('error', 'Não foi possível eliminar os grupos selecionados.');
+            }
+
+            bulkExcluirForce = false;
+            bulkExcluirIdsPendentes = [];
+            bulkSucessosParciais = 0;
+
+            // Sair do modo seleção e recarregar a grelha do backend.
+            sairModoSelecao({ skipFocus: true });
+            loadGrupos();
+        }
+
+        function limparFeedbackBulk(immediate) {
+            const el = document.getElementById('prof-grupos-bulk-feedback');
+            if (!el) return;
+            if (bulkFeedbackTimer) {
+                clearTimeout(bulkFeedbackTimer);
+                bulkFeedbackTimer = null;
+            }
+            if (immediate) {
+                el.hidden = true;
+                el.classList.remove('is-fading', 'prof-grupos-bulk-feedback--warning', 'prof-grupos-bulk-feedback--error');
+                el.textContent = '';
+            }
+        }
+
+        function mostrarFeedbackBulk(tipo, mensagem) {
+            const el = document.getElementById('prof-grupos-bulk-feedback');
+            if (!el) return;
+            limparFeedbackBulk(true);
+            el.textContent = mensagem;
+            el.classList.remove('prof-grupos-bulk-feedback--warning', 'prof-grupos-bulk-feedback--error', 'is-fading');
+            if (tipo === 'warning') {
+                el.classList.add('prof-grupos-bulk-feedback--warning');
+            } else if (tipo === 'error') {
+                el.classList.add('prof-grupos-bulk-feedback--error');
+            }
+            el.hidden = false;
+            bulkFeedbackTimer = window.setTimeout(function () {
+                el.classList.add('is-fading');
+                bulkFeedbackTimer = window.setTimeout(function () {
+                    el.hidden = true;
+                    el.classList.remove('is-fading');
+                    el.textContent = '';
+                    bulkFeedbackTimer = null;
+                }, 450);
+            }, 4000);
+        }
+
+        // ----------------------------
+        // Wire-up do modo seleção + atalhos de teclado
+        // ----------------------------
+
+        function wireModoSelecao() {
+            const btnToggle = document.getElementById('btn-modo-selecao-grupos');
+            if (btnToggle) {
+                btnToggle.addEventListener('click', function () {
+                    if (modoSelecaoAtivo) {
+                        sairModoSelecao();
+                    } else {
+                        entrarModoSelecao();
+                    }
+                });
+            }
+
+            const checkAll = document.getElementById('prof-grupos-bulk-check-all');
+            if (checkAll) {
+                checkAll.addEventListener('change', function (e) {
+                    selecionarTodosNaPagina(e.target.checked);
+                });
+            }
+
+            const btnExcluir = document.getElementById('prof-grupos-bulk-excluir');
+            if (btnExcluir) {
+                btnExcluir.addEventListener('click', function () {
+                    abrirModalConfirmacaoBulk();
+                });
+            }
+
+            const btnConfirmar = document.getElementById('prof-bulk-excluir-confirmar');
+            if (btnConfirmar) {
+                btnConfirmar.addEventListener('click', executarExclusaoBulk);
+            }
+
+            const modalEl = document.getElementById('modalBulkExcluirGrupos');
+            if (modalEl) {
+                modalEl.addEventListener('hidden.bs.modal', function () {
+                    resetBulkConfirmUi();
+                    // Se o utilizador cancelou a 2ª etapa (force) após sucessos parciais,
+                    // precisamos refletir as exclusões já feitas no servidor.
+                    if (bulkExcluirForce && bulkSucessosParciais > 0) {
+                        const n = bulkSucessosParciais;
+                        const msg = n === 1
+                            ? '1 grupo eliminado. Os restantes foram mantidos.'
+                            : (n + ' grupos eliminados. Os restantes foram mantidos.');
+                        mostrarFeedbackBulk('success', msg);
+                        bulkExcluirForce = false;
+                        bulkSucessosParciais = 0;
+                        bulkExcluirIdsPendentes = [];
+                        sairModoSelecao({ skipFocus: true });
+                        loadGrupos();
+                    }
+                });
+            }
+
+            // Atalhos de teclado globais (Esc / Ctrl+A / Delete).
+            document.addEventListener('keydown', function (e) {
+                if (!modoSelecaoAtivo) return;
+
+                // Ignorar atalhos quando o foco está num input/textarea/select editável.
+                const target = e.target;
+                const tag = target && target.tagName ? String(target.tagName).toLowerCase() : '';
+                const isEditable = tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable);
+
+                // Esc: sair do modo seleção (a menos que o modal Bootstrap esteja aberto — ele trata o seu próprio Esc).
+                if (e.key === 'Escape') {
+                    const anyModalOpen = document.querySelector('.modal.show');
+                    if (!anyModalOpen) {
+                        e.preventDefault();
+                        sairModoSelecao();
+                    }
+                    return;
+                }
+
+                // Ctrl/Cmd + A: selecionar todos da página atual.
+                if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
+                    if (isEditable) return;
+                    e.preventDefault();
+                    selecionarTodosNaPagina(true);
+                    return;
+                }
+
+                // Delete / Backspace: abrir confirmação de exclusão (se houver seleção).
+                if (e.key === 'Delete' || e.key === 'Backspace') {
+                    if (isEditable) return;
+                    if (grupoIdsSelecionados.size === 0) return;
+                    const anyModalOpen = document.querySelector('.modal.show');
+                    if (anyModalOpen) return;
+                    e.preventDefault();
+                    abrirModalConfirmacaoBulk();
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            wireGrupoCardNav();
+            wireFilters();
+            wireModoSelecao();
+            loadGrupos();
+        });
+    })();
+    </script>
+</body>
+</html>

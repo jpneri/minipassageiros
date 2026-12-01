@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações - Mini Passageiros</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/dash-skeleton.css">
+    <link rel="stylesheet" href="/assets/css/configuracoes.css">
+    <link rel="stylesheet" href="/assets/css/ajuda-suporte.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    <noscript><style>#configuracoes-page-skeleton{display:none!important}</style></noscript>
+</head>
+
+<body>
+    <div id="configuracoes-app" class="d-none" aria-hidden="true" data-api-base="{{ apiBaseUrl|default('')|e('html_attr') }}" data-token="{{ token|default('')|e('html_attr') }}"></div>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <!-- Main Content Wrapper -->
+            <div class="main-content-wrapper">
+               
+
+                <!-- Main Miolo (Área Principal) -->
+                <div class="main-miolo">
+                    <div id="configuracoes-page-skeleton" class="configuracoes-page-skel" aria-busy="true" aria-label="A carregar configurações">
+                        <div class="configuracoes-page-skel__wrap" aria-hidden="true">
+                            <div class="configuracoes-page-skel__header">
+                                <div class="configuracoes-page-skel__header-text">
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                </div>
+                            </div>
+
+                            <div class="configuracoes-page-skel__grid">
+                                {% for sk in 1..5 %}
+                                <div class="configuracoes-page-skel__card{{ sk == 5 ? ' configuracoes-page-skel__card--wide' : '' }}" aria-hidden="true">
+                                    <div class="configuracoes-page-skel__card-head">
+                                        <span class="mp-dash-skel configuracoes-page-skel__icon"></span>
+                                        <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                    </div>
+                                    <div class="configuracoes-page-skel__card-body">
+                                        <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                        <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                        <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short"></span>
+                                        <div class="configuracoes-page-skel__row">
+                                            <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                            <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                            <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                        </div>
+                                        <div class="configuracoes-page-skel__actions">
+                                            <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                            <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Header Navigation -->
+                    <div class="miolo-header" style="padding-left: 0;">
+                               <div class="header-content" bis_skin_checked="1" style="padding-left: 33px">
+                            <h1 class="page-title">Configurações</h1>
+                            <p class="page-subtitle">{% if tipoUsuario|default('') == 'professor' %}Personaliza a tua experiência no Mini Passageiros{% else %}Gerencie suas preferências{% endif %}</p>
+                        </div>
+                    </div>
+
+<!-- Conteudo -->
+                    <div class="topo">
+                        <div class="settings-grid">
+                            <!-- Perfil Section -->
+                            <div class="settings-card">
+                                <div class="settings-card-header">
+                                    <div class="settings-card-icon profile-icon">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <h2 class="settings-card-title">Perfil</h2>
+                                </div>
+                                <div class="profile-fields-grid">
+                                    <div class="profile-field-group">
+                                        <label class="profile-field-label">Nome</label>
+                                        <div class="profile-input-wrapper">
+                                            <i class="fas fa-lock lock-icon"></i>
+                                            <input type="text" value="{{ perfil.nome|default('') }}" readonly>
+                                        </div>
+                                    </div>
+                                    {% if tipoUsuario|default('') != 'professor' %}
+                                    <div class="profile-field-group">
+                                        <label class="profile-field-label">Data de Nascimento</label>
+                                        <div class="profile-input-wrapper">
+                                            <i class="fas fa-lock lock-icon"></i>
+                                            <input type="text" value="{{ perfil.dataNascimento|default('') }}" readonly>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    <div class="profile-field-group">
+                                        <label class="profile-field-label">Escola</label>
+                                        <div class="profile-input-wrapper">
+                                            <i class="fas fa-lock lock-icon"></i>
+                                            <input type="text" value="{{ perfil.escola|default('') }}" readonly>
+                                        </div>
+                                    </div>
+                                    {% if tipoUsuario|default('') == 'professor' %}
+                                        {% if perfil.cicloEscolar|default('')|trim != '' %}
+                                        <div class="profile-field-group">
+                                            <label class="profile-field-label">Ciclos que leciona</label>
+                                            <div class="profile-input-wrapper">
+                                                <i class="fas fa-lock lock-icon"></i>
+                                                <input type="text" value="{{ perfil.cicloEscolar|e('html_attr') }}" readonly>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    {% else %}
+                                    <div class="profile-field-group">
+                                        <label class="profile-field-label">Ciclo Escolar</label>
+                                        <div class="profile-input-wrapper">
+                                            <i class="fas fa-lock lock-icon"></i>
+                                            <input type="text" value="{{ perfil.cicloEscolar|default('') }}" readonly>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    {#
+                                      Removido (Jun 2026): bloco editável "Ano letivo atual" + toggle
+                                      "Currículo adaptado". No painel-criança o ano letivo é uma
+                                      propriedade do `perfis_crianca` e deve ser editado em
+                                      `/perfis → Editar perfil` (não nas Configurações). Para alunos
+                                      legados, o ano também passa a ser readonly aqui — já está
+                                      visível em "Ciclo Escolar" (que renderiza "Nº ano"). Caso seja
+                                      preciso re-introduzir a edição inline, ver versão anterior no
+                                      histórico git e o handler em `assets/js/configuracoes.js` que
+                                      submete PUT /api/v1/auth/me.
+                                    #}
+                                    {% if tipoUsuario|default('') == 'professor' %}
+                                    <div class="profile-field-group">
+                                        <label class="profile-field-label">Disciplina</label>
+                                        <div class="profile-input-wrapper">
+                                            <i class="fas fa-lock lock-icon"></i>
+                                            <input type="text" value="{{ perfil.disciplinas_resumo|default(perfil.disciplinas|default('Não informado'))|e('html_attr') }}" title="{{ perfil.disciplinas|default('Não informado')|e('html_attr') }}" readonly>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {#
+                              Card "Conta" — Modelo "Tutor + perfis-criança" (Netflix), Fase 1.
+
+                              No painel-criança (`perfilCriancaAtivo == true`), o card "Perfil"
+                              acima mostra os dados do ALUNO seleccionado, mas a "Conta" continua
+                              a ser sempre a do TUTOR — porque o login/credenciais (e-mail, ID,
+                              palavra-passe, desativação) pertencem à conta-mãe. Para deixar isso
+                              óbvio para o utilizador e evitar confusão, mostramos um ícone "i"
+                              amarelo ao lado do título (mesmo padrão de Notificações) com
+                              tooltip explicativo.
+                            #}
+                            <!-- Conta Section -->
+                            <div class="settings-card">
+                                <div class="settings-card-header">
+                                    <div class="settings-card-icon account-icon">
+                                        <i class="fas fa-key"></i>
+                                    </div>
+                                    <h2 class="settings-card-title">Conta</h2>
+                                    {% if perfilCriancaAtivo|default(false) and tutorGestor %}
+                                        {% include 'partials/stat-info-tip.html.twig' with {
+                                            text: 'Conta gerida por ' ~ tutorGestor.nome|default('Tutor') ~ '. Os dados de login pertencem à conta-mãe.',
+                                            size: 18,
+                                            className: 'account-info-tutor'
+                                        } only %}
+                                    {% else %}
+                                        {% include 'partials/stat-info-tip.html.twig' with {
+                                            text: 'Contacta a escola para alterar os teus dados de registo',
+                                            size: 18,
+                                            className: 'account-info-tutor'
+                                        } only %}
+                                    {% endif %}
+                                </div>
+                                <div class="profile-fields-grid">
+                                    <div class="profile-field-group">
+                                        <label class="profile-field-label">E-mail de Login</label>
+                                        <div class="profile-input-wrapper">
+                                            <i class="fas fa-lock lock-icon"></i>
+                                            <input type="email" value="{{ conta.email|default('') }}" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="profile-field-group">
+                                        <div class="profile-field-label-row">
+                                            <label class="profile-field-label" for="conta-codigo-unico">
+                                                {%- if perfilCriancaAtivo|default(false) -%}
+                                                    ID do Tutor
+                                                {%- elseif tipoUsuario|default('') == 'professor' -%}
+                                                    Meu ID de Professor
+                                                {%- else -%}
+                                                    Meu ID de Aluno
+                                                {%- endif -%}
+                                            </label>
+                                            {% if tipoUsuario|default('') == 'professor' and conta.idAluno|default('')|trim != '' %}
+                                                {% include 'partials/stat-info-tip.html.twig' with {
+                                                    text: 'Partilha este código com os teus alunos — eles introduzem-no na página Professores para te adicionarem.',
+                                                    size: 18,
+                                                    className: 'codigo-unico-info'
+                                                } only %}
+                                            {% endif %}
+                                        </div>
+                                        <div class="profile-input-row profile-input-row--codigo">
+                                            <div class="profile-input-wrapper profile-input-wrapper--codigo">
+                                                <i class="fas fa-lock lock-icon"></i>
+                                                <input type="text" id="conta-codigo-unico" value="{{ conta.idAluno|default('')|e('html_attr') }}" readonly tabindex="-1">
+                                            </div>
+                                            {% if conta.idAluno|default('')|trim != '' %}
+                                            <button type="button" class="btn-copiar-codigo" id="btn-copiar-codigo-unico" aria-label="Copiar código">
+                                                <i class="fas fa-copy" aria-hidden="true"></i>
+                                                <span class="btn-copiar-codigo__label">Copiar</span>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {#
+                                  "Alterar Palavra-passe" e "Desativar conta" ficam SEMPRE
+                                  visíveis, mesmo em painel-criança. Embora o card "Perfil"
+                                  acima mostre o aluno, as credenciais reais (e o direito a
+                                  desativar a conta) pertencem ao tutor — e o tutor está
+                                  sempre por trás do painel-criança. O ícone informativo
+                                  ao lado do título "Conta" já comunica isto. Esconder
+                                  estes botões aqui obrigava o tutor a sair do perfil só
+                                  para mudar a senha, o que não faz sentido.
+                                #}
+                                <div class="account-buttons">
+                                    <button type="button" class="btn-alterar-senha" id="btn-abrir-alterar-senha" data-bs-toggle="modal" data-bs-target="#modalAlterarSenha">Alterar Palavra-passe</button>
+                                    <button type="button" class="btn-excluir-conta">Desativar conta</button>
+                                </div>
+                            </div>
+
+                            <!-- Notificações Section -->
+                            <div class="settings-card">
+                                {# Jun 2026 — quando o utilizador autenticado é um aluno-criança
+                                   gerido por um tutor, TODA a secção de notificações (plataforma
+                                   in-app + email) é guardada na linha do tutor e partilhada com
+                                   os irmãos. Acessibilidade fica por perfil (experiência visual).
+                                   Reutilizamos o componente `.stat-info-tip` (mesmo ícone e cor
+                                   da área de estatísticas) — o popover é gerido pelo
+                                   `stat-info-tip.js` e abre ao clicar. #}
+                                {% set _um = painel_user_meta() %}
+                                <div class="settings-card-header">
+                                    <div class="settings-card-icon notifications-icon">
+                                        <i class="fas fa-bell"></i>
+                                    </div>
+                                    <h2 class="settings-card-title">Notificações</h2>
+                                    {% if _um.tutor %}
+                                        {% include 'partials/stat-info-tip.html.twig' with {
+                                            text: 'Partilhado: estas preferências são geridas pela conta do tutor (' ~ _um.tutor.email ~ ') e aplicam-se a todos os perfis. Alterações feitas aqui afectam todos os filhos.',
+                                            size: 18,
+                                            className: 'notification-info-tutor'
+                                        } only %}
+                                    {% endif %}
+                                </div>
+                                {# IDs dos checkboxes fixos — o JS (configuracoes.js) grava por chave, não por ordem. #}
+                                {% set notif_campos = {
+                                    'mensagensProfessores': { plat: 'prof-plataforma', email: 'prof-email' },
+                                    'atividadesPlataforma': { plat: 'ativ-plataforma', email: 'ativ-email' },
+                                    'resultadosAtividades': { plat: 'result-plataforma', email: 'result-email' },
+                                    'novidadesPlataforma': { plat: 'novid-plataforma', email: 'novid-email' },
+                                } %}
+                                {% for chave, item in notificacoes %}
+                                    {% set campos = notif_campos[chave]|default({}) %}
+                                    <div class="notification-item">
+                                        <div class="notification-item-content">
+                                            <h3 class="notification-title">{{ item.titulo }}</h3>
+                                            <p class="notification-subtitle">{{ item.subtitulo }}</p>
+                                        </div>
+                                        <div class="notification-options">
+                                            <div class="notification-option">
+                                                <input type="checkbox" id="{{ campos.plat }}" name="{{ campos.plat }}" {% if item.plataforma.desabilitado|default(false) %}disabled{% endif %} {% if item.plataforma.habilitado|default(false) %}checked{% endif %}>
+                                                <label for="{{ campos.plat }}" {% if item.plataforma.desabilitado|default(false) %}class="disabled-label"{% endif %}>Plataforma</label>
+                                            </div>
+                                            <div class="notification-option">
+                                                <input type="checkbox" id="{{ campos.email }}" name="{{ campos.email }}" {% if item.email.habilitado|default(false) %}checked{% endif %}>
+                                                <label for="{{ campos.email }}">E-mail</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Acessibilidade Section -->
+                            <div class="settings-card">
+                                <div class="settings-card-header">
+                                    <div class="settings-card-icon accessibility-icon">
+                                        <i class="fas fa-universal-access"></i>
+                                    </div>
+                                    <h2 class="settings-card-title">Acessibilidade</h2>
+                                </div>
+                                {% set modoVisualizacao = acessibilidade.modoVisualizacao|default({}) %}
+                                <div class="accessibility-group">
+                                    <label class="accessibility-group-label">Modo de Visualização</label>
+                                    <div class="accessibility-buttons">
+                                        {% for opcao in modoVisualizacao.opcoes|default(['Claro', 'Escuro', 'Auto']) %}
+                                        <button type="button" class="accessibility-btn {% if opcao == modoVisualizacao.ativo|default('Claro') %}active{% endif %}" data-acc-group="modo" data-acc-value="{{ opcao|e('html_attr') }}">{{ opcao }}</button>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% set tamanhoTexto = acessibilidade.tamanhoTexto|default({}) %}
+                                <div class="accessibility-group">
+                                    <label class="accessibility-group-label">Tamanho do Texto</label>
+                                    <div class="accessibility-buttons">
+                                        {% for opcao in tamanhoTexto.opcoes|default(['Pequeno', 'Médio', 'Grande']) %}
+                                        <button type="button" class="accessibility-btn {% if opcao == tamanhoTexto.ativo|default('Médio') %}active{% endif %}" data-acc-group="tamanho" data-acc-value="{{ opcao|e('html_attr') }}">{{ opcao }}</button>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ajuda e Suporte Section -->
+                        <div class="container-ajuda-suporte">
+                            <div class="settings-card">
+                                <div class="settings-card-header">
+                                    <div class="settings-card-icon help-support-icon">
+                                        <i class="fas fa-question-circle"></i>
+                                    </div>
+                                    <h2 class="settings-card-title">Ajuda e Suporte</h2>
+                                </div>
+                                <div class="help-cards-grid">
+                                    {% for item in ajudaSuporte|default([]) %}
+                                    {% if item.link == '#reportar-problema' %}
+                                    <a href="#reportar-problema" class="help-card" data-mp-report-open style="text-decoration: none; color: inherit;">
+                                        <div class="help-card-icon">
+                                            <i class="{{ item.icone|default('fas fa-question-circle') }}"></i>
+                                        </div>
+                                        <div class="help-card-content">
+                                            <h3 class="help-card-title">{{ item.titulo|default('') }}</h3>
+                                            <p class="help-card-subtitle">{{ item.subtitulo|default('') }}</p>
+                                        </div>
+                                    </a>
+                                    {% elseif item.link %}
+                                    <a href="{{ item.link }}" class="help-card" style="text-decoration: none; color: inherit;">
+                                        <div class="help-card-icon">
+                                            <i class="{{ item.icone|default('fas fa-question-circle') }}"></i>
+                                        </div>
+                                        <div class="help-card-content">
+                                            <h3 class="help-card-title">{{ item.titulo|default('') }}</h3>
+                                            <p class="help-card-subtitle">{{ item.subtitulo|default('') }}</p>
+                                        </div>
+                                    </a>
+                                    {% else %}
+                                    <div class="help-card">
+                                        <div class="help-card-icon">
+                                            <i class="{{ item.icone|default('fas fa-question-circle') }}"></i>
+                                        </div>
+                                        <div class="help-card-content">
+                                            <h3 class="help-card-title">{{ item.titulo|default('') }}</h3>
+                                            <p class="help-card-subtitle">{{ item.subtitulo|default('') }}</p>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: confirmar exclusão de conta -->
+    <div class="modal fade" id="modalExcluirConta" tabindex="-1" aria-labelledby="modalExcluirContaTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-desativar-conta">
+            <div class="modal-content configuracoes-modal-excluir">
+                <div class="modal-header modal-header-desativar">
+                    <div class="modal-identidade">
+                        <span class="modal-identidade-icone modal-identidade-icone-perigo" aria-hidden="true"><i class="fa-solid fa-circle-exclamation"></i></span>
+                        <div class="modal-identidade-texto">
+                            <h5 class="modal-title" id="modalExcluirContaTitulo">Desativar conta</h5>
+                            <p class="modal-identidade-subtitulo">Ação sensível — confirma só depois de leres o que se segue.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="excluir-aviso-contexto">Esta ação desativa o teu acesso. Para voltares a entrar, contacta o suporte.</p>
+                    <div class="excluir-zona-risco">
+                        <p class="excluir-zona-risco-titulo">O que acontece agora</p>
+                        <ul class="excluir-zona-risco-lista">
+                            <li>O acesso à tua conta é desativado imediatamente.</li>
+                            <li>Os teus dados não são apagados da plataforma neste passo.</li>
+                        </ul>
+                    </div>
+                    <div class="excluir-form-seguranca">
+                        <label class="form-label" for="excluir-conta-senha">Confirma a tua palavra-passe</label>
+                        <input type="password" class="form-control" id="excluir-conta-senha" name="excluir-conta-senha" autocomplete="current-password" aria-required="true" aria-describedby="excluir-senha-verify-msg">
+                        <p class="form-text excluir-senha-verify-msg d-none" id="excluir-senha-verify-msg" role="status" aria-live="polite"></p>
+                    </div>
+                    <div id="excluir-frase-bloco" class="excluir-frase-bloco d-none" hidden aria-hidden="true">
+                        <div class="excluir-form-seguranca mb-0">
+                            <label class="form-label" for="excluir-conta-frase">Escreve exatamente o texto abaixo (maiúsculas incluídas)</label>
+                            <p class="excluir-frase-referencia" id="excluir-frase-referencia">DESATIVAR A MINHA CONTA</p>
+                            <input type="text" class="form-control excluir-frase-input" id="excluir-conta-frase" name="excluir-conta-frase" autocomplete="off" spellcheck="false" aria-describedby="excluir-frase-referencia excluir-frase-dica" aria-required="true" autocapitalize="characters">
+                            <p class="form-text excluir-frase-dica" id="excluir-frase-dica">Maiúsculas automáticas. Escreve à mão — não copiar/colar nem arrastar texto para este campo.</p>
+                        </div>
+                    </div>
+                    <div id="excluir-conta-feedback" class="alert d-none mb-0 mt-2" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-excluir-conta-confirmar" id="btn-confirmar-excluir-conta" disabled>Desativar conta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: alterar senha -->
+    <div class="modal fade" id="modalAlterarSenha" tabindex="-1" aria-labelledby="modalAlterarSenhaTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content configuracoes-modal-senha">
+                <div class="modal-header modal-header-seguranca">
+                    <div class="modal-identidade">
+                        <span class="modal-identidade-icone" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+                        <div>
+                            <h5 class="modal-title" id="modalAlterarSenhaTitulo">Alterar palavra-passe</h5>
+                            <p class="modal-identidade-subtitulo">Atualiza a tua palavra-passe para manter a conta protegida.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="alterar-senha-feedback" class="alert d-none mb-3" role="alert"></div>
+                    <div class="mb-3">
+                        <label for="nova-senha" class="form-label">Cria a nova palavra-passe</label>
+                        <div class="senha-input-wrapper">
+                            <input type="password" class="form-control" id="nova-senha" name="nova-senha" autocomplete="new-password" minlength="8" required aria-describedby="senha-checklist">
+                            <div class="senha-input-eye eye-icon" data-target="nova-senha" role="button" tabindex="0" aria-label="Mostrar palavra-passe">
+                                {% include 'auth/_password_eye_icon.html.twig' with { clip_id: 'clip_cfg_nova_senha' } %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="senha-strength-block" id="senhaStrengthBlock">
+                        <p class="senha-strength-title">Segurança da palavra-passe</p>
+                        <div class="senha-strength" aria-live="polite">
+                            <div class="senha-strength-bar" id="senha-strength-bar"></div>
+                        </div>
+                        <div class="senha-strength-meta">
+                            <p class="senha-strength-label" id="senha-strength-label">Nível: muito fraca</p>
+                            <span class="senha-strength-value" id="senha-strength-value">0%</span>
+                        </div>
+                        <ul class="senha-checklist" id="senha-checklist">
+                            <li id="regra-len">8+ caracteres</li>
+                            <li id="regra-upper">1 letra maiúscula</li>
+                            <li id="regra-lower">1 letra minúscula</li>
+                            <li id="regra-number">1 número</li>
+                            <li id="regra-symbol">1 símbolo (!@#$...)</li>
+                        </ul>
+                    </div>
+                    <div class="mb-0">
+                        <label for="confirmar-senha" class="form-label">Confirma a nova palavra-passe</label>
+                        <div class="senha-input-wrapper">
+                            <input type="password" class="form-control" id="confirmar-senha" name="confirmar-senha" autocomplete="new-password" minlength="8" required>
+                            <div class="senha-input-eye eye-icon" data-target="confirmar-senha" role="button" tabindex="0" aria-label="Mostrar palavra-passe">
+                                {% include 'auth/_password_eye_icon.html.twig' with { clip_id: 'clip_cfg_confirmar_senha' } %}
+                            </div>
+                        </div>
+                        <p class="senha-match-text" id="senha-match-text"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-salvar-nova-senha" id="btn-salvar-nova-senha" disabled>Atualizar palavra-passe</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'suporte/_reportar_modal.html.twig' %}
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/assets/js/home.js"></script>
+    <script src="/assets/js/stat-info-tip.js" defer></script>
+    <script src="/assets/js/senha-strength.js?v=20260619"></script>
+    <script src="/assets/js/configuracoes.js"></script>
+    <script src="/assets/js/reportar-problema.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,2125 @@
+/* Reset e Base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Permitir scroll na página de professores - Sobrescrevendo home.css */
+html {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: 100% !important;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background-color: #ffffff;
+  color: #333;
+  line-height: 1.6;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 100vh;
+  position: relative !important;
+  max-height: none !important;
+}
+
+.container-fluid {
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 100vh;
+  position: relative !important;
+  max-height: none !important;
+}
+
+.container-fluid .row.g-0 {
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 100vh;
+  position: relative !important;
+  max-height: none !important;
+}
+
+.main-content-wrapper {
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  max-height: none !important;
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+}
+
+.main-miolo {
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: auto !important;
+  max-height: none !important;
+  padding-bottom: 40px !important;
+  position: relative !important;
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Garantir que o conteúdo dentro do main-miolo possa crescer */
+.main-miolo > * {
+  flex-shrink: 0;
+}
+
+.main-miolo .row.g-4 {
+  flex-shrink: 0;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Container Principal */
+.professores-container {
+  width: 100%;
+}
+
+.page-title {
+  font-size: clamp(20px, 2.5vw + 1rem, 42px);
+  font-weight: 700;
+  color: #1F2937;
+  max-width: 100%;
+}
+
+.page-subtitle {
+  font-size: clamp(14px, 1.75vw + 0.55rem, 22px); /* ~50% do título */
+  color: #6B7280;
+  margin: 0;
+  font-weight: 400;
+  line-height: 1.5;
+  max-width: 100%;
+}
+
+/* Cards Base */
+.professor-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  /* box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); */
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: linear-gradient(49deg, rgba(255, 255, 255, 0.00) 46.09%, rgba(255, 247, 215, 0.20) 73.34%), #FFF;
+  box-shadow: 0 10px 15px 0 rgba(0, 0, 0, 0.08);
+}
+
+.professor-card.connected {
+  padding: 1rem 1.25rem 0.125rem 1.25rem;
+  height: 100%;
+}
+
+.professor-card.add {
+  padding: 20px;
+}
+
+.professor-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* Cards Conectados - Padronizado com Variáveis CSS */
+.professor-card.connected {
+  border: 2px solid;
+  border-color: var(--materia-color, #6B7280);
+  height: 100%;
+}
+
+/* Cards de Adicionar - Padronizado com Variáveis CSS */
+.professor-card.add {
+  border: 2px dashed;
+  border-color: var(--materia-color, #6B7280);
+}
+
+.professor-card.add .subject-name {
+  color: var(--materia-color, #6B7280);
+}
+
+.professor-card.add .code-input-group {
+  background-color: var(--materia-color-light, #E5E7EB);
+}
+
+.professor-card.add .code-label {
+  color: var(--materia-color, #6B7280);
+}
+
+.professor-card.add .btn-submit {
+  background: var(--materia-color, #6B7280);
+}
+
+/* Cards Pendentes - Padronizado com Variáveis CSS */
+.professor-card.pending {
+  border: 2px dashed;
+  border-color: var(--materia-color, #6B7280);
+  padding: 1rem 1.25rem 0.75rem 1.25rem;
+}
+
+.professor-card.pending .subject-name {
+  color: var(--materia-color, #6B7280);
+  font-size: clamp(11px, 1.35vw + 0.7rem, 24px);
+  font-weight: 600;
+  margin: 0 0 0.375rem 0;
+  max-width: 100%;
+  display: block;
+}
+
+.professor-card.pending .professor-avatar {
+  border-color: var(--materia-color-light, #E5E7EB);
+}
+
+.professor-card.pending .professor-name-badge {
+  background-color: var(--materia-color-light, #E5E7EB);
+  color: var(--materia-color, #6B7280);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.professor-card.pending .clock-icon {
+  background: var(--materia-color, #6B7280);
+}
+
+.professor-card.pending .invite-status-group {
+  background-color: var(--materia-color-light, #E5E7EB);
+}
+
+.professor-card.pending .invite-sent-text {
+  color: var(--materia-color, #6B7280);
+}
+
+.professor-card.pending .btn-accept-invite {
+  background: var(--materia-color, #6B7280);
+}
+
+.professor-card.pending .btn-accept-invite:hover {
+  filter: brightness(0.85);
+}
+
+.professor-card.pending .btn-cancel-invite {
+  background: var(--materia-color, #6B7280);
+}
+
+.professor-card.pending .btn-cancel-invite:hover {
+  filter: brightness(0.85);
+}
+
+
+.clock-icon {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pending-actions {
+  width: 100%;
+  max-width: 100%;
+  margin-top: 0.375rem;
+  margin-left: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.invite-status-group {
+  width: 100%;
+  max-width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: clamp(44px, 6vw, 52px);
+  min-height: 44px;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.invite-sent-text {
+  display: inline-block;
+  font-size: clamp(10px, 1vw + 0.4rem, 20px);
+  text-align: center;
+  font-weight: 600;
+  margin: 0;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-cancel-invite {
+  flex: 0 0 auto;
+  padding: 3px clamp(6px, 1vw, 10px);
+  justify-content: end;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: clamp(10px, 1vw + 0.4rem, 20px);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  height: auto;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.btn-accept-invite {
+  flex: 0 0 auto;
+  padding: 3px clamp(6px, 1vw, 10px);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: clamp(10px, 1vw + 0.4rem, 20px);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  height: auto;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.accept-icon-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 0.25rem;
+}
+
+.accept-icon-wrapper .accept-icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+  filter: brightness(0) invert(1);
+}
+
+.cancel-icon-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 0.25rem;
+}
+
+.cancel-icon-wrapper .cancel-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+  filter: brightness(0) invert(1);
+}
+
+
+/* Header do Professor Conectado */
+.professor-header {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.professor-card.pending .professor-header {
+  margin-bottom: 16px;
+}
+
+.avatar-container {
+  position: relative;
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  display: inline-block;
+}
+
+.professor-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #DBEAFE;
+  display: block;
+  box-sizing: border-box;
+}
+
+/* Bordas coloridas do avatar - Padronizado com Variáveis CSS */
+.professor-card.connected .professor-avatar {
+  border-color: var(--materia-color-light, #E5E7EB);
+}
+
+.check-icon {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Check icon - Padronizado com Variáveis CSS */
+.professor-card.connected .check-icon {
+  background: var(--materia-color, #6B7280);
+  color: white;
+}
+
+.professor-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 0.25rem;
+  min-width: 0;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.subject-name {
+  font-size: clamp(11px, 1.35vw + 0.7rem, 28px); /* ~55% do título - limitado para telas grandes */
+  font-weight: 600;
+  margin: 0 0 0.375rem 0;
+  line-height: 1.2;
+  max-width: 100%;
+  display: block;
+}
+
+/* Cores dos nomes das matérias - Padronizado com Variáveis CSS */
+.professor-card.connected .subject-name {
+  color: var(--materia-color, #6B7280);
+}
+
+
+.professor-name-badge {
+  display: inline-block;
+  font-size: clamp(10px, 1vw + 0.4rem, 18px); /* ~39% do título - limitado para telas grandes */
+  font-weight: 500;
+  padding: 0.125rem 0.875rem;
+  border-radius: 20px;
+  margin: 0 0 0.375rem 0;
+  align-self: flex-start;
+  line-height: 1.4;
+  max-width: 100%;
+}
+
+/* Cores dos badges - Padronizado com Variáveis CSS */
+.professor-card.connected .professor-name-badge {
+  background-color: var(--materia-color-light, #E5E7EB);
+  color: var(--materia-color, #6B7280);
+}
+
+.school-name {
+  font-size: clamp(10px, 1vw + 0.4rem, 18px); /* ~39% do título - limitado para telas grandes */
+  color: #6B7280;
+  margin: 0;
+  line-height: 1.4;
+  max-width: 100%;
+}
+
+/* Botão Desconectar */
+.btn-disconnect {
+  padding: 8px 16px;
+  background: #FEF2F2;
+  color: #DC2626;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  font-size: clamp(10px, 1vw + 0.4rem, 1.125rem); /* ~39% do título - limitado para telas grandes */
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  width: 147px;
+  max-width: 147px;
+  margin: 0.75rem 0 0;
+  margin-left: calc(80px + 24px);
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.professor-card.connected .btn-disconnect.mt-auto {
+  margin-top: 0.375rem !important;
+  margin-bottom: 0 !important;
+}
+
+.btn-disconnect:hover {
+  background: #ffcdd2;
+}
+
+.disconnect-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Cards de Adicionar */
+.professor-card.add {
+  text-align: center;
+}
+
+.professor-card.add .subject-name {
+  margin-bottom: 15px;
+  text-align: center;
+  font-size: clamp(11px, 1.25vw + 0.65rem, 22px); /* ~50% do título - limitado para telas grandes */
+  max-width: 100%;
+  display: block;
+}
+
+.add-instruction {
+  font-size: clamp(11px, 1.1vw + 0.45rem, 20px); /* ~44% do título - limitado para telas grandes */
+  color: #6B7280;
+  font-weight: 400;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.code-input-group {
+  width: 100%;
+  background-color: #e0f7fa;
+  padding: clamp(8px, 1.2vw, 10px);
+  border-radius: 8px;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 20px);
+  box-sizing: border-box;
+  overflow: hidden;
+  height: clamp(44px, 6vw, 52px);
+  min-height: 44px;
+  flex-wrap: nowrap;
+}
+
+.code-label {
+  display: inline-block;
+  font-size: clamp(10px, 1vw + 0.4rem, 20px); /* ~44% do título - limitado para telas grandes */
+  font-weight: 500;
+  margin: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Cor padrão para code-label (quando não está dentro de .professor-card.add) */
+.code-input-group .code-label {
+  color: #26a69a;
+}
+
+/* Garantir que a cor da matéria seja aplicada no estado de erro */
+.professor-card.add .code-input-group .code-label {
+  color: var(--materia-color, #6B7280) !important;
+}
+
+/* Quando o code-label está em estado de erro, ele deve ocupar o espaço disponível */
+.professor-card.add .code-input-group.error-state .code-label {
+  flex: 1;
+  font-size: clamp(10px, 1vw + 0.4rem, 20px) !important;
+}
+
+
+.input-wrapper {
+  display: flex;
+  gap: clamp(0.25rem, 0.8vw, 0.5rem);
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.code-input {
+  width: 100%;
+  min-width: 0;
+  max-width: 260px;
+  height: clamp(32px, 4.5vw, 42px);
+  padding: 0 clamp(0.5rem, 1vw, 0.75rem);
+  border: 1px solid #dddddd00;
+  border-radius: 8px;
+  font-size: clamp(10px, 1vw + 0.4rem, 1.125rem); /* ~39% do título - limitado para telas grandes */
+  transition: border-color 0.2s ease;
+  background: white;
+  color: #666;
+  box-sizing: border-box;
+  flex: 1;
+}
+
+.code-input:focus,
+.code-input:focus-visible {
+  outline: transparent;
+  border-color: #999;
+}
+
+.btn-submit {
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  color: white;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-submit:hover {
+  opacity: 0.9;
+  transform: scale(1.05);
+}
+
+.btn-submit .cancel-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+  flex-shrink: 0;
+  filter: brightness(0) invert(1);
+}
+
+.btn-submit .submit-icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+  filter: brightness(0) invert(1);
+}
+
+
+/* Ajustes de altura uniforme */
+.professor-card.connected {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.professor-card.add {
+  height: 100%;
+}
+
+/* Responsividade e ajustes gerais */
+.row.g-4 {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  align-items: stretch !important;
+  /* gap: 1.5rem !important; */
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  /* margin-left: 20px; */
+  /* padding-right: 33px; */
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: auto !important;
+  max-height: none !important;
+}
+
+.row.g-4 > * {
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: none !important;
+}
+
+/* Sobrescrever classes Bootstrap para garantir 3 colunas */
+.row.g-4 .col-12,
+.row.g-4 .col-md-6,
+.row.g-4 .col-lg-4 {
+  margin-left: 17px;
+  grid-column: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: none !important;
+}
+
+/* Garantir 3 colunas sempre em telas grandes */
+@media (min-width: 992px) {
+  .row.g-4 {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+/* 2 colunas em tablets (iPad Mini, etc) */
+@media (max-width: 1024px) and (min-width: 768px) {
+  .row.g-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: clamp(1rem, 2vw, 1.5rem) !important;
+  }
+}
+
+/* 1 coluna em mobile */
+@media (max-width: 767px) {
+  .row.g-4 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Ajustes nos cards para evitar overflow */
+.professor-card {
+  overflow: hidden;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.professor-card.connected {
+  padding: 1rem 1.25rem 1rem 1.25rem;
+  height: 100%;
+  max-width: 100%;
+}
+
+.professor-header {
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.professor-info {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Removido para evitar quebra de linha - usando nowrap acima */
+
+/* Removido - usando nowrap acima para evitar quebra */
+
+/* Removido - usando nowrap acima para evitar quebra */
+
+/* Botão Desconectar responsivo */
+.btn-disconnect {
+  width: 147px;
+  max-width: 147px;
+  /* margin: 0.75rem auto 0 !important; */
+  /* padding: 0.5rem 0.75rem; */
+  box-sizing: border-box;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-disconnect .disconnect-icon {
+  flex-shrink: 0;
+}
+
+/* Ajustes de texto para evitar overflow */
+.professor-card.connected .professor-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.professor-card.connected .professor-header {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.avatar-container {
+  flex-shrink: 0;
+}
+
+/* Responsividade geral */
+@media (max-width: 768px) {
+  .page-title {
+    font-size: clamp(18px, 4vw + 0.5rem, 1.5rem);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(14px, 2.2vw + 0.3rem, 18px);
+  }
+  
+  .professor-card {
+    padding: 0.875rem;
+  }
+  
+  .professor-card.connected {
+    padding: clamp(15px, 3vw, 25px);
+    height: 100%;
+  }
+  
+  .avatar-container {
+    width: clamp(50px, 8vw, 60px);
+    height: clamp(50px, 8vw, 60px);
+  }
+  
+  .professor-avatar {
+    width: clamp(50px, 8vw, 80px);
+    height: clamp(50px, 8vw, 80px);
+  }
+  
+  .check-icon {
+    width: clamp(24px, 4vw, 32px);
+    height: clamp(24px, 4vw, 32px);
+  }
+  
+  .btn-disconnect {
+    font-size: clamp(10px, 1.5vw + 0.2rem, 0.875rem);
+    width: auto;
+    max-width: 100%;
+  }
+  
+  .invite-sent-text {
+    font-size: clamp(9px, 1.2vw + 0.15rem, 14px);
+  }
+  
+  .btn-cancel-invite,
+  .btn-accept-invite {
+    font-size: clamp(9px, 1.2vw + 0.15rem, 14px);
+    padding: 3px clamp(5px, 1vw, 8px);
+  }
+  
+  .invite-status-group {
+    gap: clamp(0.25rem, 0.8vw, 0.5rem);
+    padding: clamp(8px, 1.2vw, 10px);
+  }
+  
+  .code-label {
+    font-size: clamp(10px, 1.4vw + 0.2rem, 14px);
+  }
+  
+  .code-input {
+    font-size: clamp(11px, 1.3vw + 0.2rem, 0.875rem);
+  }
+  
+  /* Ajustes adicionais para evitar quebra de linha */
+  .professor-header {
+    gap: clamp(12px, 3vw, 24px);
+  }
+  
+  .code-input-group {
+    padding: clamp(8px, 1.5vw, 10px);
+    gap: clamp(8px, 2vw, 20px);
+    height: clamp(44px, 5.5vw, 52px);
+  }
+  
+  .invite-status-group {
+    height: clamp(44px, 5.5vw, 52px);
+  }
+  
+  .code-input {
+    max-width: 180px;
+    height: clamp(30px, 4vw, 36px);
+  }
+  
+  .input-wrapper {
+    gap: clamp(0.2rem, 0.7vw, 0.5rem);
+  }
+  
+  .invite-status-group {
+    padding: clamp(8px, 1.5vw, 10px);
+    gap: clamp(0.25rem, 1vw, 0.5rem);
+  }
+}
+
+/* Breakpoint específico para tablets (iPad Mini, etc) */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .page-title {
+    font-size: clamp(22px, 2.8vw + 0.5rem, 32px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(16px, 2vw + 0.4rem, 18px); /* ~50% do título */
+  }
+  
+  .subject-name {
+    font-size: clamp(12px, 1.5vw + 0.6rem, 18px); /* ~55% do título */
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(11px, 1.4vw + 0.5rem, 16px); /* ~50% do título */
+  }
+  
+  .professor-card.pending .subject-name {
+    font-size: clamp(12px, 1.5vw + 0.6rem, 1.15rem); /* ~55% do título */
+  }
+  
+  .professor-name-badge,
+  .school-name {
+    font-size: clamp(11px, 1.1vw + 0.4rem, 13px); /* ~39% do título */
+  }
+  
+  .add-instruction {
+    font-size: clamp(12px, 1.2vw + 0.45rem, 15px); /* ~44% do título */
+  }
+  
+  .btn-disconnect {
+    font-size: clamp(11px, 1.1vw + 0.4rem, 0.875rem); /* ~39% do título */
+  }
+  
+  .invite-sent-text,
+  .btn-cancel-invite,
+  .btn-accept-invite,
+  .code-label {
+    font-size: clamp(12px, 1.2vw + 0.45rem, 15px); /* ~44% do título */
+  }
+  
+  .code-input {
+    font-size: clamp(11px, 1.1vw + 0.4rem, 0.875rem); /* ~39% do título */
+    max-width: 195px;
+    height: clamp(33px, 4.3vw, 36px);
+  }
+  
+  .input-wrapper {
+    gap: clamp(0.3rem, 0.75vw, 0.5rem);
+  }
+  
+  .professor-header {
+    gap: clamp(16px, 2.5vw, 24px);
+  }
+  
+  .invite-status-group {
+    gap: clamp(0.4rem, 0.8vw, 0.5rem);
+    padding: clamp(9px, 1.3vw, 10px);
+    height: clamp(46px, 5.8vw, 52px);
+  }
+  
+  .code-input-group {
+    padding: clamp(9px, 1.3vw, 10px);
+    gap: clamp(10px, 1.8vw, 20px);
+    height: clamp(46px, 5.8vw, 52px);
+  }
+  
+  .code-input {
+    max-width: 190px;
+    height: clamp(32px, 4.2vw, 36px);
+  }
+  
+  .input-wrapper {
+    gap: clamp(0.3rem, 0.75vw, 0.5rem);
+  }
+  
+  .avatar-container {
+    width: clamp(70px, 9vw, 80px);
+    height: clamp(70px, 9vw, 80px);
+  }
+  
+  .professor-avatar {
+    width: clamp(70px, 9vw, 80px);
+    height: clamp(70px, 9vw, 80px);
+  }
+  
+  .btn-disconnect {
+    margin-left: calc(clamp(70px, 9vw, 80px) + clamp(16px, 2.5vw, 24px));
+  }
+}
+
+/* Media queries adicionais para ajustes finos - mantendo proporções */
+@media (max-width: 1200px) {
+  .page-title {
+    font-size: clamp(18px, 2.2vw + 0.8rem, 32px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(14px, 1.75vw + 0.55rem, 16px); /* ~50% do título */
+  }
+  
+  .subject-name {
+    font-size: clamp(10px, 1.2vw + 0.6rem, 18px); /* ~55% do título */
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(10px, 1.1vw + 0.55rem, 15px); /* ~50% do título */
+  }
+  
+  .professor-card.pending .subject-name {
+    font-size: clamp(10px, 1.2vw + 0.6rem, 1.15rem); /* ~55% do título */
+  }
+  
+  .professor-name-badge,
+  .school-name {
+    font-size: clamp(9px, 0.9vw + 0.35rem, 13px); /* ~39% do título */
+  }
+  
+  .add-instruction {
+    font-size: clamp(10px, 1vw + 0.4rem, 13px); /* ~44% do título */
+  }
+  
+  .btn-disconnect {
+    font-size: clamp(9px, 0.9vw + 0.35rem, 0.8125rem); /* ~39% do título */
+  }
+  
+  .invite-sent-text,
+  .btn-cancel-invite,
+  .btn-accept-invite,
+  .code-label {
+    font-size: clamp(9px, 0.9vw + 0.4rem, 14px); /* ~44% do título */
+  }
+  
+  .code-input {
+    font-size: clamp(9px, 0.9vw + 0.35rem, 0.8125rem); /* ~39% do título */
+  }
+  
+  .invite-status-group {
+    gap: clamp(0.25rem, 0.7vw, 0.5rem);
+    padding: clamp(7px, 1.1vw, 10px);
+  }
+}
+
+@media (max-width: 991px) {
+  .page-title {
+    font-size: clamp(16px, 2.5vw + 0.6rem, 28px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(13px, 1.75vw + 0.5rem, 14px); /* ~50% do título */
+  }
+  
+  .subject-name {
+    font-size: clamp(9px, 1.35vw + 0.5rem, 15px); /* ~55% do título */
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(9px, 1.25vw + 0.45rem, 14px); /* ~50% do título */
+  }
+  
+  .professor-card.pending .subject-name {
+    font-size: clamp(9px, 1.35vw + 0.5rem, 1rem); /* ~55% do título */
+  }
+  
+  .professor-name-badge,
+  .school-name {
+    font-size: clamp(8px, 1vw + 0.3rem, 12px); /* ~39% do título */
+  }
+  
+  .add-instruction {
+    font-size: clamp(9px, 1.1vw + 0.35rem, 13px); /* ~44% do título */
+  }
+  
+  .btn-disconnect {
+    font-size: clamp(8px, 1vw + 0.3rem, 0.75rem); /* ~39% do título */
+  }
+  
+  .invite-sent-text,
+  .btn-cancel-invite,
+  .btn-accept-invite,
+  .code-label {
+    font-size: clamp(9px, 1vw + 0.35rem, 13px); /* ~44% do título */
+  }
+  
+  .code-input {
+    font-size: clamp(8px, 1vw + 0.3rem, 0.75rem); /* ~39% do título */
+    max-width: 160px;
+    height: clamp(28px, 3.8vw, 34px);
+  }
+  
+  .code-input-group {
+    padding: clamp(7px, 1.2vw, 9px);
+    gap: clamp(8px, 1.8vw, 18px);
+    height: clamp(42px, 5.2vw, 50px);
+  }
+  
+  .input-wrapper {
+    gap: clamp(0.2rem, 0.6vw, 0.4rem);
+  }
+  
+  .invite-status-group {
+    height: clamp(42px, 5.2vw, 50px);
+  }
+}
+
+/* Breakpoint para tablets pequenos e smartphones grandes */
+@media (max-width: 767px) {
+  .page-title {
+    font-size: clamp(14px, 3vw + 0.4rem, 24px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(12px, 1.75vw + 0.35rem, 12px); /* ~50% do título */
+  }
+  
+  .subject-name {
+    font-size: clamp(8px, 1.35vw + 0.25rem, 13px); /* ~55% do título */
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(8px, 1.25vw + 0.2rem, 12px); /* ~50% do título */
+  }
+  
+  .professor-card.pending .subject-name {
+    font-size: clamp(8px, 1.35vw + 0.25rem, 0.875rem); /* ~55% do título */
+  }
+  
+  .professor-name-badge,
+  .school-name {
+    font-size: clamp(7px, 1vw + 0.2rem, 11px); /* ~39% do título */
+    padding: 0.125rem clamp(0.5rem, 1.2vw, 0.875rem);
+  }
+  
+  .add-instruction {
+    font-size: clamp(8px, 1.1vw + 0.25rem, 11px); /* ~44% do título */
+  }
+  
+  .btn-disconnect {
+    font-size: clamp(7px, 1vw + 0.2rem, 0.7rem); /* ~39% do título */
+  }
+  
+  .invite-sent-text,
+  .btn-cancel-invite,
+  .btn-accept-invite,
+  .code-label {
+    font-size: clamp(8px, 1.1vw + 0.25rem, 11px); /* ~44% do título */
+  }
+  
+  .code-input {
+    font-size: clamp(7px, 1vw + 0.2rem, 0.7rem); /* ~39% do título */
+    max-width: 140px;
+    height: clamp(26px, 3.5vw, 32px);
+  }
+  
+  .code-input-group {
+    padding: clamp(6px, 1.1vw, 8px);
+    gap: clamp(6px, 1.6vw, 16px);
+    height: clamp(40px, 4.8vw, 48px);
+  }
+  
+  .input-wrapper {
+    gap: clamp(0.15rem, 0.5vw, 0.35rem);
+  }
+  
+  .invite-status-group {
+    gap: clamp(0.2rem, 0.6vw, 0.4rem);
+    padding: clamp(6px, 1vw, 9px);
+    height: clamp(40px, 4.8vw, 48px);
+  }
+}
+
+/* Breakpoint específico para iPad Mini em portrait (768px) */
+@media (min-width: 768px) and (max-width: 768px) {
+  .page-title {
+    font-size: clamp(20px, 2.6vw + 0.6rem, 28px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(15px, 1.9vw + 0.45rem, 16px); /* ~50% do título */
+  }
+  
+  .subject-name {
+    font-size: clamp(11px, 1.4vw + 0.55rem, 16px); /* ~55% do título */
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(10px, 1.3vw + 0.5rem, 13px); /* ~50% do título */
+  }
+  
+  .professor-card.pending .subject-name {
+    font-size: clamp(11px, 1.4vw + 0.55rem, 1rem); /* ~55% do título */
+  }
+  
+  .professor-name-badge,
+  .school-name {
+    font-size: clamp(10px, 1.05vw + 0.35rem, 12px); /* ~39% do título */
+  }
+  
+  .add-instruction {
+    font-size: clamp(11px, 1.15vw + 0.4rem, 12px); /* ~44% do título */
+  }
+  
+  .btn-disconnect {
+    font-size: clamp(10px, 1.05vw + 0.35rem, 0.8125rem); /* ~39% do título */
+  }
+  
+  .invite-sent-text,
+  .btn-cancel-invite,
+  .btn-accept-invite,
+  .code-label {
+    font-size: clamp(11px, 1.15vw + 0.4rem, 14px); /* ~44% do título */
+  }
+  
+  .code-input {
+    font-size: clamp(10px, 1.05vw + 0.35rem, 0.8125rem); /* ~39% do título */
+  }
+}
+
+@media (max-width: 480px) {
+  .page-title {
+    font-size: clamp(12px, 3.5vw + 0.2rem, 20px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(10px, 1.75vw + 0.1rem, 10px); /* ~50% do título */
+  }
+  
+  .subject-name {
+    font-size: clamp(7px, 1.35vw + 0.1rem, 11px); /* ~55% do título */
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(7px, 1.25vw + 0.1rem, 10px); /* ~50% do título */
+  }
+  
+  .professor-card.pending .subject-name {
+    font-size: clamp(7px, 1.35vw + 0.1rem, 0.8rem); /* ~55% do título */
+  }
+  
+  .professor-name-badge,
+  .school-name {
+    font-size: clamp(6px, 1vw + 0.1rem, 9px); /* ~39% do título */
+    padding: 0.125rem clamp(0.4rem, 1.2vw, 0.75rem);
+  }
+  
+  .add-instruction {
+    font-size: clamp(7px, 1.1vw + 0.15rem, 9px); /* ~44% do título */
+  }
+  
+  .btn-disconnect {
+    width: auto;
+    max-width: 100%;
+    margin-left: 0;
+    padding: 8px clamp(12px, 3vw, 16px);
+    font-size: clamp(6px, 1vw + 0.1rem, 0.65rem); /* ~39% do título */
+  }
+  
+  .invite-sent-text,
+  .btn-cancel-invite,
+  .btn-accept-invite,
+  .code-label {
+    font-size: clamp(7px, 1.1vw + 0.15rem, 9px); /* ~44% do título */
+  }
+  
+  .code-input {
+    font-size: clamp(6px, 1vw + 0.1rem, 0.65rem); /* ~39% do título */
+    max-width: 120px;
+    height: clamp(24px, 3.2vw, 30px);
+  }
+  
+  .code-input-group {
+    padding: clamp(5px, 1vw, 7px);
+    gap: clamp(5px, 1.4vw, 14px);
+    height: clamp(38px, 4.5vw, 46px);
+  }
+  
+  .input-wrapper {
+    gap: clamp(0.1rem, 0.4vw, 0.3rem);
+  }
+  
+  .invite-status-group {
+    gap: clamp(0.15rem, 0.5vw, 0.3rem);
+    padding: clamp(5px, 0.9vw, 8px);
+    height: clamp(38px, 4.5vw, 46px);
+  }
+}
+
+/* Breakpoint para telas muito pequenas */
+@media (max-width: 360px) {
+  .page-title {
+    font-size: clamp(11px, 4vw + 0.1rem, 18px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(9px, 2vw + 0.05rem, 9px); /* ~50% do título */
+  }
+  
+  .subject-name {
+    font-size: clamp(6px, 1.5vw + 0.05rem, 10px); /* ~55% do título */
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(6px, 1.4vw + 0.05rem, 9px); /* ~50% do título */
+  }
+  
+  .professor-card.pending .subject-name {
+    font-size: clamp(6px, 1.5vw + 0.05rem, 0.75rem); /* ~55% do título */
+  }
+  
+  .professor-name-badge,
+  .school-name {
+    font-size: clamp(5px, 1.1vw + 0.05rem, 8px); /* ~39% do título */
+    padding: 0.125rem clamp(0.3rem, 1.5vw, 0.7rem);
+  }
+  
+  .add-instruction {
+    font-size: clamp(6px, 1.2vw + 0.1rem, 8px); /* ~44% do título */
+  }
+  
+  .btn-disconnect {
+    font-size: clamp(5px, 1.1vw + 0.05rem, 0.6rem); /* ~39% do título */
+    padding: 6px clamp(10px, 3.5vw, 14px);
+  }
+  
+  .invite-sent-text,
+  .btn-cancel-invite,
+  .btn-accept-invite,
+  .code-label {
+    font-size: clamp(6px, 1.2vw + 0.1rem, 8px); /* ~44% do título */
+  }
+  
+  .code-input {
+    font-size: clamp(5px, 1.1vw + 0.05rem, 0.6rem); /* ~39% do título */
+    max-width: 100px;
+    height: clamp(22px, 3vw, 28px);
+  }
+  
+  .code-input-group {
+    padding: clamp(4px, 0.9vw, 6px);
+    gap: clamp(4px, 1.2vw, 12px);
+    height: clamp(36px, 4.2vw, 44px);
+  }
+  
+  .input-wrapper {
+    gap: clamp(0.1rem, 0.35vw, 0.25rem);
+  }
+  
+  .invite-status-group {
+    gap: clamp(0.1rem, 0.6vw, 0.25rem);
+    padding: clamp(4px, 1vw, 7px);
+    height: clamp(36px, 4.2vw, 44px);
+  }
+  
+  .professor-header {
+    gap: clamp(8px, 2.5vw, 16px);
+  }
+  
+  .avatar-container {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .professor-avatar {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .btn-disconnect {
+    margin-left: calc(60px + clamp(8px, 2.5vw, 16px));
+  }
+}
+
+/* Breakpoint para telas extremamente pequenas */
+@media (max-width: 320px) {
+  .page-title {
+    font-size: clamp(10px, 4.5vw, 16px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(8px, 2.2vw, 8px); /* ~50% do título */
+  }
+  
+  .subject-name {
+    font-size: clamp(5px, 1.6vw, 9px); /* ~55% do título */
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(5px, 1.5vw, 8px); /* ~50% do título */
+  }
+  
+  .professor-card.pending .subject-name {
+    font-size: clamp(5px, 1.6vw, 0.7rem); /* ~55% do título */
+  }
+  
+  .professor-name-badge,
+  .school-name {
+    font-size: clamp(4px, 1.2vw, 7px); /* ~39% do título */
+    padding: 0.1rem clamp(0.25rem, 1.8vw, 0.6rem);
+  }
+  
+  .add-instruction {
+    font-size: clamp(5px, 1.3vw, 7px); /* ~44% do título */
+  }
+  
+  .btn-disconnect {
+    font-size: clamp(4px, 1.2vw, 0.55rem); /* ~39% do título */
+    padding: 5px clamp(8px, 4vw, 12px);
+  }
+  
+  .invite-sent-text,
+  .btn-cancel-invite,
+  .btn-accept-invite,
+  .code-label {
+    font-size: clamp(5px, 1.3vw, 7px); /* ~44% do título */
+  }
+  
+  .code-input {
+    font-size: clamp(4px, 1.2vw, 0.55rem); /* ~39% do título */
+    max-width: 90px;
+    height: clamp(20px, 2.8vw, 26px);
+  }
+  
+  .code-input-group {
+    padding: clamp(3px, 0.8vw, 5px);
+    gap: clamp(3px, 1vw, 10px);
+    height: clamp(34px, 3.8vw, 42px);
+  }
+  
+  .input-wrapper {
+    gap: clamp(0.08rem, 0.3vw, 0.2rem);
+  }
+  
+  .invite-status-group {
+    gap: clamp(0.1rem, 0.7vw, 0.2rem);
+    padding: clamp(3px, 1.2vw, 6px);
+    height: clamp(34px, 3.8vw, 42px);
+  }
+  
+  .professor-header {
+    gap: clamp(6px, 3vw, 12px);
+  }
+  
+  .avatar-container {
+    width: 50px;
+    height: 50px;
+  }
+  
+  .professor-avatar {
+    width: 50px;
+    height: 50px;
+  }
+  
+  .btn-disconnect {
+    margin-left: calc(50px + clamp(6px, 3vw, 12px));
+  }
+  
+  .code-input-group {
+    padding: clamp(6px, 1.5vw, 8px);
+    gap: clamp(8px, 2.5vw, 15px);
+    height: auto;
+    min-height: 44px;
+  }
+  
+}
+
+/* ============================================
+   BREAKPOINTS GRANULARES PARA DIFERENTES TELAS
+   ============================================ */
+
+/* Desktop Grande (1400px+) */
+/* Desktop Grande (1400px - 1600px) */
+@media (min-width: 1400px) and (max-width: 1599px) {
+  .page-title {
+    font-size: clamp(32px, 2vw + 0.8rem, 36px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(17px, 1.6vw + 0.6rem, 18px);
+  }
+  
+  .subject-name {
+    font-size: clamp(18px, 1.2vw + 0.7rem, 20px);
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(16px, 1.1vw + 0.65rem, 18px);
+  }
+  
+  .professor-card.pending .subject-name {
+    font-size: clamp(18px, 1.2vw + 0.7rem, 24px);
+  }
+  
+  .professor-name-badge,
+  .school-name {
+    font-size: clamp(13px, 0.9vw + 0.4rem, 14px);
+  }
+  
+  .add-instruction {
+    font-size: clamp(15px, 1vw + 0.45rem, 16px);
+  }
+  
+  .btn-disconnect {
+    font-size: clamp(13px, 0.9vw + 0.4rem, 0.875rem);
+  }
+  
+  .invite-sent-text,
+  .btn-cancel-invite,
+  .btn-accept-invite,
+  .code-label {
+    font-size: clamp(15px, 1vw + 0.45rem, 16px);
+  }
+  
+  .code-input {
+    font-size: clamp(13px, 0.9vw + 0.4rem, 0.9375rem);
+    max-width: 200px;
+    height: 36px;
+  }
+  
+  .code-input-group {
+    padding: 10px;
+    gap: 20px;
+    height: 52px;
+  }
+  
+  .professor-header {
+    gap: 24px;
+  }
+  
+  .avatar-container {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .professor-avatar {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+/* Desktop Muito Grande (1600px - 1920px) */
+@media (min-width: 1600px) and (max-width: 1919px) {
+  .page-title {
+    font-size: clamp(34px, 1.8vw + 0.7rem, 38px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(17px, 1.5vw + 0.55rem, 19px);
+  }
+  
+  .subject-name {
+    font-size: clamp(19px, 1.1vw + 0.65rem, 22px);
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(17px, 1vw + 0.6rem, 19px);
+  }
+  
+  .professor-card.pending .subject-name {
+    font-size: clamp(19px, 1.1vw + 0.65rem, 24px);
+  }
+  
+  .professor-name-badge,
+  .school-name {
+    font-size: clamp(13px, 0.85vw + 0.38rem, 15px);
+  }
+  
+  .add-instruction {
+    font-size: clamp(15px, 0.95vw + 0.42rem, 17px);
+  }
+  
+  .btn-disconnect {
+    font-size: clamp(13px, 0.85vw + 0.38rem, 0.9375rem);
+  }
+  
+  .invite-sent-text,
+  .btn-cancel-invite,
+  .btn-accept-invite,
+  .code-label {
+    font-size: clamp(15px, 0.95vw + 0.42rem, 17px);
+  }
+  
+  .code-input {
+    font-size: clamp(13px, 0.85vw + 0.38rem, 0.9375rem);
+    max-width: 220px;
+    height: 38px;
+  }
+  
+  .code-input-group {
+    padding: 12px;
+    gap: 22px;
+    height: 54px;
+  }
+  
+  .professor-header {
+    gap: 26px;
+  }
+  
+  .avatar-container {
+    width: 85px;
+    height: 85px;
+  }
+  
+  .professor-avatar {
+    width: 85px;
+    height: 85px;
+  }
+}
+
+/* Desktop Ultra Grande (1920px - 2560px) */
+@media (min-width: 1920px) and (max-width: 2559px) {
+  .page-title {
+    font-size: clamp(36px, 1.6vw + 0.6rem, 42px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(18px, 1.4vw + 0.5rem, 20px);
+  }
+  
+  .subject-name {
+    font-size: clamp(20px, 1vw + 0.6rem, 24px);
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(18px, 0.95vw + 0.55rem, 20px);
+  }
+  
+  .professor-card.pending .subject-name {
+    font-size: clamp(20px, 1vw + 0.6rem, 24px);
+  }
+  
+  .professor-name-badge,
+  .school-name {
+    font-size: clamp(14px, 0.8vw + 0.36rem, 16px);
+  }
+  
+  .add-instruction {
+    font-size: clamp(16px, 0.9vw + 0.4rem, 18px);
+  }
+  
+  .btn-disconnect {
+    font-size: clamp(14px, 0.8vw + 0.36rem, 1rem);
+  }
+  
+  .invite-sent-text,
+  .btn-cancel-invite,
+  .btn-accept-invite,
+  .code-label {
+    font-size: clamp(16px, 0.9vw + 0.4rem, 18px);
+  }
+  
+  .code-input {
+    font-size: clamp(14px, 0.8vw + 0.36rem, 1rem);
+    max-width: 240px;
+    height: 40px;
+  }
+  
+  .code-input-group {
+    padding: 14px;
+    gap: 24px;
+    height: 56px;
+  }
+  
+  .professor-header {
+    gap: 28px;
+  }
+  
+  .avatar-container {
+    width: 90px;
+    height: 90px;
+  }
+  
+  .professor-avatar {
+    width: 90px;
+    height: 90px;
+  }
+}
+
+/* Desktop 4K e maiores (2560px+) */
+@media (min-width: 2560px) {
+  .page-title {
+    font-size: clamp(38px, 1.4vw + 0.5rem, 48px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(19px, 1.3vw + 0.45rem, 22px);
+  }
+  
+  .subject-name {
+    font-size: clamp(22px, 0.95vw + 0.55rem, 28px);
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(20px, 0.9vw + 0.5rem, 22px);
+  }
+  
+  .professor-card.pending .subject-name {
+    font-size: clamp(22px, 0.95vw + 0.55rem, 24px);
+  }
+  
+  .professor-name-badge,
+  .school-name {
+    font-size: clamp(15px, 0.75vw + 0.34rem, 18px);
+  }
+  
+  .add-instruction {
+    font-size: clamp(17px, 0.85vw + 0.38rem, 20px);
+  }
+  
+  .btn-disconnect {
+    font-size: clamp(15px, 0.75vw + 0.34rem, 1.125rem);
+  }
+  
+  .invite-sent-text,
+  .btn-cancel-invite,
+  .btn-accept-invite,
+  .code-label {
+    font-size: clamp(17px, 0.85vw + 0.38rem, 20px);
+  }
+  
+  .code-input {
+    font-size: clamp(15px, 0.75vw + 0.34rem, 1.125rem);
+    max-width: 260px;
+    height: 42px;
+  }
+  
+  .code-input-group {
+    padding: 16px;
+    gap: 26px;
+    height: 60px;
+  }
+  
+  .professor-header {
+    gap: 30px;
+  }
+  
+  .avatar-container {
+    width: 95px;
+    height: 95px;
+  }
+  
+  .professor-avatar {
+    width: 95px;
+    height: 95px;
+  }
+  
+  /* Limitar largura máxima do conteúdo para não ficar muito largo */
+  .main-miolo {
+    max-width: 1800px;
+    margin: 0 auto;
+  }
+  
+  .row.g-4 {
+    max-width: 100%;
+  }
+}
+
+/* Desktop Médio (1200px - 1400px) */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .page-title {
+    font-size: clamp(28px, 2.4vw + 0.7rem, 34px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(16px, 1.75vw + 0.55rem, 17px);
+  }
+  
+  .subject-name {
+    font-size: clamp(16px, 1.3vw + 0.65rem, 19px);
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(15px, 1.2vw + 0.6rem, 17px);
+  }
+  
+  .code-input-group {
+    padding: clamp(9px, 1.1vw, 10px);
+    gap: clamp(18px, 1.9vw, 20px);
+    height: clamp(50px, 5.1vw, 52px);
+  }
+  
+  .code-input {
+    max-width: 195px;
+    height: clamp(34px, 4.1vw, 36px);
+  }
+  
+}
+
+/* Desktop Pequeno / Laptop (1024px - 1200px) */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .page-title {
+    font-size: clamp(24px, 2.5vw + 0.6rem, 30px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(15px, 1.8vw + 0.5rem, 16px);
+  }
+  
+  .subject-name {
+    font-size: clamp(14px, 1.35vw + 0.6rem, 18px);
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(13px, 1.25vw + 0.55rem, 15px);
+  }
+  
+  .code-input-group {
+    padding: clamp(8px, 1.2vw, 10px);
+    gap: clamp(15px, 1.8vw, 20px);
+    height: clamp(48px, 5.2vw, 52px);
+  }
+  
+  .code-input {
+    max-width: 190px;
+    height: clamp(33px, 4vw, 36px);
+  }
+  
+}
+
+/* Tablet Landscape (992px - 1024px) */
+@media (min-width: 992px) and (max-width: 1023px) {
+  .page-title {
+    font-size: clamp(22px, 2.6vw + 0.55rem, 28px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(14px, 1.75vw + 0.48rem, 15px);
+  }
+  
+  .subject-name {
+    font-size: clamp(13px, 1.35vw + 0.55rem, 17px);
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(12px, 1.25vw + 0.5rem, 15px);
+  }
+  
+  .code-input-group {
+    padding: clamp(8px, 1.15vw, 9px);
+    gap: clamp(12px, 1.7vw, 18px);
+    height: clamp(46px, 5.3vw, 50px);
+  }
+  
+  .code-input {
+    max-width: 185px;
+    height: clamp(32px, 3.9vw, 35px);
+  }
+  
+}
+
+/* Tablet Portrait / iPad Mini (768px - 992px) - já existe, vou melhorar */
+@media (min-width: 768px) and (max-width: 991px) {
+  
+  .code-input-group {
+    padding: clamp(8px, 1.1vw, 9px);
+    gap: clamp(10px, 1.6vw, 16px);
+    height: clamp(44px, 5vw, 48px);
+  }
+  
+  .code-input {
+    max-width: 175px;
+    height: clamp(30px, 3.8vw, 34px);
+  }
+}
+
+/* Smartphone Grande (640px - 768px) */
+@media (min-width: 640px) and (max-width: 767px) {
+  .page-title {
+    font-size: clamp(16px, 3.2vw + 0.45rem, 22px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(13px, 1.9vw + 0.4rem, 14px);
+  }
+  
+  .subject-name {
+    font-size: clamp(9px, 1.4vw + 0.3rem, 14px);
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(8px, 1.3vw + 0.25rem, 13px);
+  }
+  
+  .code-input-group {
+    padding: clamp(7px, 1.15vw, 8px);
+    gap: clamp(8px, 1.5vw, 14px);
+    height: clamp(42px, 4.8vw, 46px);
+  }
+  
+  .code-input {
+    max-width: 150px;
+    height: clamp(28px, 3.6vw, 32px);
+  }
+  
+}
+
+/* Smartphone Médio (480px - 640px) - já existe, vou melhorar */
+@media (min-width: 480px) and (max-width: 639px) {
+  
+  .code-input-group {
+    padding: clamp(6px, 1.05vw, 7px);
+    gap: clamp(6px, 1.3vw, 12px);
+    height: clamp(40px, 4.5vw, 44px);
+  }
+  
+  .code-input {
+    max-width: 130px;
+    height: clamp(26px, 3.4vw, 30px);
+  }
+}
+
+/* Smartphone Pequeno (375px - 480px) */
+@media (min-width: 375px) and (max-width: 479px) {
+  .page-title {
+    font-size: clamp(13px, 3.8vw + 0.3rem, 18px);
+  }
+  
+  .page-subtitle {
+    font-size: clamp(11px, 2.2vw + 0.25rem, 12px);
+  }
+  
+  .subject-name {
+    font-size: clamp(7px, 1.5vw + 0.15rem, 12px);
+  }
+  
+  .professor-card.add .subject-name {
+    font-size: clamp(7px, 1.4vw + 0.1rem, 11px);
+  }
+  
+  .code-input-group {
+    padding: clamp(5px, 0.95vw, 6px);
+    gap: clamp(5px, 1.2vw, 11px);
+    height: clamp(38px, 4.2vw, 42px);
+  }
+  
+  .code-input {
+    max-width: 115px;
+    height: clamp(24px, 3.2vw, 28px);
+  }
+  
+}
+
+/* Smartphone Muito Pequeno (320px - 375px) */
+@media (min-width: 320px) and (max-width: 374px) {
+  
+  .code-input-group {
+    padding: clamp(4px, 0.85vw, 5px);
+    gap: clamp(4px, 1.1vw, 10px);
+    height: clamp(36px, 3.9vw, 40px);
+  }
+  
+  .code-input {
+    max-width: 100px;
+    height: clamp(22px, 3vw, 26px);
+  }
+}
+
+/* Telas Extremamente Pequenas (< 320px) - já existe, vou melhorar */
+@media (max-width: 319px) {
+  
+  .code-input-group {
+    padding: clamp(3px, 0.75vw, 4px);
+    gap: clamp(3px, 1vw, 9px);
+    height: clamp(34px, 3.7vw, 38px);
+  }
+  
+  .code-input {
+    max-width: 90px;
+    height: clamp(20px, 2.8vw, 24px);
+  }
+}
+
+/* ============================================
+   GARANTIR SCROLL FUNCIONAL EM TODAS AS TELAS
+   ============================================ */
+
+/* Forçar scroll em todos os elementos principais */
+html, body {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+/* Garantir que containers não bloqueiem scroll */
+.container-fluid,
+.container-fluid .row,
+.main-content-wrapper,
+.main-miolo {
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+/* Garantir que o grid de cards permita scroll */
+.row.g-4 {
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+/* Remover qualquer altura fixa que possa bloquear */
+.main-miolo,
+.main-content-wrapper {
+  min-height: 100vh !important;
+  height: auto !important;
+}
+
+/* Garantir que a página inteira permita scroll - regra final */
+body.professores-page,
+body:has(.professor-card) {
+  overflow-y: scroll !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+/* Forçar scroll no viewport - especialmente para tablets */
+@media (max-width: 1024px) {
+  html {
+    overflow-y: scroll !important;
+    height: 100% !important;
+  }
+  
+  body {
+    overflow-y: scroll !important;
+    -webkit-overflow-scrolling: touch;
+    height: auto !important;
+    position: relative !important;
+  }
+  
+  .container-fluid {
+    overflow-y: visible !important;
+    height: auto !important;
+  }
+  
+  .main-content-wrapper {
+    overflow-y: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  
+  .main-miolo {
+    overflow-y: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: auto !important;
+  }
+  
+  .row.g-4 {
+    overflow: visible !important;
+    height: auto !important;
+  }
+}
+
+/* Regra adicional para garantir scroll em todas as telas */
+html, 
+body, 
+.container-fluid, 
+.container-fluid .row.g-0,
+.main-content-wrapper, 
+.main-miolo,
+.main-miolo .row.g-4 {
+  padding-right: 6px;
+  max-height: none !important;
+  overflow-y: visible !important;
+}
+
+/* Garantir que body e html permitam scroll */
+html {
+  overflow-y: scroll !important;
+}
+
+body {
+  overflow-y: scroll !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* /dash/professores (aluno) — skeleton primeiro paint (shimmer em dash-skeleton.css) */
+/* -------------------------------------------------------------------------- */
+
+.professores-meus-professores-page .main-miolo {
+  position: relative;
+}
+
+.professores-meus-professores-page #professores-page-skeleton.professores-page-skel {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: #ffffff;
+  opacity: 1;
+  transition: opacity 0.42s cubic-bezier(0.33, 1, 0.68, 1);
+  will-change: opacity;
+  min-height: 100%;
+}
+
+.professores-meus-professores-page #professores-page-skeleton.professores-page-skel.professores-page-skel--exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.professores-meus-professores-page #professores-page-skeleton.professores-page-skel[hidden] {
+  display: none !important;
+}
+
+.professores-meus-professores-page .professores-page-skel__wrap {
+  width: 100%;
+  padding: 50px var(--layout-gutter, 33px) 40px;
+  box-sizing: border-box;
+  display: grid;
+  gap: 24px;
+}
+
+.professores-meus-professores-page .professores-page-skel__header {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.professores-meus-professores-page .professores-page-skel__header-text {
+  flex: 1;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.professores-meus-professores-page .professores-page-skel__logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+
+.professores-meus-professores-page .professores-page-skel__grid {
+  --professores-skel-grid-gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(280px, calc((100% - 2 * var(--professores-skel-grid-gap)) / 3)), 1fr)
+  );
+  gap: var(--professores-skel-grid-gap);
+  width: 100%;
+  min-width: 0;
+  justify-content: stretch;
+  justify-items: stretch;
+  align-items: stretch;
+}
+
+@media (max-width: 576px) {
+  .professores-meus-professores-page .professores-page-skel__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .professores-meus-professores-page .professores-page-skel__wrap {
+    padding-top: clamp(24px, 6vw, 50px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .professores-meus-professores-page #professores-page-skeleton.professores-page-skel {
+    transition: none;
+  }
+
+  .professores-meus-professores-page #professores-page-skeleton .mp-dash-skel {
+    animation: none;
+    background: #e5e7eb;
+  }
+}
+
+html[data-mp-theme="dark"] .professores-meus-professores-page #professores-page-skeleton.professores-page-skel {
+  background: #1e293b !important;
+} 

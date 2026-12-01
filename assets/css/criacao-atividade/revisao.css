@@ -1,0 +1,286 @@
+/* --- Passo 3: RevisÃ£o --- */
+
+/* CartÃ£o alinhado ao passo ConteÃºdo (sombra mais suave) â€” sem overflow:hidden para nÃ£o cortar o traÃ§o do cabeÃ§alho */
+.mp-ca-card--revisao{
+  background:#fff;
+  border-color:#eeeeee;
+  box-shadow:0 1px 3px rgba(15,23,42,.06);
+}
+
+/* Margens horizontais como no passo ConteÃºdo; linha do shell jÃ¡ Ã© uma Ãºnica box-shadow */
+.mp-ca-card--revisao > .mp-ca-card__head{
+  margin-left:40px;
+  margin-right:40px;
+}
+
+/* Separador antes da confirmaÃ§Ã£o (reseta estilos do <hr> do Bootstrap: opacity/bordas extra) */
+hr.mp-ca-revisao__rule{
+  display:block;
+  width:auto;
+  height:0;
+  margin:0 40px;
+  margin-left: 0px;
+  margin-right: 0px;
+  padding:0;
+  border:0;
+  border-top:1px solid #D9D9D9;
+  opacity:1;
+  color:transparent;
+  background:none;
+  box-sizing:border-box;
+}
+
+.mp-ca-revisao-meta{
+  margin:20px 40px 24px;
+  padding:16px 18px 18px;
+  border-radius:12px;
+  border:1px solid #e5e7eb;
+  background:#f8fafc;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:8px;
+  width:auto;
+  box-sizing:border-box;
+}
+
+.mp-ca-revisao-meta__label{
+  display:block;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:#94a3b8;
+  line-height:1.2;
+  margin:0;
+  padding:0;
+}
+
+.mp-ca-revisao-meta__titulo{
+  display:block;
+  width:100%;
+  font-size:16px;
+  font-weight:800;
+  color:#0f172a;
+  line-height:1.35;
+  margin:0;
+  padding:0;
+  word-break:break-word;
+}
+
+/* Moldura cinza em volta do artigo; conteÃºdo numa â€œfolhaâ€ branca */
+.mp-ca-revisao-preview{
+  margin: 32px;
+  /* padding:18px; */
+  margin-top: 32px;
+  /* background: #fbfbfb; */
+  border-radius:14px;
+  box-sizing:border-box;
+}
+
+.mp-ca-revisao-preview__sheet{
+  background: #fbfbfb;
+  border-radius:12px;
+  border: 1px solid #D9D9D9;
+  padding: 40px;
+  /* box-shadow:0 1px 3px rgba(15,23,42,.08); */
+  box-sizing:border-box;
+}
+
+.mp-ca-revisao-preview__sheet--empty{
+  padding:20px;
+}
+
+.mp-ca-revisao-preview__empty{
+  padding:28px 20px;
+  border:2px dashed #e5e7eb;
+  border-radius:12px;
+  background:#fafafa;
+  text-align:center;
+}
+
+.mp-ca-revisao-preview__empty p{
+  margin:0;
+  font-size:14px;
+  line-height:1.55;
+  color:#64748b;
+  max-width:520px;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+.mp-ca-revisao-preview__video{
+  margin:0 0 28px;
+  padding:16px 18px;
+  border-radius:12px;
+  border:1px solid #e5e7eb;
+  background:#fff;
+}
+
+.mp-ca-revisao-preview__video-title{
+  font-size:14px;
+  font-weight:800;
+  color:#0f172a;
+  margin-bottom:8px;
+}
+
+.mp-ca-revisao-preview__video-link{
+  font-size:13px;
+  word-break:break-word;
+  color:#2563eb;
+  text-decoration:underline;
+}
+
+.mp-ca-revisao-preview__video-empty{
+  font-size:13px;
+  color:#94a3b8;
+  font-weight:600;
+}
+
+.mp-ca-revisao-preview__h1{
+  margin: 0 0 16px;
+  font-size: 30px;
+  font-weight: 700;
+  color:#1f2937;
+  letter-spacing:-0.02em;
+  line-height:1.35;
+}
+
+.mp-ca-revisao-preview__h2{
+  margin:36px 0 18px;
+  margin-top: 0px;
+  font-size: 20px;
+  font-weight: 600;
+  color:#1e293b;
+  letter-spacing:-0.01em;
+  line-height:1.4;
+}
+
+.mp-ca-revisao-preview__h2:first-child{
+  margin-top:0;
+}
+
+.mp-ca-revisao-preview__p{
+  margin:0 0 22px;
+  font-size: 16px;
+  line-height:1.72;
+  color: #374151;
+}
+
+.mp-ca-revisao-preview__p:last-child{
+  margin-bottom:0;
+}
+
+.mp-ca-revisao-preview__figure{
+  margin:8px 0 28px;
+}
+
+.mp-ca-revisao-preview__img-wrap{
+  border-radius:12px;
+  overflow:hidden;
+  border:1px solid #eeeeee;
+  background:#f8fafc;
+}
+
+.mp-ca-revisao-preview__img-wrap--placeholder{
+  min-height:220px;
+  background:
+    linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 50%, #f8fafc 100%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.mp-ca-revisao-preview__img-wrap--placeholder::after{
+  content:"PrÃ©-visualizaÃ§Ã£o da imagem";
+  font-size:13px;
+  font-weight:600;
+  color:#94a3b8;
+}
+
+.mp-ca-revisao-preview__img{
+  display:block;
+  width:100%;
+  height:auto;
+  vertical-align:middle;
+}
+
+.mp-ca-revisao-preview__caption{
+  margin:12px 0 0;
+  padding:12px 14px;
+  font-size:13px;
+  color:#64748b;
+  line-height:1.45;
+  background: #ebebeb;
+  border-radius:8px;
+}
+
+.mp-ca-revisao-preview__quote{
+  margin:8px 0 32px;
+  padding:18px 22px 18px 18px;
+  background:linear-gradient(90deg, #fff5e0 0%, #fff9ef 32%, #fffdfb 58%, #ffffff 100%);
+  border-radius:10px;
+  border:none;
+  border-left:8px solid #ffd300;
+  box-sizing:border-box;
+}
+
+.mp-ca-revisao-preview__quote-text{
+  margin:0 0 12px;
+  font-size:15px;
+  font-style:italic;
+  font-weight:400;
+  color:#4b5563;
+  line-height:1.58;
+}
+
+.mp-ca-revisao-preview__quote-author{
+  display:block;
+  font-size:13px;
+  font-style:normal;
+  font-weight:400;
+  color:#9ca3af;
+  line-height:1.45;
+  margin:0;
+  padding-top:2px;
+}
+
+.mp-ca-revisao-confirm{
+  padding:22px 40px 28px;
+  border-top:none;
+  /* border-radius: 12px; */
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  background:#fafafa;
+}
+
+/* Com erro: mais respiro para o contorno não “grudar” no texto */
+.mp-ca-revisao-confirm.mp-ca-inline-target--invalid{
+  padding:24px 44px 28px;
+}
+
+.mp-ca-revisao-confirm__label{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  margin:0;
+  font-size:14px;
+  line-height:1.5;
+  color:#374151;
+  cursor:pointer;
+  font-weight:500;
+}
+
+.mp-ca-revisao-confirm__input{
+  margin-top:3px;
+  width:18px;
+  height:18px;
+  flex-shrink:0;
+  accent-color:#f5c400;
+}
+
+/* Aviso de validação sob a confirmação: usa .mp-ca-inline-field-msg--notice (shell.css) */
+.mp-ca-revisao-confirm + .mp-ca-inline-field-msg--notice{
+  padding-left:70px;
+}

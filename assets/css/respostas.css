@@ -1,0 +1,397 @@
+/* Respostas - CSS Específico */
+
+/* Tabela de Respostas */
+.respostas-table-container {
+    padding: 32px clamp(24px, 5vw, 56px);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.respostas-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #E5E7EB;
+}
+
+.respostas-table thead {
+    background-color: #f5f5f5;
+}
+
+.respostas-table th {
+    padding: 16px clamp(18px, 2.5vw, 28px);
+    text-align: left;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    color: #374151;
+    background-color: white;
+    /* border-bottom: 1px solid #e5e5e5; */
+}
+
+.respostas-table th:first-child {
+    border-top-left-radius: 12px;
+}
+
+.respostas-table th:last-child {
+    border-top-right-radius: 12px;
+}
+
+.respostas-table tbody tr {
+    border-bottom: 1px solid #E5E7EB;
+    transition: background-color 0.2s;
+}
+
+.respostas-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.respostas-table tbody tr:last-child td:first-child {
+    border-bottom-left-radius: 12px;
+}
+
+.respostas-table tbody tr:last-child td:last-child {
+    border-bottom-right-radius: 12px;
+}
+
+.respostas-table tbody tr:hover {
+    background-color: #fafafa;
+}
+
+.respostas-table tbody tr.respostas-table-empty {
+    border-bottom: none;
+}
+
+.respostas-table tbody tr.respostas-table-empty:hover {
+    background-color: transparent;
+}
+
+.respostas-table-empty-cell {
+    padding: 32px clamp(16px, 4vw, 40px) 40px;
+    vertical-align: middle;
+    text-align: center;
+    white-space: normal;
+    max-width: none;
+}
+
+/* Área tracejada com a largura da tabela (evita o cartão estreito ao centro por max-width do --center) */
+.respostas-table-empty-cell .atividades-empty-state {
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.respostas-table-empty-cell .atividades-empty-state--center {
+    max-width: 100%;
+    width: 100%;
+}
+
+.respostas-table-empty-cell .atividades-empty-state--in-detail {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.respostas-table-empty-cell .atividades-empty-state__title,
+.respostas-table-empty-cell .atividades-empty-state__desc {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    hyphens: auto;
+}
+
+.respostas-table td {
+    padding: 16px clamp(18px, 2.5vw, 28px);
+    font-size: calc(16px * var(--mp-font-scale, 1));
+    font-weight: 400;
+    color: #4B5563;
+    vertical-align: middle;
+}
+
+/* Célula de estado vazio: sem nowrap (colspan — era td:first-child e quebrava o layout do texto) */
+.respostas-table td:first-child:not(.respostas-table-empty-cell) {
+    font-weight: 500;
+    color: #111827;
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Nome da atividade clicável → abre a página de detalhes. Visual discreto para não competir
+   com os badges/nota da linha; só sublinha no hover/focus. */
+.resposta-atividade-link {
+    color: inherit;
+    text-decoration: none;
+    background: none;
+    border-radius: 4px;
+    transition: color .15s ease;
+}
+.resposta-atividade-link:hover,
+.resposta-atividade-link:focus-visible {
+    color: #1F2937;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1.5px;
+    outline: none;
+}
+.resposta-atividade-link:focus-visible {
+    box-shadow: 0 0 0 2px rgba(252, 211, 77, 0.5);
+}
+
+/* Badges de Disciplina */
+.disciplina-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    font-weight: 400;
+    color: #333333;
+}
+
+.disciplina-portugues {
+    background-color: #DBEAFE;
+    color: #1E40AF;
+}
+
+.disciplina-matematica {
+    background-color: #DCFCE1;
+    color: #007D08;
+}
+
+.disciplina-visual {
+    background-color: #EDE9FE;
+    color: #6B21A8;
+}
+
+.disciplina-fisica {
+    background-color: #FAEDFF;
+    color: #AC21A0;
+}
+
+.disciplina-ingles {
+    background-color: #DCFFFF;
+    color: #05888F;
+}
+
+.disciplina-historia {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.disciplina-ciencias {
+    background-color: #FCE7F3;
+    color: #9F1239;
+}
+
+.disciplina-tecnologica {
+    background-color: #E0E7FF;
+    color: #3730A3;
+}
+
+.disciplina-musical {
+    background-color: #FED7AA;
+    color: #9A3412;
+}
+
+/* Badges de Nota */
+.nota-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    color: #333333;
+}
+
+.nota-portugues {
+    background-color: #DBEAFE;
+    color: #1E40AF;
+}
+
+.nota-matematica {
+    background-color: #DCFCE1;
+    color: #007D08;
+}
+
+.nota-visual {
+    background-color: #EDE9FE;
+    color: #6B21A8;
+}
+
+.nota-fisica {
+    background-color: #FAEDFF;
+    color: #AC21A0;
+}
+
+.nota-ingles {
+    background-color: #DCFFFF;
+    color: #05888F;
+}
+
+.nota-historia {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.nota-ciencias {
+    background-color: #FCE7F3;
+    color: #9F1239;
+}
+
+.nota-tecnologica {
+    background-color: #E0E7FF;
+    color: #3730A3;
+}
+
+.nota-musical {
+    background-color: #FED7AA;
+    color: #9A3412;
+}
+
+/* Botão Refazer */
+.btn-refazer {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: none;
+    background-color: #f5f5f5;
+    color: #1F2937;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-refazer:hover {
+    background-color: #eeeeee;
+    color: #333333;
+}
+
+/* Paginação */
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 32px;
+    padding-top: 0px;
+}
+
+/* Wrapper opcional dos números (usado em algumas telas) */
+.pagination-numbers {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pagination-btn {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: #f5f5f5;
+    color: #1F2937;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.pagination-btn:hover {
+    background-color: #eeeeee;
+    color: #333333;
+}
+
+.pagination-btn.active {
+    background-color: #FFD700;
+    color: #000000;
+    font-weight: 600;
+}
+
+.pagination-btn.active:hover {
+    background-color: #FFC700;
+}
+
+.pagination-arrow {
+    font-size: calc(12px * var(--mp-font-scale, 1));
+}
+
+.pagination-number {
+    font-weight: 500;
+}
+
+/* Filtros - Estilos Adicionais */
+.refine-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.refine-item {
+    transition: background-color 0.15s ease-out;
+    background-color: transparent;
+}
+
+.refine-item-toggle.active {
+    background-color: #FFFBE6 !important;
+}
+
+.refine-item:hover:not(.active) {
+    background-color: #FFFBE6;
+}
+
+.refine-dropdown {
+    display: none !important;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 12px 12px 12px;
+    background-color: #ffffff;
+}
+
+.refine-dropdown.open {
+    display: flex !important;
+}
+
+.filter-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 6px 0;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    color: #6b7280;
+    font-weight: 400;
+}
+
+.filter-option input[type="checkbox"],
+.filter-option input[type="radio"] {
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+    margin: 0;
+    accent-color: #0075FF;
+}
+
+.filter-option span {
+    user-select: none;
+}
+
+.filter-remove-icon {
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-remove-icon:hover {
+    opacity: 0.7;
+}
+

@@ -1,0 +1,144 @@
+/*
+ * atividade-gating.css — estilos partilhados pelo módulo `atividade-gating.js`
+ *
+ * Aplica-se a qualquer botão (Aprender/Praticar) que use as classes
+ *   .is-disabled, .is-locked-by-aprender, .is-aprender-concluido
+ * adicionadas dinamicamente por `MpAtividadeGating.aplicarBotao()`.
+ *
+ * Regras genéricas (sem prefixo de variante) funcionam em qualquer site da
+ * plataforma — sidebar (.sidebar-action-btn) e cards (.teacher-btn) partilham
+ * a mesma semântica. Variantes específicas estão isoladas no final do ficheiro
+ * para não colidir com estilos legacy já existentes (em particular
+ * `.sidebar-action-btn.is-disabled` continua definido em atividade_detalhes.css).
+ */
+
+/* ---------- Estado base "disabled": cinza, sem pointer-events ----------- */
+/* Restrito a .teacher-btn para evitar conflito com .sidebar-action-btn que
+   já tem regras próprias em atividade_detalhes.css. */
+.teacher-btn.is-disabled {
+    background-color: #9CA3AF !important;
+    color: #F3F4F6 !important;
+    cursor: not-allowed;
+    pointer-events: none;
+    opacity: 0.78;
+    box-shadow: none;
+}
+
+.teacher-btn.is-disabled svg path {
+    stroke: #F3F4F6;
+    fill: #F3F4F6;
+}
+
+.teacher-btn.is-disabled:hover {
+    background-color: #9CA3AF !important;
+    color: #F3F4F6 !important;
+}
+
+/* ---------- Lock icon dentro do botão Praticar travado ----------- */
+.mp-gating-lock {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 4px;
+    color: currentColor;
+}
+
+.teacher-btn.is-locked-by-aprender .mp-gating-lock {
+    color: #F9FAFB;
+}
+
+/* ---------- Hint textual logo abaixo do botão Praticar travado --------- */
+/* Inserido como sibling pelo JS quando o gating está activo; idempotente. */
+.mp-gating-hint {
+    margin-top: 8px;
+    padding-left: 4px;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    line-height: 1.4;
+    color: #6B7280;
+}
+
+[data-mp-theme="dark"] .mp-gating-hint {
+    color: #94A3B8;
+}
+
+/* ---------- Check verde no botão Aprender concluído ----------- */
+.mp-gating-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 6px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background-color: rgba(16, 185, 129, 0.18);
+    color: #10B981;
+}
+
+.teacher-btn.is-aprender-concluido .mp-gating-check {
+    background-color: #10B981;
+    color: #ffffff;
+}
+
+/* ---------- Banner de bloqueio (igual ao da página de detalhes) ----------
+   Reutilizamos a aparência azul-informativa do `.atividade-bloqueado-banner`
+   em atividade-detalhes-kebab.css mas sem dependência cruzada — quem usa
+   este CSS pode renderizar `.mp-gating-banner` autónomo. */
+.mp-gating-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 12px 0 20px;
+    padding: 14px 16px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-left: 4px solid #3B82F6;
+    border-radius: 8px;
+    color: #1E40AF;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    line-height: 1.5;
+}
+
+.mp-gating-banner__icon {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563EB;
+}
+
+.mp-gating-banner__body { flex: 1 1 auto; }
+.mp-gating-banner__title { font-weight: 700; margin-bottom: 2px; }
+
+.mp-gating-banner__close {
+    flex: 0 0 auto;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    color: #1E40AF;
+    font-size: 16px;
+    line-height: 1;
+    padding: 4px;
+    border-radius: 4px;
+}
+
+.mp-gating-banner__close:hover,
+.mp-gating-banner__close:focus-visible {
+    background: rgba(37, 99, 235, 0.12);
+    outline: none;
+}
+
+[data-mp-theme="dark"] .mp-gating-banner {
+    background: rgba(59, 130, 246, 0.12);
+    border-color: rgba(96, 165, 250, 0.45);
+    border-left-color: #60A5FA;
+    color: #DBEAFE;
+}
+
+[data-mp-theme="dark"] .mp-gating-banner__icon { color: #93C5FD; }
+[data-mp-theme="dark"] .mp-gating-banner__close { color: #DBEAFE; }
+[data-mp-theme="dark"] .mp-gating-banner__close:hover,
+[data-mp-theme="dark"] .mp-gating-banner__close:focus-visible {
+    background: rgba(147, 197, 253, 0.15);
+}

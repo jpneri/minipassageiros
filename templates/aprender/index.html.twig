@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Passageiros - Aprender</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/aprender.css">
+    {% set modoExercicioVal = modoExercicio|default('aprender') %}
+    {# Paridade visual (Corrigir + overlay por exercício): só Aprender. Praticar = fluxo contínuo; correção só após submeter no fim. #}
+    {% set modoParidadeSuperficie = modoExercicioVal|lower == 'aprender' %}
+    {% if modoParidadeSuperficie %}
+    <link rel="stylesheet" href="/assets/css/aprender-paridade-revisao.css">
+    {% endif %}
+    <link rel="stylesheet" href="/assets/css/exercicio-opcoes-imagem.css?v=20260529">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    {% include '_mp_ca_dialog_assets.html.twig' %}
+    {% import 'aprender/_revisao_surface_snippets.html.twig' as rev_surf %}
+</head>
+<body class="mp-mod-{{ modoExercicioVal }}{% if modoParidadeSuperficie %} mp-mod-exercicio-paridade{% endif %}">
+    <!-- Header Container -->
+    <div class="header-container">
+        <header class="header">
+            <div class="logo-section">
+                <img src="/assets/img/logo.png" alt="mini passageiros" class="logo-image">
+            </div>
+            <div class="header-center">
+                <span class="header-title" id="mpAprenderHeaderTitle">{{ exercicios.titulo|default('Exercícios de Aprendizagem') }}</span>
+            </div>
+            <div class="header-right">
+                {# Temporizador só no Praticar; em Aprender não entra no DOM (evita flash e lógica a mais). #}
+                {% if modoExercicioVal|lower == 'praticar' %}
+                <div class="clock" id="clockWrap" role="timer" aria-live="off" aria-label="Tempo restante da atividade">
+                    <svg class="clock-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span class="time" id="timerDisplay">
+                        <span class="time-min" id="timerMin">00</span><span class="time-colon" aria-hidden="true">:</span><span class="time-sec" id="timerSec">00</span>
+                    </span>
+                </div>
+                {% endif %}
+                <button class="close-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+    </div>
+
+    <!-- Main Content Container (altura animada ao mudar de card — aprender.js) -->
+    <div class="container" id="mpAprenderCardShell">
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Progress Indicators - Dinâmico baseado no número de exercícios -->
+            {% set totalExercicios = exercicios.exercicios|length %}
+            <div class="progress-indicators">
+                {% for i in 1..totalExercicios %}
+                    <div class="progress-segment{% if i == 1 %} active{% endif %}"></div>
+                {% endfor %}
+            </div>
+
+            <!-- Content Area - Renderização Dinâmica -->
+            <div class="content-area">
+                {% if exercicios.exercicios|length == 0 %}
+                <div id="aprender-empty-state" class="aprender-empty-state" role="status">
+                    <p class="aprender-empty-title">Não há exercícios para mostrar</p>
+                    <p class="aprender-empty-text">Não foi possível carregar o conteúdo desta atividade. Verifica se estás com sessão iniciada e tenta abrir de novo a partir da página da atividade.</p>
+                </div>
+                {% endif %}
+                {% for exercicio in exercicios.exercicios %}
+                    {% set pageNum = exercicio.page %}
+                    {% set isFirst = loop.first %}
+                    {# cardNum: estilização por tipo #}
+                    {% if exercicio.tipo == 'introducao' %}
+                        {% set cardNum = 1 %}
+                    {% elseif exercicio.tipo == 'video' %}
+                        {% set cardNum = 2 %}
+                    {% elseif exercicio.tipo == 'multiple_choice' or exercicio.tipo == 'multiple_selection' %}
+                        {% set cardNum = 3 %}
+                    {% elseif exercicio.tipo == 'true_false' %}
+                        {% set cardNum = 4 %}
+                    {% elseif exercicio.tipo == 'drag_order' %}
+                        {% set cardNum = 5 %}
+                    {% elseif exercicio.tipo == 'map_drag' or exercicio.tipo == 'image_multi_points' %}
+                        {% set cardNum = 6 %}
+                    {% elseif exercicio.tipo == 'column_matching' %}
+                        {% set cardNum = 7 %}
+                    {% elseif exercicio.tipo == 'text_input' %}
+                        {% set cardNum = 8 %}
+                    {% elseif exercicio.tipo == 'fill_blanks' %}
+                        {% set cardNum = 9 %}
+                    {% else %}
+                        {% set cardNum = 1 %}
+                    {% endif %}
+                    
+                    {# Introdução → page-1, card-1 #}
+                    {% if exercicio.tipo == 'introducao' %}
+                        <div class="page page-{{ pageNum }} page-{{ cardNum }} card-{{ cardNum }}{% if isFirst %} active{% endif %}" data-page-num="{{ pageNum }}" data-exercise-id="{{ exercicio.id|default('') }}" data-tipo="{{ exercicio.tipo }}" data-ordem-index="{{ loop.index0 }}">
+                            <div class="page-1-bee-section">
+                                <img src="/assets/img/abelha.png" alt="Abelha" class="page-1-bee-image">
+                                <div class="page-1-speech-bubble">
+                                    <p>{{ exercicio.texto|default('Olá! Vamos aprender juntos nesta atividade educativa.') }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    
+                    {# Vídeo → page-2, card-2 #}
+                    {% elseif exercicio.tipo == 'video' %}
+                        {% set video_descricao = exercicio.descricao|default('')|trim %}
+                        {% set video_titulo_fallback = exercicio.titulo|default('')|trim %}
+                        <div class="page page-{{ pageNum }} page-{{ cardNum }} card-{{ cardNum }}" data-page-num="{{ pageNum }}" data-exercise-id="{{ exercicio.id|default('') }}" data-tipo="{{ exercicio.tipo }}" data-ordem-index="{{ loop.index0 }}">
+                            <div class="page-2-content">
+                                {% if video_descricao != '' %}
+                                <div class="page-2-bee-section">
+                                    <img src="/assets/img/abelha.png" alt="Abelha" class="page-2-bee-image">
+                                    <div class="page-2-speech-bubble">
+                                        <p>{{ video_descricao }}</p>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <div class="page-2-video-default-intro">
+                                    <h2 class="page-2-video-default-title">{{ video_titulo_fallback != '' ? video_titulo_fallback : 'Vídeo' }}</h2>
+                                    <p class="page-2-video-default-description">Assiste ao vídeo abaixo. Quando terminares, avança para continuar a atividade.</p>
+                                </div>
+                                {% endif %}
+                                {% set videoRaw = (exercicio.video ?? exercicio.video_url ?? '')|default('')|trim %}
+                                <div class="mp-video-simple" data-video-url="{{ videoRaw|e('html_attr') }}">
+                                    <div class="mp-video-simple__loading" aria-hidden="true">
+                                        <div class="mp-video-simple__shimmer"></div>
+                                        <div class="mp-video-simple__badge">
+                                            <span class="mp-video-simple__badge-icon" aria-hidden="true"></span>
+                                            <span class="mp-video-simple__badge-text">A carregar vídeo…</span>
+                                        </div>
+                                    </div>
+                                    <iframe class="mp-video-simple__iframe" title="Vídeo" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                                    <button type="button" class="mp-video-simple__shield" aria-label="Ativar vídeo"></button>
+                                </div>
+                            </div>
+                            {% if modoExercicioVal|lower == 'praticar' %}
+                            <div class="page-2-action-buttons">
+                                <button type="button" class="page-2-action-btn" aria-label="Ação vídeo">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                                    </svg>
+                                </button>
+                                <button type="button" class="page-2-action-btn" aria-label="Ajuda">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22" fill="none">
+                                        <g clip-path="url(#clip0_282_6990)">
+                                          <path d="M6.72461 19.2371L6.1832 20.5047C5.37969 20.0965 4.64062 19.5938 3.97031 19.0051L4.9457 18.0297C5.48281 18.498 6.08008 18.9062 6.72461 19.2371ZM1.74453 11.6875H0.365234C0.425391 12.5984 0.597266 13.4793 0.867969 14.3129L2.14844 13.8016C1.93789 13.127 1.79609 12.418 1.74453 11.6875ZM1.74453 10.3125C1.80469 9.50469 1.96797 8.72266 2.22148 7.98789L0.953906 7.44648C0.631641 8.34883 0.429688 9.31133 0.365234 10.3125H1.74453ZM2.76289 6.72461C3.09805 6.08437 3.50195 5.48711 3.97031 4.94141L2.99492 3.96602C2.40625 4.63633 1.89922 5.37539 1.49531 6.17891L2.76289 6.72461ZM17.0586 18.0297C16.4613 18.5453 15.7953 18.9879 15.0777 19.3359L15.5891 20.6164C16.4785 20.191 17.2992 19.6453 18.034 19.0008L17.0586 18.0297ZM4.94141 3.97031C5.53867 3.45469 6.20469 3.01211 6.92227 2.66406L6.41094 1.38359C5.52148 1.80898 4.70078 2.35469 3.97031 2.99922L4.94141 3.97031ZM19.2371 15.2754C18.902 15.9156 18.498 16.5129 18.0297 17.0586L19.0051 18.034C19.5938 17.3637 20.1008 16.6203 20.5047 15.8211L19.2371 15.2754ZM20.2555 11.6875C20.1953 12.4953 20.032 13.2773 19.7785 14.0121L21.0461 14.5535C21.3684 13.6469 21.5703 12.6844 21.6305 11.6832H20.2555V11.6875ZM13.8016 19.8516C13.127 20.0664 12.418 20.2039 11.6875 20.2555V21.6348C12.5984 21.5746 13.4793 21.4027 14.3129 21.132L13.8016 19.8516ZM10.3125 20.2555C9.50469 20.1953 8.72266 20.032 7.98789 19.7785L7.44648 21.0461C8.35313 21.3684 9.31563 21.5703 10.3168 21.6305V20.2555H10.3125ZM19.8516 8.19844C20.0664 8.87305 20.2039 9.58203 20.2555 10.3125H21.6348C21.5746 9.40156 21.4027 8.5207 21.132 7.68711L19.8516 8.19844ZM3.97031 17.0586C3.45469 16.4613 3.01211 15.7953 2.66406 15.0777L1.38359 15.5891C1.80898 16.4785 2.35469 17.2992 2.99922 18.034L3.97031 17.0586ZM11.6875 1.74453C12.4953 1.80469 13.273 1.96797 14.0121 2.22148L14.5535 0.953906C13.6512 0.631641 12.6887 0.429688 11.6875 0.365234V1.74453ZM8.19844 2.14844C8.87305 1.93359 9.58203 1.79609 10.3125 1.74453V0.365234C9.40156 0.425391 8.5207 0.597266 7.68711 0.867969L8.19844 2.14844ZM19.0051 3.96602L18.0297 4.94141C18.5453 5.53867 18.9879 6.20469 19.3402 6.92227L20.6207 6.41094C20.1953 5.52148 19.6496 4.70078 19.0051 3.96602ZM17.0586 3.97031L18.034 2.99492C17.3637 2.40625 16.6246 1.89922 15.8211 1.49531L15.2797 2.76289C15.9156 3.09805 16.5172 3.50195 17.0586 3.97031Z" fill="white"/>
+                                          <path d="M11 16.8438C11.6645 16.8438 12.2031 16.3051 12.2031 15.6406C12.2031 14.9762 11.6645 14.4375 11 14.4375C10.3355 14.4375 9.79688 14.9762 9.79688 15.6406C9.79688 16.3051 10.3355 16.8438 11 16.8438Z" fill="white"/>
+                                          <path d="M11.3309 13.4062H10.6434C10.3598 13.4062 10.1278 13.1742 10.1278 12.8906C10.1278 9.83984 13.4535 10.1449 13.4535 8.25859C13.4535 7.39922 12.6887 6.53125 10.9871 6.53125C9.73675 6.53125 9.08363 6.94375 8.44339 7.76445C8.27581 7.9793 7.96644 8.02227 7.7473 7.86758L7.18441 7.47227C6.94378 7.30469 6.88792 6.96523 7.07269 6.7332C7.98363 5.56445 9.06644 4.8125 10.9914 4.8125C13.2387 4.8125 15.1766 6.09297 15.1766 8.25859C15.1766 11.1633 11.8508 10.9871 11.8508 12.8906C11.8465 13.1742 11.6145 13.4062 11.3309 13.4062Z" fill="white"/>
+                                        </g>
+                                        <defs>
+                                          <clipPath id="clip0_282_6990">
+                                            <path d="M0 0H22V22H0V0Z" fill="white"/>
+                                          </clipPath>
+                                        </defs>
+                                    </svg>
+                                </button>
+                                <button type="button" class="page-2-action-btn" aria-label="Repetir">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                        <path d="M23 4v6h-6"></path>
+                                        <path d="M1 20v-6h6"></path>
+                                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            {% endif %}
+                        </div>
+                    
+                    {# Múltipla escolha / seleção múltipla → page-3, card-3 #}
+                    {% elseif exercicio.tipo == 'multiple_choice' or exercicio.tipo == 'multiple_selection' %}
+                        <div class="page page-{{ pageNum }} page-{{ cardNum }} card-{{ cardNum }}" data-page-num="{{ pageNum }}" data-exercise-id="{{ exercicio.id|default('') }}" data-tipo="{{ exercicio.tipo }}" data-ordem-index="{{ loop.index0 }}">
+                            {{ rev_surf.surface_open(modoParidadeSuperficie) }}
+                            <div class="page-3-question-section revisar-page-3-question-section">
+                                <h2 class="page-3-question-text revisar-page-3-question-text">{{ exercicio.titulo|default(exercicio.tipo == 'multiple_selection' ? 'Assinala todas as opções corretas:' : 'Escolhe a opção correta:') }}</h2>
+                                <p class="page-3-question-description revisar-page-3-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="page-3-answers-grid revisar-page-3-answers-grid">
+                                    {% if exercicio.opcoes %}
+                                        {% for opcao in exercicio.opcoes %}
+                                            {% set mcTipo = opcao.tipo_opcao|default('texto') %}
+                                            {% set mcImg = (opcao.imagem_url ?? '')|trim %}
+                                            {% set mcCaption = (opcao.texto ?? '')|trim %}
+                                            {% set mcIsImage = mcTipo != 'texto' and mcImg != '' %}
+                                            <button class="page-3-answer-btn revisar-page-3-answer-btn{% if mcIsImage %} page-3-answer-btn--image{% if mcCaption != '' %} page-3-answer-btn--image-caption{% endif %}{% endif %}" data-answer="{{ opcao.letra }}">
+                                                <span class="page-3-answer-row revisar-page-3-answer-row">
+                                                    {% if mcIsImage %}
+                                                        <span class="page-3-answer-img-wrap revisar-page-3-answer-img-wrap">
+                                                            <img class="page-3-answer-img revisar-page-3-answer-img" src="{{ mcImg|e('html_attr') }}" alt="{{ mcCaption|default('Opção ' ~ opcao.letra)|e('html_attr') }}">
+                                                            <span role="button" tabindex="0" class="mp-mc-opt-expand" data-mp-mc-img-expand aria-label="Ver imagem em tamanho grande" title="Ver imagem">
+                                                                <svg class="mp-mc-opt-expand__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+                                                            </span>
+                                                            <span class="page-3-answer-img-meta revisar-page-3-answer-img-meta">
+                                                                <span class="page-3-answer-letter revisar-page-3-answer-letter">{{ opcao.letra }}.</span>
+                                                                {% if mcCaption != '' %}
+                                                                    <span class="page-3-answer-img-caption revisar-page-3-answer-img-caption">{{ mcCaption }}</span>
+                                                                {% endif %}
+                                                            </span>
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="page-3-answer-letter revisar-page-3-answer-letter">{{ opcao.letra }}.</span>
+                                                        <span class="page-3-answer-text revisar-page-3-answer-text">{{ opcao.texto }}</span>
+                                                    {% endif %}
+                                                </span>
+                                            </button>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {{ rev_surf.surface_close_mc(modoParidadeSuperficie, exercicio) }}
+                        </div>
+                    
+                    {# Verdadeiro/Falso → page-4, card-4 #}
+                    {% elseif exercicio.tipo == 'true_false' %}
+                        <div class="page page-{{ pageNum }} page-{{ cardNum }} card-{{ cardNum }}" data-page-num="{{ pageNum }}" data-exercise-id="{{ exercicio.id|default('') }}" data-tipo="{{ exercicio.tipo }}" data-ordem-index="{{ loop.index0 }}">
+                            {{ rev_surf.surface_open(modoParidadeSuperficie) }}
+                            <div class="page-4-question-section revisar-page-4-question-section">
+                                <h2 class="page-4-question-text revisar-page-4-question-text">{{ exercicio.titulo|default('Decide se esta afirmação é verdadeira ou falsa:') }}</h2>
+                                <p class="page-4-question-description revisar-page-4-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="page-4-image-placeholder revisar-page-4-image-placeholder">
+                                    {% set exImg = (exercicio.imagem_url ?? '')|trim %}
+                                    {% if exImg != '' %}
+                                        <img class="mp-ex-image" src="{{ exImg|e('html_attr') }}" alt="Imagem do exercício">
+                                    {% else %}
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="38" viewBox="0 0 56 38" fill="none">
+                                            <path d="M16.2355 2.89548C18.5698 -0.965162 24.1699 -0.96516 26.5043 2.89548L41.8648 28.2995C44.2827 32.2982 41.4034 37.404 36.7304 37.404H6.00933C1.33641 37.404 -1.54292 32.2982 0.874937 28.2995L16.2355 2.89548Z" fill="#ADAEBC"/>
+                                            <path d="M38.7502 18.7817C41.0898 14.9533 46.65 14.9533 48.9896 18.7817L54.7912 28.2753C57.2345 32.2734 54.3571 37.404 49.6715 37.404H38.0682C33.3826 37.404 30.5052 32.2734 32.9485 28.2753L38.7502 18.7817Z" fill="#ADAEBC"/>
+                                        </svg>
+                                    {% endif %}
+                                </div>
+                                {% set exFonte = (exercicio.imagem_fonte ?? '')|trim %}
+                                {% set exLeg = (exercicio.imagem_legenda ?? '')|trim %}
+                                {% if exImg != '' and (exLeg != '' or exFonte != '') %}
+                                    <div class="mp-ex-caption-wrap">
+                                        {% if exLeg != '' %}
+                                            <div class="mp-ex-caption mp-ex-caption--legenda">{{ exLeg }}</div>
+                                        {% endif %}
+                                        {% if exFonte != '' %}
+                                            <div class="mp-ex-caption"><span class="mp-ex-caption-label">Fonte:</span> {{ exFonte }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                                <div class="page-4-true-false-buttons revisar-page-4-true-false-buttons">
+                                    <button class="page-4-true-btn revisar-page-4-true-btn" data-answer="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                        <span>Verdadeiro</span>
+                                    </button>
+                                    <button class="page-4-false-btn revisar-page-4-false-btn" data-answer="false">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
+                                        <span>Falso</span>
+                                    </button>
+                                </div>
+                            </div>
+                            {{ rev_surf.surface_close_tf(modoParidadeSuperficie, exercicio) }}
+                        </div>
+                    
+                    {# Drag Order → page-5, card-5 #}
+                    {% elseif exercicio.tipo == 'drag_order' %}
+                        <div class="page page-{{ pageNum }} page-{{ cardNum }} card-{{ cardNum }}" data-page-num="{{ pageNum }}" data-exercise-id="{{ exercicio.id|default('') }}" data-tipo="{{ exercicio.tipo }}" data-ordem-index="{{ loop.index0 }}">
+                            {{ rev_surf.surface_open(modoParidadeSuperficie) }}
+                            <div class="page-5-question-section revisar-page-5-question-section">
+                                <h2 class="page-5-question-text revisar-page-5-question-text">{{ exercicio.titulo|default('Ordena os itens:') }}</h2>
+                                <p class="page-5-question-description revisar-page-5-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="page-5-answers-vertical revisar-page-5-answers-vertical">
+                                    {% if exercicio.opcoes %}
+                                        {% for opcao in exercicio.opcoes %}
+                                            <button class="page-5-answer-btn-vertical revisar-page-5-answer-btn-vertical" data-answer="{{ opcao.id }}">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="6" viewBox="0 0 14 6" fill="none">
+                                                    <path d="M1 4C0.446875 4 0 4.44688 0 5C0 5.55312 0.446875 6 1 6H13C13.5531 6 14 5.55312 14 5C14 4.44688 13.5531 4 13 4H1ZM1 0C0.446875 0 0 0.446875 0 1C0 1.55313 0.446875 2 1 2H13C13.5531 2 14 1.55313 14 1C14 0.446875 13.5531 0 13 0H1Z" fill="#6B7280"/>
+                                                </svg>
+                                                <span class="page-5-answer-text revisar-page-5-answer-text">{{ opcao.texto }}</span>
+                                            </button>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {{ rev_surf.surface_close_drag(modoParidadeSuperficie, exercicio) }}
+                        </div>
+                    
+                    {# Map Drag → page-6, card-6 (estilização card 6) #}
+                    {% elseif exercicio.tipo == 'map_drag' %}
+                        {% set mapImgSrc = exercicio.imagem_url|default(exercicio.texto)|default('/assets/img/mapa.png') %}
+                        {% set mapMarkerId = 'mapMarker' ~ pageNum %}
+                        <div class="page page-{{ pageNum }} page-{{ cardNum }} card-{{ cardNum }}" data-page-num="{{ pageNum }}" data-exercise-id="{{ exercicio.id|default('') }}" data-tipo="{{ exercicio.tipo }}" data-ordem-index="{{ loop.index0 }}">
+                            {{ rev_surf.surface_open(modoParidadeSuperficie) }}
+                            <div class="page-6-question-section revisar-page-6-question-section">
+                                <h2 class="page-6-question-text revisar-page-6-question-text">{{ exercicio.titulo|default('Arrasta o marcador para a localização correta.') }}</h2>
+                                <p class="page-6-question-description revisar-page-6-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="page-6-map-container revisar-page-6-map-container">
+                                    <img src="{{ mapImgSrc }}" alt="Mapa" class="page-6-map-image revisar-page-6-map-image" referrerpolicy="no-referrer">
+                                    <div class="page-6-map-marker" id="{{ mapMarkerId }}" data-page="{{ pageNum }}">
+                                        <svg id="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+                                            <defs>
+                                              <style>
+                                                .cls-1 { fill: none; }
+                                                .cls-2 { fill: white; }
+                                              </style>
+                                            </defs>
+                                            <title>Q-research--X</title>
+                                            <polygon class="cls-2" points="20 9 18 9 16 15 14 9 12 9 14.75 16 12 23 14 23 16 17 18 23 20 23 17.25 16 20 9"/>
+                                            <rect class="cls-1" width="32" height="32"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            {{ rev_surf.surface_close_map(modoParidadeSuperficie, exercicio, mapImgSrc, false) }}
+                        </div>
+                    
+                    {# Image multi points → page-6, card-6 (mesma lógica do mapa: imagem + pontos; vários pontos corretos) #}
+                    {% elseif exercicio.tipo == 'image_multi_points' %}
+                        {% set impImgSrc = exercicio.imagem_url|default(exercicio.texto)|default('/assets/img/mapa.png') %}
+                        <div class="page page-{{ pageNum }} page-{{ cardNum }} card-{{ cardNum }}" data-page-num="{{ pageNum }}" data-exercise-id="{{ exercicio.id|default('') }}" data-tipo="{{ exercicio.tipo }}" data-ordem-index="{{ loop.index0 }}">
+                            {{ rev_surf.surface_open(modoParidadeSuperficie) }}
+                            <div class="page-6-question-section revisar-page-6-question-section">
+                                <h2 class="page-6-question-text revisar-page-6-question-text">{{ exercicio.titulo|default('Seleciona todos os pontos corretos na imagem.') }}</h2>
+                                <p class="page-6-question-description revisar-page-6-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="page-6-map-container page-6-image-multi-container revisar-page-6-map-container revisar-page-6-image-multi-container">
+                                    <img src="{{ impImgSrc }}" alt="Imagem" class="page-6-map-image page-6-image-multi-image revisar-page-6-map-image" referrerpolicy="no-referrer">
+                                    <div class="page-6-map-markers revisar-page-6-map-markers" data-page="{{ pageNum }}" aria-label="Marcadores colocados pelo utilizador"></div>
+                                </div>
+                            </div>
+                            {{ rev_surf.surface_close_map(modoParidadeSuperficie, exercicio, impImgSrc, true) }}
+                        </div>
+                    
+                    {# Column Matching → page-7, card-7 #}
+                    {% elseif exercicio.tipo == 'column_matching' %}
+                        <div class="page page-{{ pageNum }} page-{{ cardNum }} card-{{ cardNum }}" data-page-num="{{ pageNum }}" data-exercise-id="{{ exercicio.id|default('') }}" data-tipo="{{ exercicio.tipo }}" data-ordem-index="{{ loop.index0 }}">
+                            {{ rev_surf.surface_open(modoParidadeSuperficie) }}
+                            <div class="page-7-question-section revisar-page-7-question-section">
+                                <h2 class="page-7-question-text revisar-page-7-question-text">{{ exercicio.titulo|default('Seleciona as opções corretas:') }}</h2>
+                                <p class="page-7-question-description revisar-page-7-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="page-7-answers-multi-grid">
+                                    {% set col_left = exercicio.coluna_esquerda|default([]) %}
+                                    {% set col_right = exercicio.coluna_direita|default([]) %}
+                                    {% if col_left|length > 0 or col_right|length > 0 %}
+                                        {% set left_count = col_left|length %}
+                                        {% set right_count = col_right|length %}
+                                        {% set max_items = left_count > right_count ? left_count : right_count %}
+                                        {% for i in 0..(max_items - 1) %}
+                                            {% if col_left[i] is defined %}
+                                                {% set cmImgL = (col_left[i].imagem_url ?? '')|trim %}
+                                                {% set cmCaptionL = (col_left[i].texto ?? '')|trim %}
+                                                {% set cmTipoL = col_left[i].tipo_opcao|default('texto') %}
+                                                <button class="page-7-answer-btn-multi{% if cmTipoL == 'imagem' and cmImgL != '' %} page-7-answer-btn-multi--image page-7-answer-btn-multi--image-caption{% endif %}" data-column="left" data-answer="{{ col_left[i].id }}">
+                                                    {% if cmTipoL == 'imagem' and cmImgL != '' %}
+                                                        {{ rev_surf.cm_image_option_content(cmImgL, col_left[i].texto, 'Item') }}
+                                                    {% else %}
+                                                        {{ col_left[i].texto }}
+                                                    {% endif %}
+                                                </button>
+                                            {% endif %}
+                                            {% if col_right[i] is defined %}
+                                                {% set cmImgR = (col_right[i].imagem_url ?? '')|trim %}
+                                                {% set cmCaptionR = (col_right[i].texto ?? '')|trim %}
+                                                {% set cmTipoR = col_right[i].tipo_opcao|default('texto') %}
+                                                <button class="page-7-answer-btn-multi{% if cmTipoR == 'imagem' and cmImgR != '' %} page-7-answer-btn-multi--image page-7-answer-btn-multi--image-caption{% endif %}" data-column="right" data-answer="{{ col_right[i].id }}">
+                                                    {% if cmTipoR == 'imagem' and cmImgR != '' %}
+                                                        {{ rev_surf.cm_image_option_content(cmImgR, col_right[i].texto, 'Item') }}
+                                                    {% else %}
+                                                        {{ col_right[i].texto }}
+                                                    {% endif %}
+                                                </button>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% elseif exercicio.opcoes %}
+                                        {% for opcao in exercicio.opcoes %}
+                                            {% set cmImg = (opcao.imagem_url ?? '')|trim %}
+                                            {% set cmCaption = (opcao.texto ?? '')|trim %}
+                                            {% set cmTipo = opcao.tipo_opcao|default('texto') %}
+                                            <button class="page-7-answer-btn-multi{% if cmTipo == 'imagem' and cmImg != '' %} page-7-answer-btn-multi--image page-7-answer-btn-multi--image-caption{% endif %}" data-column="{{ loop.index0 is even ? 'left' : 'right' }}" data-answer="{{ opcao.id }}">
+                                                {% if cmTipo == 'imagem' and cmImg != '' %}
+                                                    {{ rev_surf.cm_image_option_content(cmImg, opcao.texto, 'Item') }}
+                                                {% else %}
+                                                    {{ opcao.texto }}
+                                                {% endif %}
+                                            </button>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {{ rev_surf.surface_close_match(modoParidadeSuperficie, exercicio) }}
+                        </div>
+                    
+                    {# Text Input → page-8, card-8 #}
+                    {% elseif exercicio.tipo == 'text_input' %}
+                        <div class="page page-{{ pageNum }} page-{{ cardNum }} card-{{ cardNum }}" data-page-num="{{ pageNum }}" data-exercise-id="{{ exercicio.id|default('') }}" data-tipo="{{ exercicio.tipo }}" data-ordem-index="{{ loop.index0 }}">
+                            {{ rev_surf.surface_open(modoParidadeSuperficie) }}
+                            <div class="page-8-question-section revisar-page-8-question-section">
+                                {% set exImg = (exercicio.imagem_url ?? '')|trim %}
+                                <div class="page-8-image-placeholder revisar-page-8-image-placeholder">
+                                    {% if exImg != '' %}
+                                        <img class="mp-ex-image" src="{{ exImg|e('html_attr') }}" alt="Imagem do exercício">
+                                    {% else %}
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="38" viewBox="0 0 56 38" fill="none">
+                                            <path d="M16.2355 2.89548C18.5698 -0.965162 24.1699 -0.96516 26.5043 2.89548L41.8648 28.2995C44.2827 32.2982 41.4034 37.404 36.7304 37.404H6.00933C1.33641 37.404 -1.54292 32.2982 0.874937 28.2995L16.2355 2.89548Z" fill="#ADAEBC"/>
+                                            <path d="M38.7502 18.7817C41.0898 14.9533 46.65 14.9533 48.9896 18.7817L54.7912 28.2753C57.2345 32.2734 54.3571 37.404 49.6715 37.404H38.0682C33.3826 37.404 30.5052 32.2734 32.9485 28.2753L38.7502 18.7817Z" fill="#ADAEBC"/>
+                                        </svg>
+                                    {% endif %}
+                                </div>
+                                {% set exFonte = (exercicio.imagem_fonte ?? '')|trim %}
+                                {% set exLeg = (exercicio.imagem_legenda ?? '')|trim %}
+                                {% if exImg != '' and (exLeg != '' or exFonte != '') %}
+                                    <div class="mp-ex-caption-wrap">
+                                        {% if exLeg != '' %}
+                                            <div class="mp-ex-caption mp-ex-caption--legenda">{{ exLeg }}</div>
+                                        {% endif %}
+                                        {% if exFonte != '' %}
+                                            <div class="mp-ex-caption"><span class="mp-ex-caption-label">Fonte:</span> {{ exFonte }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                                <p class="page-8-question-description revisar-page-8-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="page-8-fill-blanks-container revisar-page-8-fill-blanks-container">
+                                    <p class="page-8-fill-blanks-text revisar-page-8-fill-blanks-text">
+                                        {% if exercicio.lacunas %}
+                                            {% for lacuna in exercicio.lacunas %}
+                                                {{ lacuna.texto_antes|default('') }}
+                                                <input type="text" class="page-8-fill-input revisar-page-8-fill-input" placeholder="{{ lacuna.placeholder|default('escreve aqui...') }}">
+                                                {% if loop.last %}{{ lacuna.texto_depois|default('') }}{% endif %}
+                                            {% endfor %}
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            {{ rev_surf.surface_close_text(modoParidadeSuperficie, exercicio) }}
+                        </div>
+                    
+                    {# Fill Blanks → page-9, card-9 #}
+                    {% elseif exercicio.tipo == 'fill_blanks' %}
+                        <div class="page page-{{ pageNum }} page-{{ cardNum }} card-{{ cardNum }}" data-page-num="{{ pageNum }}" data-exercise-id="{{ exercicio.id|default('') }}" data-tipo="{{ exercicio.tipo }}" data-ordem-index="{{ loop.index0 }}">
+                            {{ rev_surf.surface_open(modoParidadeSuperficie) }}
+                            <div class="page-9-question-section revisar-page-9-question-section">
+                                {% set exImg = (exercicio.imagem_url ?? '')|trim %}
+                                <div class="page-9-image-placeholder revisar-page-9-image-placeholder">
+                                    {% if exImg != '' %}
+                                        <img class="mp-ex-image" src="{{ exImg|e('html_attr') }}" alt="Imagem do exercício">
+                                    {% else %}
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="38" viewBox="0 0 56 38" fill="none">
+                                            <path d="M16.2355 2.89548C18.5698 -0.965162 24.1699 -0.96516 26.5043 2.89548L41.8648 28.2995C44.2827 32.2982 41.4034 37.404 36.7304 37.404H6.00933C1.33641 37.404 -1.54292 32.2982 0.874937 28.2995L16.2355 2.89548Z" fill="#ADAEBC"/>
+                                            <path d="M38.7502 18.7817C41.0898 14.9533 46.65 14.9533 48.9896 18.7817L54.7912 28.2753C57.2345 32.2734 54.3571 37.404 49.6715 37.404H38.0682C33.3826 37.404 30.5052 32.2734 32.9485 28.2753L38.7502 18.7817Z" fill="#ADAEBC"/>
+                                        </svg>
+                                    {% endif %}
+                                </div>
+                                {% set exFonte = (exercicio.imagem_fonte ?? '')|trim %}
+                                {% set exLeg = (exercicio.imagem_legenda ?? '')|trim %}
+                                {% if exImg != '' and (exLeg != '' or exFonte != '') %}
+                                    <div class="mp-ex-caption-wrap">
+                                        {% if exLeg != '' %}
+                                            <div class="mp-ex-caption mp-ex-caption--legenda">{{ exLeg }}</div>
+                                        {% endif %}
+                                        {% if exFonte != '' %}
+                                            <div class="mp-ex-caption"><span class="mp-ex-caption-label">Fonte:</span> {{ exFonte }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                                <div class="page-9-bee-and-sentence revisar-page-9-bee-and-sentence">
+                                    <img src="/assets/img/abelha.png" alt="Abelha" class="page-9-bee-image-small revisar-page-9-bee-image-small">
+                                    <div class="page-9-sentence-with-bee revisar-page-9-sentence-with-bee">
+                                        <p class="page-9-sentence-text revisar-page-9-sentence-text">
+                                            {% if exercicio.frase %}
+                                                {{ exercicio.frase }}
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                                <h3 class="page-9-complete-instruction revisar-page-9-complete-instruction">{{ exercicio.titulo|default('Completa as palavras em falta') }}</h3>
+                                <div class="page-9-word-options-grid revisar-page-9-word-options-grid">
+                                    {% if exercicio.palavras_opcoes %}
+                                        {% for palavra in exercicio.palavras_opcoes %}
+                                            <button class="page-9-word-option-btn revisar-page-9-word-option-btn" data-word="{{ palavra }}">{{ palavra }}</button>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {{ rev_surf.surface_close_fill(modoParidadeSuperficie, exercicio) }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Page Results (Good) - Dinâmico: funciona com qualquer quantidade de cards -->
+                {% if exercicios.exercicios|length > 0 %}
+                {% set resultsPageGood = exercicios.exercicios|length + 1 %}
+                <div class="page page-results-good page-{{ resultsPageGood }}" data-page-num="{{ resultsPageGood }}">
+                    <div class="page-10-results-section">
+                        <div class="page-10-image-placeholder">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="56" height="38" viewBox="0 0 56 38" fill="none">
+  <path d="M16.2355 2.89548C18.5698 -0.965162 24.1699 -0.96516 26.5043 2.89548L41.8648 28.2995C44.2827 32.2982 41.4034 37.404 36.7304 37.404H6.00933C1.33641 37.404 -1.54292 32.2982 0.874937 28.2995L16.2355 2.89548Z" fill="#ADAEBC"/>
+  <path d="M38.7502 18.7817C41.0898 14.9533 46.65 14.9533 48.9896 18.7817L54.7912 28.2753C57.2345 32.2734 54.3571 37.404 49.6715 37.404H38.0682C33.3826 37.404 30.5052 32.2734 32.9485 28.2753L38.7502 18.7817Z" fill="#ADAEBC"/>
+</svg>
+                        </div>
+                        <h2 class="page-10-results-message">Muito bem!</h2>
+                        <p class="page-10-results-description">Parabéns! Completaste a atividade com sucesso. Continua assim!</p>
+                        <div class="page-10-results-stats">
+                            <div class="page-10-stat-box page-10-correct-box">
+                                <div class="page-10-stat-number page-10-correct-number" id="correctCount">0</div>
+                                <div class="page-10-stat-label page-10-correct-label">Corretas</div>
+                            </div>
+                            <div class="page-10-stat-box page-10-incorrect-box">
+                                <div class="page-10-stat-number page-10-incorrect-number" id="incorrectCount">0</div>
+                                <div class="page-10-stat-label page-10-incorrect-label">Incorretas</div>
+                            </div>
+                        </div>
+                        <div class="page-10-results-buttons">
+                            <button class="page-10-result-btn review-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M21 21L15 15M7 10L9 12L13 8M3 10C3 10.9193 3.18106 11.8295 3.53284 12.6788C3.88463 13.5281 4.40024 14.2997 5.05025 14.9497C5.70026 15.5998 6.47194 16.1154 7.32122 16.4672C8.1705 16.8189 9.08075 17 10 17C10.9193 17 11.8295 16.8189 12.6788 16.4672C13.5281 16.1154 14.2997 15.5998 14.9497 14.9497C15.5998 14.2997 16.1154 13.5281 16.4672 12.6788C16.8189 11.8295 17 10.9193 17 10C17 9.08075 16.8189 8.1705 16.4672 7.32122C16.1154 6.47194 15.5998 5.70026 14.9497 5.05025C14.2997 4.40024 13.5281 3.88463 12.6788 3.53284C11.8295 3.18106 10.9193 3 10 3C9.08075 3 8.1705 3.18106 7.32122 3.53284C6.47194 3.88463 5.70026 4.40024 5.05025 5.05025C4.40024 5.70026 3.88463 6.47194 3.53284 7.32122C3.18106 8.1705 3 9.08075 3 10Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                <span>Revisão</span>
+                            </button>
+                            <button type="button" class="page-10-result-btn retry-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="14" viewBox="0 0 15 14" fill="none">
+                                    <path d="M1.01562 6.0012H0.75C0.334375 6.0012 0 5.66683 0 5.2512V1.2512C0 0.948075 0.18125 0.673075 0.4625 0.55745C0.74375 0.441825 1.06562 0.504325 1.28125 0.71995L2.58125 2.01995C5.31875 -0.683175 9.72812 -0.6738 12.45 2.0512C15.1844 4.78558 15.1844 9.21683 12.45 11.9512C9.71562 14.6856 5.28438 14.6856 2.55 11.9512C2.15937 11.5606 2.15937 10.9262 2.55 10.5356C2.94062 10.145 3.575 10.145 3.96562 10.5356C5.91875 12.4887 9.08438 12.4887 11.0375 10.5356C12.9906 8.58245 12.9906 5.41683 11.0375 3.4637C9.09375 1.51995 5.95312 1.51058 3.99687 3.43245L5.28125 4.71995C5.49687 4.93558 5.55937 5.25745 5.44375 5.5387C5.32812 5.81995 5.05312 6.0012 4.75 6.0012H1.01562Z" fill="white"/>
+                                  </svg>
+                                <span>Tentar novamente</span>
+                            </button>
+                            <button class="page-10-result-btn finish-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                    <path d="M9.55556 4.25V2.625C9.55556 2.19402 9.39167 1.7807 9.09994 1.47595C8.80822 1.1712 8.41256 1 8 1H2.55556C2.143 1 1.74733 1.1712 1.45561 1.47595C1.16389 1.7807 1 2.19402 1 2.625V12.375C1 12.806 1.16389 13.2193 1.45561 13.524C1.74733 13.8288 2.143 14 2.55556 14H8C8.41256 14 8.80822 13.8288 9.09994 13.524C9.39167 13.2193 9.55556 12.806 9.55556 12.375V10.75M5.66667 7.5H15M15 7.5L12.6667 5.0625M15 7.5L12.6667 9.9375" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                <span>Finalizar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page Results (Bad) - Dinâmico: funciona com qualquer quantidade de cards -->
+                {% set resultsPageBad = exercicios.exercicios|length + 2 %}
+                    <div class="page page-results-bad page-{{ resultsPageBad }}" data-page-num="{{ resultsPageBad }}">
+                    <div class="page-11-results-section" id="mpPage11ResultsSection">
+                        <h2 class="page-11-results-message-bad">Não desistas!</h2>
+                        <div class="page-11-bee-and-speech">
+                            <img src="/assets/img/abelha.png" alt="Abelha" class="page-11-bee-image">
+                            <div class="page-11-speech-bubble">
+                                <p id="page11BeeMessage" data-default-msg="Fizeste alguns erros, mas não há problema! Revê os conteúdos e tenta novamente. Aprender leva tempo e esforço.">Fizeste alguns erros, mas não há problema! Revê os conteúdos e tenta novamente. Aprender leva tempo e esforço.</p>
+                            </div>
+                        </div>
+                        <p class="page-11-results-description">Analisa os teus erros e tenta novamente para melhorar o teu resultado.</p>
+                        <div class="page-11-results-stats">
+                            <div class="page-11-stat-box page-11-correct-box">
+                                <div class="page-11-stat-number page-11-correct-number" id="correctCountBad">0</div>
+                                <div class="page-11-stat-label page-11-correct-label">Corretas</div>
+                            </div>
+                            <div class="page-11-stat-box page-11-incorrect-box">
+                                <div class="page-11-stat-number page-11-incorrect-number" id="incorrectCountBad">0</div>
+                                <div class="page-11-stat-label page-11-incorrect-label">Incorretas</div>
+                            </div>
+                        </div>
+                        <div class="page-11-results-buttons">
+                            <button class="page-11-result-btn page-11-review-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M21 21L15 15M7 10L9 12L13 8M3 10C3 10.9193 3.18106 11.8295 3.53284 12.6788C3.88463 13.5281 4.40024 14.2997 5.05025 14.9497C5.70026 15.5998 6.47194 16.1154 7.32122 16.4672C8.1705 16.8189 9.08075 17 10 17C10.9193 17 11.8295 16.8189 12.6788 16.4672C13.5281 16.1154 14.2997 15.5998 14.9497 14.9497C15.5998 14.2997 16.1154 13.5281 16.4672 12.6788C16.8189 11.8295 17 10.9193 17 10C17 9.08075 16.8189 8.1705 16.4672 7.32122C16.1154 6.47194 15.5998 5.70026 14.9497 5.05025C14.2997 4.40024 13.5281 3.88463 12.6788 3.53284C11.8295 3.18106 10.9193 3 10 3C9.08075 3 8.1705 3.18106 7.32122 3.53284C6.47194 3.88463 5.70026 4.40024 5.05025 5.05025C4.40024 5.70026 3.88463 6.47194 3.53284 7.32122C3.18106 8.1705 3 9.08075 3 10Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                  </svg>
+                                <span>Revisão</span>
+                            </button>
+                            <button type="button" class="page-11-result-btn page-11-retry-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="14" viewBox="0 0 15 14" fill="none">
+                                    <path d="M1.01562 6.0012H0.75C0.334375 6.0012 0 5.66683 0 5.2512V1.2512C0 0.948075 0.18125 0.673075 0.4625 0.55745C0.74375 0.441825 1.06562 0.504325 1.28125 0.71995L2.58125 2.01995C5.31875 -0.683175 9.72812 -0.6738 12.45 2.0512C15.1844 4.78558 15.1844 9.21683 12.45 11.9512C9.71562 14.6856 5.28438 14.6856 2.55 11.9512C2.15937 11.5606 2.15937 10.9262 2.55 10.5356C2.94062 10.145 3.575 10.145 3.96562 10.5356C5.91875 12.4887 9.08438 12.4887 11.0375 10.5356C12.9906 8.58245 12.9906 5.41683 11.0375 3.4637C9.09375 1.51995 5.95312 1.51058 3.99687 3.43245L5.28125 4.71995C5.49687 4.93558 5.55937 5.25745 5.44375 5.5387C5.32812 5.81995 5.05312 6.0012 4.75 6.0012H1.01562Z" fill="white"/>
+                                  </svg>
+                                <span>Tentar novamente</span>
+                            </button>
+                            <button class="page-11-result-btn page-11-finish-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                    <path d="M9.55556 4.25V2.625C9.55556 2.19402 9.39167 1.7807 9.09994 1.47595C8.80822 1.1712 8.41256 1 8 1H2.55556C2.143 1 1.74733 1.1712 1.45561 1.47595C1.16389 1.7807 1 2.19402 1 2.625V12.375C1 12.806 1.16389 13.2193 1.45561 13.524C1.74733 13.8288 2.143 14 2.55556 14H8C8.41256 14 8.80822 13.8288 9.09994 13.524C9.39167 13.2193 9.55556 12.806 9.55556 12.375V10.75M5.66667 7.5H15M15 7.5L12.6667 5.0625M15 7.5L12.6667 9.9375" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                <span>Finalizar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Sem exercícios: ordem vazia ou nenhum card configurado -->
+                <div class="page page-empty-state active" data-page-num="1">
+                    <div class="page-empty-state-inner">
+                        <p>Nenhum exercício configurado para esta atividade.</p>
+                        <p>Adiciona exercícios na ordem em <strong>ordem_exercicios</strong> ou configura a atividade.</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Review Pages - Duplicação das páginas 3-8 para revisão -->
+                <!-- Review 1: Question and Answers (duplicado de page-3) -->
+                <div class="review-page review-1">
+                    <div class="review-1-question-section">
+                        <h2 class="review-1-question-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit?</h2>
+                        <p class="review-1-question-description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.</p>
+                        <div class="review-1-answers-grid">
+                            <button class="review-1-answer-btn" data-answer="A">
+                                <span class="review-1-answer-row">
+                                    <span class="review-1-answer-letter">A.</span>
+                                    <span class="review-1-answer-text">Lorem ipsum dolor</span>
+                                </span>
+                            </button>
+                            <button class="review-1-answer-btn" data-answer="B">
+                                <span class="review-1-answer-row">
+                                    <span class="review-1-answer-letter">B.</span>
+                                    <span class="review-1-answer-text">Consectetur adipiscing</span>
+                                </span>
+                            </button>
+                            <button class="review-1-answer-btn" data-answer="C">
+                                <span class="review-1-answer-row">
+                                    <span class="review-1-answer-letter">C.</span>
+                                    <span class="review-1-answer-text">Sed do eiusmod tempor</span>
+                                </span>
+                            </button>
+                            <button class="review-1-answer-btn" data-answer="D">
+                                <span class="review-1-answer-row">
+                                    <span class="review-1-answer-letter">D.</span>
+                                    <span class="review-1-answer-text">Ut enim ad minim</span>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 2: True/False Question (duplicado de page-4) -->
+                <div class="review-page review-2">
+                    <div class="review-2-question-section">
+                        <h2 class="review-2-question-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit?</h2>
+                        <div class="review-2-image-placeholder">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="56" height="38" viewBox="0 0 56 38" fill="none">
+                                <path d="M16.2355 2.89548C18.5698 -0.965162 24.1699 -0.96516 26.5043 2.89548L41.8648 28.2995C44.2827 32.2982 41.4034 37.404 36.7304 37.404H6.00933C1.33641 37.404 -1.54292 32.2982 0.874937 28.2995L16.2355 2.89548Z" fill="#ADAEBC"/>
+                                <path d="M38.7502 18.7817C41.0898 14.9533 46.65 14.9533 48.9896 18.7817L54.7912 28.2753C57.2345 32.2734 54.3571 37.404 49.6715 37.404H38.0682C33.3826 37.404 30.5052 32.2734 32.9485 28.2753L38.7502 18.7817Z" fill="#ADAEBC"/>
+                              </svg>
+                        </div>
+                        <div class="review-2-true-false-buttons">
+                            <button class="review-2-true-btn" data-answer="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span>Verdadeiro</span>
+                            </button>
+                            <button class="review-2-false-btn" data-answer="false">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                                <span>Falso</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 3: Question with Vertical Options (duplicado de page-5 primeira) -->
+                <div class="review-page review-3">
+                    <div class="review-3-question-section">
+                        <h2 class="review-3-question-text">Lorem ipsum dolor sit amet?</h2>
+                        <p class="review-3-question-description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.</p>
+                        <div class="review-3-answers-vertical">
+                            <button class="review-3-answer-btn-vertical" data-answer="1">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="6" viewBox="0 0 14 6" fill="none">
+                                    <path d="M1 4C0.446875 4 0 4.44688 0 5C0 5.55312 0.446875 6 1 6H13C13.5531 6 14 5.55312 14 5C14 4.44688 13.5531 4 13 4H1ZM1 0C0.446875 0 0 0.446875 0 1C0 1.55313 0.446875 2 1 2H13C13.5531 2 14 1.55313 14 1C14 0.446875 13.5531 0 13 0H1Z" fill="#6B7280"/>
+                                  </svg>
+                                <span class="review-3-answer-text">Lorem ipsum dolor sit amet</span>
+                            </button>
+                            <button class="review-3-answer-btn-vertical" data-answer="2">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="6" viewBox="0 0 14 6" fill="none">
+                                    <path d="M1 4C0.446875 4 0 4.44688 0 5C0 5.55312 0.446875 6 1 6H13C13.5531 6 14 5.55312 14 5C14 4.44688 13.5531 4 13 4H1ZM1 0C0.446875 0 0 0.446875 0 1C0 1.55313 0.446875 2 1 2H13C13.5531 2 14 1.55313 14 1C14 0.446875 13.5531 0 13 0H1Z" fill="#6B7280"/>
+                                  </svg>
+                                <span class="review-3-answer-text">Consectetur adipiscing elit</span>
+                            </button>
+                            <button class="review-3-answer-btn-vertical" data-answer="3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="6" viewBox="0 0 14 6" fill="none">
+                                    <path d="M1 4C0.446875 4 0 4.44688 0 5C0 5.55312 0.446875 6 1 6H13C13.5531 6 14 5.55312 14 5C14 4.44688 13.5531 4 13 4H1ZM1 0C0.446875 0 0 0.446875 0 1C0 1.55313 0.446875 2 1 2H13C13.5531 2 14 1.55313 14 1C14 0.446875 13.5531 0 13 0H1Z" fill="#6B7280"/>
+                                  </svg>
+                                <span class="review-3-answer-text">Sed do eiusmod tempor incididunt</span>
+                            </button>
+                            <button class="review-3-answer-btn-vertical" data-answer="4">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="6" viewBox="0 0 14 6" fill="none">
+                                    <path d="M1 4C0.446875 4 0 4.44688 0 5C0 5.55312 0.446875 6 1 6H13C13.5531 6 14 5.55312 14 5C14 4.44688 13.5531 4 13 4H1ZM1 0C0.446875 0 0 0.446875 0 1C0 1.55313 0.446875 2 1 2H13C13.5531 2 14 1.55313 14 1C14 0.446875 13.5531 0 13 0H1Z" fill="#6B7280"/>
+                                  </svg>
+                                <span class="review-3-answer-text">Ut labore et dolore magna aliqua</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 4: Map Question (duplicado de page-5 segunda) -->
+                <div class="review-page review-4">
+                    <div class="review-4-question-section">
+                        <h2 class="review-4-question-text">Lorem ipsum dolor sit amet?</h2>
+                        <p class="review-4-question-description">Arrasta o marcador para a localização correta.</p>
+                        <div class="review-4-map-container">
+                            <img src="/assets/img/mapa.png" alt="Mapa" class="review-4-map-image">
+                            <div class="review-4-map-marker" id="reviewMapMarker">
+                                <svg id="review-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+                                    <defs>
+                                      <style>
+                                        .cls-1 { fill: none; }
+                                        .cls-2 { fill: white; }
+                                      </style>
+                                    </defs>
+                                    <title>Q-research--X</title>
+                                    <polygon class="cls-2" points="20 9 18 9 16 15 14 9 12 9 14.75 16 12 23 14 23 16 17 18 23 20 23 17.25 16 20 9"/>
+                                    <rect class="cls-1" width="32" height="32"/>
+                                  </svg>
+                                  
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 5: Multiple Selection Grid (duplicado de page-6) -->
+                <div class="review-page review-5">
+                    <div class="review-5-question-section">
+                        <h2 class="review-5-question-text">Lorem ipsum dolor sit amet?</h2>
+                        <p class="review-5-question-description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.</p>
+                        <div class="review-5-answers-multi-grid">
+                            <button class="review-5-answer-btn-multi" data-answer="1">Lorem</button>
+                            <button class="review-5-answer-btn-multi" data-answer="2">Ipsum</button>
+                            <button class="review-5-answer-btn-multi" data-answer="3">Dolor</button>
+                            <button class="review-5-answer-btn-multi" data-answer="4">Sit</button>
+                            <button class="review-5-answer-btn-multi" data-answer="5">Amet</button>
+                            <button class="review-5-answer-btn-multi" data-answer="6">Lorem ipsum dolor</button>
+                            <button class="review-5-answer-btn-multi" data-answer="7">Ipsum dolor sit</button>
+                            <button class="review-5-answer-btn-multi" data-answer="8">Sit amet consectetur</button>
+                            <button class="review-5-answer-btn-multi" data-answer="9">Dolor sit amet</button>
+                            <button class="review-5-answer-btn-multi" data-answer="10">Amet consectetur elit</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 6: Fill in the Blanks (duplicado de page-7) -->
+                <div class="review-page review-6">
+                    <div class="review-6-question-section">
+                        <div class="review-6-image-placeholder">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="56" height="38" viewBox="0 0 56 38" fill="none">
+                                <path d="M16.2355 2.89548C18.5698 -0.965162 24.1699 -0.96516 26.5043 2.89548L41.8648 28.2995C44.2827 32.2982 41.4034 37.404 36.7304 37.404H6.00933C1.33641 37.404 -1.54292 32.2982 0.874937 28.2995L16.2355 2.89548Z" fill="#ADAEBC"/>
+                                <path d="M38.7502 18.7817C41.0898 14.9533 46.65 14.9533 48.9896 18.7817L54.7912 28.2753C57.2345 32.2734 54.3571 37.404 49.6715 37.404H38.0682C33.3826 37.404 30.5052 32.2734 32.9485 28.2753L38.7502 18.7817Z" fill="#ADAEBC"/>
+                              </svg>
+                        </div>
+                        <p class="review-6-question-description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.</p>
+                        <div class="review-6-fill-blanks-container">
+                            <p class="review-6-fill-blanks-text">
+                                O autocarro é um meio de
+                                <input type="text" class="review-6-fill-input" placeholder="escreve aqui...">
+                                público que ajuda a reduzir a
+                                <input type="text" class="review-6-fill-input" placeholder="escreve aqui...">
+                                ambiental na cidade.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 7: Complete Words with Options (duplicado de page-8) -->
+                <div class="review-page review-7">
+                    <div class="review-7-question-section">
+                        <div class="review-7-image-placeholder">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="56" height="38" viewBox="0 0 56 38" fill="none">
+                                <path d="M16.2355 2.89548C18.5698 -0.965162 24.1699 -0.96516 26.5043 2.89548L41.8648 28.2995C44.2827 32.2982 41.4034 37.404 36.7304 37.404H6.00933C1.33641 37.404 -1.54292 32.2982 0.874937 28.2995L16.2355 2.89548Z" fill="#ADAEBC"/>
+                                <path d="M38.7502 18.7817C41.0898 14.9533 46.65 14.9533 48.9896 18.7817L54.7912 28.2753C57.2345 32.2734 54.3571 37.404 49.6715 37.404H38.0682C33.3826 37.404 30.5052 32.2734 32.9485 28.2753L38.7502 18.7817Z" fill="#ADAEBC"/>
+                              </svg>
+                        </div>
+                        <div class="review-7-bee-and-sentence">
+                            <img src="/assets/img/abelha.png" alt="Abelha" class="review-7-bee-image-small">
+                            <div class="review-7-sentence-with-bee">
+                                <p class="review-7-sentence-text">
+                                    O transporte público é um modo
+                                    <span class="review-7-blank-space"></span>
+                                    de viajar pela cidade e contribuir para um ambiente mais
+                                    <span class="review-7-blank-space"></span>.
+                                </p>
+                            </div>
+                        </div>
+                        <h3 class="review-7-complete-instruction">Completa as palavras em falta</h3>
+                        <div class="review-7-word-options-grid">
+                            <button class="review-7-word-option-btn" data-word="sustentável">sustentável</button>
+                            <button class="review-7-word-option-btn" data-word="rápido">rápido</button>
+                            <button class="review-7-word-option-btn" data-word="complicado">complicado</button>
+                            <button class="review-7-word-option-btn" data-word="amanhã">amanhã</button>
+                            <button class="review-7-word-option-btn" data-word="caro">caro</button>
+                            <button class="review-7-word-option-btn" data-word="perigoso">perigoso</button>
+                            <button class="review-7-word-option-btn" data-word="saudável">saudável</button>
+                            <button class="review-7-word-option-btn" data-word="feliz">feliz</button>
+                        </div>
+                    </div>
+                </div>
+
+                {# Boosters (eliminar pergunta / alternativa / congelar tempo): só no modo Praticar #}
+                {% if modoExercicioVal|lower == 'praticar' %}
+                <div class="action-buttons" id="boosterActions">
+                    <button class="action-btn red-btn" id="boosterBtnEliminarPergunta" data-booster-codigo="eliminar_pergunta" title="Eliminar Pergunta">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                        </svg>
+                        <span class="badge" id="boosterBadgeEliminarPergunta">0</span>
+                    </button>
+                    <button class="action-btn blue-btn" id="boosterBtnEliminarAlternativa" data-booster-codigo="eliminar_alternativa" title="Eliminar Alternativa Errada">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22" fill="none">
+                            <g clip-path="url(#clip0_282_6895)">
+                                <path d="M6.72461 19.2371L6.1832 20.5047C5.37969 20.0965 4.64062 19.5938 3.97031 19.0051L4.9457 18.0297C5.48281 18.498 6.08008 18.9062 6.72461 19.2371ZM1.74453 11.6875H0.365234C0.425391 12.5984 0.597266 13.4793 0.867969 14.3129L2.14844 13.8016C1.93789 13.127 1.79609 12.418 1.74453 11.6875ZM1.74453 10.3125C1.80469 9.50469 1.96797 8.72266 2.22148 7.98789L0.953906 7.44648C0.631641 8.34883 0.429688 9.31133 0.365234 10.3125H1.74453ZM2.76289 6.72461C3.09805 6.08437 3.50195 5.48711 3.97031 4.94141L2.99492 3.96602C2.40625 4.63633 1.89922 5.37539 1.49531 6.17891L2.76289 6.72461ZM17.0586 18.0297C16.4613 18.5453 15.7953 18.9879 15.0777 19.3359L15.5891 20.6164C16.4785 20.191 17.2992 19.6453 18.034 19.0008L17.0586 18.0297ZM4.94141 3.97031C5.53867 3.45469 6.20469 3.01211 6.92227 2.66406L6.41094 1.38359C5.52148 1.80898 4.70078 2.35469 3.97031 2.99922L4.94141 3.97031ZM19.2371 15.2754C18.902 15.9156 18.498 16.5129 18.0297 17.0586L19.0051 18.034C19.5938 17.3637 20.1008 16.6203 20.5047 15.8211L19.2371 15.2754ZM20.2555 11.6875C20.1953 12.4953 20.032 13.2773 19.7785 14.0121L21.0461 14.5535C21.3684 13.6469 21.5703 12.6844 21.6305 11.6832H20.2555V11.6875ZM13.8016 19.8516C13.127 20.0664 12.418 20.2039 11.6875 20.2555V21.6348C12.5984 21.5746 13.4793 21.4027 14.3129 21.132L13.8016 19.8516ZM10.3125 20.2555C9.50469 20.1953 8.72266 20.032 7.98789 19.7785L7.44648 21.0461C8.35313 21.3684 9.31563 21.5703 10.3168 21.6305V20.2555H10.3125ZM19.8516 8.19844C20.0664 8.87305 20.2039 9.58203 20.2555 10.3125H21.6348C21.5746 9.40156 21.4027 8.5207 21.132 7.68711L19.8516 8.19844ZM3.97031 17.0586C3.45469 16.4613 3.01211 15.7953 2.66406 15.0777L1.38359 15.5891C1.80898 16.4785 2.35469 17.2992 2.99922 18.034L3.97031 17.0586ZM11.6875 1.74453C12.4953 1.80469 13.273 1.96797 14.0121 2.22148L14.5535 0.953906C13.6512 0.631641 12.6887 0.429688 11.6875 0.365234V1.74453ZM8.19844 2.14844C8.87305 1.93359 9.58203 1.79609 10.3125 1.74453V0.365234C9.40156 0.425391 8.5207 0.597266 7.68711 0.867969L8.19844 2.14844ZM19.0051 3.96602L18.0297 4.94141C18.5453 5.53867 18.9879 6.20469 19.3402 6.92227L20.6207 6.41094C20.1953 5.52148 19.6496 4.70078 19.0051 3.96602ZM17.0586 3.97031L18.034 2.99492C17.3637 2.40625 16.6246 1.89922 15.8211 1.49531L15.2797 2.76289C15.9156 3.09805 16.5172 3.50195 17.0586 3.97031Z" fill="white"/>
+                                <path d="M11 16.8438C11.6645 16.8438 12.2031 16.3051 12.2031 15.6406C12.2031 14.9762 11.6645 14.4375 11 14.4375C10.3355 14.4375 9.79688 14.9762 9.79688 15.6406C9.79688 16.3051 10.3355 16.8438 11 16.8438Z" fill="white"/>
+                                <path d="M11.3309 13.4062H10.6434C10.3598 13.4062 10.1278 13.1742 10.1278 12.8906C10.1278 9.83984 13.4535 10.1449 13.4535 8.25859C13.4535 7.39922 12.6887 6.53125 10.9871 6.53125C9.73675 6.53125 9.08363 6.94375 8.44339 7.76445C8.27581 7.9793 7.96644 8.02227 7.7473 7.86758L7.18441 7.47227C6.94378 7.30469 6.88792 6.96523 7.07269 6.7332C7.98363 5.56445 9.06644 4.8125 10.9914 4.8125C13.2387 4.8125 15.1766 6.09297 15.1766 8.25859C15.1766 11.1633 11.8508 10.9871 11.8508 12.8906C11.8465 13.1742 11.6145 13.4062 11.3309 13.4062Z" fill="white"/>
+                            </g>
+                            <defs>
+                                <clipPath id="clip0_282_6895">
+                                    <path d="M0 0H22V22H0V0Z" fill="white"/>
+                                </clipPath>
+                            </defs>
+                        </svg>
+                        <span class="badge" id="boosterBadgeEliminarAlternativa">0</span>
+                    </button>
+                    <button class="action-btn green-btn" id="boosterBtnCongelarTempo" data-booster-codigo="congelar_tempo" title="Congelar Tempo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <path d="M23 4v6h-6"></path>
+                            <path d="M1 20v-6h6"></path>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                        <span class="badge" id="boosterBadgeCongelarTempo">0</span>
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+
+        <!-- Navigation Buttons -->
+        <div class="nav-buttons-container">
+            <button class="nav-button nav-button-left" id="prevBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <button type="button" class="nav-button nav-button-right" id="nextBtn" aria-label="Avançar">
+                <span class="next-btn-label" hidden></span>
+                <svg class="next-btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+            <button type="button" class="nav-button submit-btn" id="submitBtn" style="display: none;" aria-label="Submeter">
+                <svg class="submit-btn-icon submit-btn-icon--finish" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" hidden>
+                    <path d="M9.55556 4.25V2.625C9.55556 2.19402 9.39167 1.7807 9.09994 1.47595C8.80822 1.1712 8.41256 1 8 1H2.55556C2.143 1 1.74733 1.1712 1.45561 1.47595C1.16389 1.7807 1 2.19402 1 2.625V12.375C1 12.806 1.16389 13.2193 1.45561 13.524C1.74733 13.8288 2.143 14 2.55556 14H8C8.41256 14 8.80822 13.8288 9.09994 13.524C9.39167 13.2193 9.55556 12.806 9.55556 12.375V10.75M5.66667 7.5H15M15 7.5L12.6667 5.0625M15 7.5L12.6667 9.9375" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <svg class="submit-btn-icon submit-btn-icon--send" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" aria-hidden="true">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                <span class="submit-btn-label">Submeter</span>
+            </button>
+        </div>
+    </div>
+
+    {% if modoExercicioVal|lower == 'praticar' %}
+    <div id="mpTimeoutSplash" class="mp-timeout-splash" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mpTimeoutSplashTitle">
+        <div class="mp-timeout-splash__backdrop"></div>
+        <div class="mp-timeout-splash__card">
+            <div class="mp-timeout-splash__icon-wrap" aria-hidden="true">
+                <svg class="mp-timeout-splash__icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h3 id="mpTimeoutSplashTitle" class="mp-timeout-splash__title">O tempo acabou</h3>
+            <p class="mp-timeout-splash__text">Estamos a guardar as tuas respostas e a preparar o resumo da atividade.</p>
+            <div class="mp-timeout-splash__loader" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <script>
+        (function () {
+            window.exerciciosData = {{ exercicios|json_encode|raw }};
+            window.modoExercicio = {{ modoExercicioVal|json_encode|raw }};
+            // Tipo de painel (aluno|professor|...): usado pelo aprender.js para decidir
+            // se dispara registo de progresso (apenas alunos).
+            window.__MP_TIPO_PAINEL = {{ painel_tipo_usuario()|json_encode|raw }};
+        })();
+    </script>
+    <script src="/assets/js/mp_image_multi_regions.js"></script>
+    <script src="/assets/js/mp-exercicio-opcao-imagem-lightbox.js?v=20260528"></script>
+    <script src="/assets/js/mp-exercicio-opcoes-visual.js?v=20260527c"></script>
+    {% if modoParidadeSuperficie %}
+    <script src="/assets/js/aprender-paridade-fill.js?v=20260527c"></script>
+    {% endif %}
+    <script src="/assets/js/aprender.js"></script>
+</body>
+</html>
+

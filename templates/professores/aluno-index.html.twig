@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Mini Passageiros</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/professores.css" />
+    <link rel="stylesheet" href="/assets/css/dash-skeleton.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    {% include '_mp_ca_dialog_assets.html.twig' %}
+    <noscript><style>#professores-page-skeleton{display:none!important}</style></noscript>
+</head>
+
+<body class="professores-meus-professores-page">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <!-- Main Content Wrapper -->
+            <div class="main-content-wrapper"> 
+        
+
+                <!-- Main Miolo (Área Principal) -->
+                <div class="main-miolo">
+                    <div id="professores-page-skeleton" class="professores-page-skel" aria-busy="true" aria-label="A carregar Os Meus Professores">
+                        <div class="professores-page-skel__wrap" aria-hidden="true">
+                            <div class="professores-page-skel__header">
+                                <div class="professores-page-skel__header-text">
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                </div>
+                                <span class="mp-dash-skel professores-page-skel__logo"></span>
+                            </div>
+                            <div class="professores-page-skel__grid">
+                                {% for sk in 1..6 %}
+                                <article class="mp-dash-skel-grupo-card" aria-hidden="true">
+                                    <div class="mp-dash-skel-grupo-card__top">
+                                        <span class="mp-dash-skel mp-dash-skel-grupo-card__icon"></span>
+                                        <div class="mp-dash-skel-grupo-card__text">
+                                            <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                            <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                        </div>
+                                    </div>
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel-grupo-card__meta"></span>
+                                    <span class="mp-dash-skel mp-dash-skel-grupo-card__btn"></span>
+                                </article>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Header Navigation -->
+                    <div class="miolo-header">
+                        <div class="header-content">
+                            <h1 class="page-title">Os Meus Professores</h1>
+                            <p class="page-subtitle">Aqui podes ver todos os professores que te acompanham na tua <br> jornada de aprendizagem.</p>
+                        </div>
+                        <div class="welcome-logo">
+                            <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                        </div>
+                    </div> 
+                    <div class="row g-4">
+                        <!-- Professores Conectados -->
+                        {% for professor in professoresConectados %}
+                        {% if professor.materia == 'História e Geografia' %}
+                        <!-- História e Geografia - HTML Fixo com Twig nos textos -->
+                        <div class="col-12 col-md-6 col-lg-4">
+                          <div class="professor-card connected" 
+                               style="--materia-color: {{ professor.cor }}; --materia-color-light: {{ professor.cor_clara }};"
+                               data-professor-id="{{ professor.id }}">
+                            <div class="professor-header">
+                              <div class="avatar-container">
+                                {% if professor.avatar and professor.avatar|trim != '' %}
+                                <img src="{{ professor.avatar }}" alt="{{ professor.nome_professor }}" class="professor-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                <div class="professor-avatar" style="display: none; width: 100%; height: 100%; border-radius: 50%; background-color: #E5E7EB; align-items: center; justify-content: center; position: absolute; top: 0; left: 0;">
+                                  <i class="fas fa-user" style="font-size: 32px; color: #9CA3AF;"></i>
+                                </div>
+                                {% else %}
+                                <div class="professor-avatar" style="display: flex; align-items: center; justify-content: center; background-color: #E5E7EB;">
+                                  <i class="fas fa-user" style="font-size: 32px; color: #9CA3AF;"></i>
+                                </div>
+                                {% endif %}
+                                <svg class="check-icon" width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                  <circle cx="15" cy="15" r="15" fill="{{ professor.cor }}"/>
+                                  <svg x="7.5" y="9.5" width="15" height="11" viewBox="0 0 15 11" fill="none">
+                                    <path d="M1 5.16667L5.16667 9.33333L13.5 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                  </svg>
+                                </svg>
+                              </div>
+                              <div class="professor-info">
+                                <h2 class="subject-name">{{ professor.materia }}</h2>
+                                <span class="professor-name-badge">{{ professor.nome_professor }}</span>
+                                <p class="school-name">{{ professor.escola }}</p>
+                              </div>
+                            </div>
+                            <button class="btn-disconnect">
+                              <img src="/assets/img/disconect.svg" alt="Desconectar" class="disconnect-icon" />
+                              Desconectar
+                            </button>
+                          </div>
+                        </div>
+                        {% else %}
+                        <div class="col-12 col-md-6 col-lg-4">
+                          <div class="professor-card connected" 
+                               style="--materia-color: {{ professor.cor }}; --materia-color-light: {{ professor.cor_clara }};"
+                               data-professor-id="{{ professor.id }}">
+                            <div class="professor-header">
+                              <div class="avatar-container">
+                                {% if professor.avatar %}
+                                <img src="{{ professor.avatar }}" alt="{{ professor.nome_professor }}" class="professor-avatar" />
+                                {% else %}
+                                <div class="professor-avatar" style="display: flex; align-items: center; justify-content: center; background-color: #E5E7EB;">
+                                  <i class="fas fa-user" style="font-size: 32px; color: #9CA3AF;"></i>
+                                </div>
+                                {% endif %}
+                                <svg class="check-icon" width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                  <circle cx="15" cy="15" r="15" fill="{{ professor.cor }}"/>
+                                  <svg x="7.5" y="9.5" width="15" height="11" viewBox="0 0 15 11" fill="none">
+                                    <path d="M1 5.16667L5.16667 9.33333L13.5 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                  </svg>
+                                </svg>
+                              </div>
+                              <div class="professor-info">
+                                <h2 class="subject-name">{{ professor.materia }}</h2>
+                                <span class="professor-name-badge">{{ professor.nome_professor }}</span>
+                                <p class="school-name">{{ professor.escola }}</p>
+                              </div>
+                            </div>
+                            <button class="btn-disconnect">
+                              <img src="/assets/img/disconect.svg" alt="Desconectar" class="disconnect-icon" />
+                              Desconectar
+                            </button>
+                          </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+              
+                        <!-- Professores Pendentes -->
+                        {% for professor in professoresPendentes %}
+                        <div class="col-12 col-md-6 col-lg-4">
+                          <div class="professor-card pending" 
+                               style="--materia-color: {{ professor.cor }}; --materia-color-light: {{ professor.cor_clara }};"
+                               data-professor-id="{{ professor.id }}">
+                            <div class="professor-header">
+                              <div class="avatar-container">
+                                {% if professor.avatar %}
+                                <img src="{{ professor.avatar }}" alt="{{ professor.nome_professor }}" class="professor-avatar" />
+                                {% else %}
+                                <div class="professor-avatar" style="display: flex; align-items: center; justify-content: center; background-color: #E5E7EB;">
+                                  <i class="fas fa-user" style="font-size: 32px; color: #9CA3AF;"></i>
+                                </div>
+                                {% endif %}
+                                <svg class="clock-icon" width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                  <circle cx="15" cy="15" r="15" fill="{{ professor.cor }}"/>
+                                  <circle cx="15" cy="15" r="6" stroke="white" stroke-width="1.5" fill="none"/>
+                                  <path d="M15 9V15L19 17" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                              </div>
+                              <div class="professor-info">
+                                <h2 class="subject-name">{{ professor.materia }}</h2>
+                                <span class="professor-name-badge">{{ professor.nome_professor }}</span>
+                                <p class="school-name">{{ professor.escola }}</p>
+                              </div>
+                            </div>
+                            <div class="pending-actions">
+                              <div class="invite-status-group">
+                                {% if professor.tipo_card == 'pending_enviado' %}
+                                <span class="invite-sent-text">Convite Enviado</span>
+                                <button class="btn-cancel-invite">
+                                  Cancelar convite
+                                  <span class="cancel-icon-wrapper">
+                                    <img src="/assets/img/cancelar.svg" alt="Cancelar" class="cancel-icon" />
+                                  </span>
+                                </button>
+                                {% elseif professor.tipo_card == 'pending_recebido' %}
+                                <span class="invite-sent-text">Convite Recebido</span>
+                                <button class="btn-accept-invite">
+                                  Aceitar convite
+                                  <span class="accept-icon-wrapper">
+                                    <img src="/assets/img/correct.svg" alt="Aceitar" class="accept-icon" />
+                                  </span>
+                                </button>
+                                {% endif %}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        {% endfor %}
+              
+                        <!-- Cards de Adicionar -->
+                        {% for professor in professoresAdd %}
+                        <div class="col-12 col-md-6 col-lg-4">
+                          <div class="professor-card add" 
+                               style="--materia-color: {{ professor.cor }}; --materia-color-light: {{ professor.cor_clara }};"
+                               data-professor-id="{{ professor.id }}"
+                               data-slug="{{ professor.slug }}">
+                            <h2 class="subject-name">Adicionar Prof. de {{ professor.materia }}</h2>
+                            <p class="add-instruction">Pede ao teu Prof. para te enviar um código de convite ou contacta a administração da escola.</p>
+                            <div class="code-input-group mt-auto">
+                              <label for="code-{{ professor.slug }}" class="code-label">Código do Professor:</label>
+                              <div class="input-wrapper">
+                                <input type="text" id="code-{{ professor.slug }}" class="code-input" />
+                                <button class="btn-submit">
+                                  <img src="/assets/img/seta.svg" alt="Enviar" class="submit-icon" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        {% endfor %}
+                      </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/assets/js/home.js"></script>
+    <script>
+        // Sistema Completo de Gerenciamento de Professores
+        document.addEventListener('DOMContentLoaded', function() {
+            // Função auxiliar para obter o slug do card
+            function getSlugFromCard(card) {
+                // Primeiro tenta obter do data-slug
+                if (card.dataset.slug) {
+                    return card.dataset.slug;
+                }
+                // Se não tiver, tenta extrair do ID do input
+                const input = card.querySelector('.code-input');
+                if (input && input.id) {
+                    const match = input.id.match(/^code-(.+)$/);
+                    if (match) {
+                        return match[1];
+                    }
+                }
+                // Se não encontrar, tenta das classes (compatibilidade)
+                const slug = Array.from(card.classList).find(cls => 
+                    cls !== 'professor-card' && cls !== 'connected' && cls !== 'pending' && cls !== 'add'
+                );
+                return slug || null;
+            }
+
+            // Disciplinas e cores vindas da API (via backend)
+            const disciplinasInfo = {{ disciplinasInfoJson|default({})|json_encode|raw }};
+
+            // Códigos válidos para teste (em produção viriam do backend)
+            const codigosValidos = {
+                'ciencias-naturais': ['CN123', 'CN456'],
+                'educacao-visual': ['EV789', 'EV012'],
+                'educacao-tecnologica': ['ET345', 'ET678'],
+                'educacao-musical': ['EM901', 'EM234']
+            };
+
+            // Transformar card connected para add
+            function transformConnectedToAdd(card, disciplinaSlug) {
+                const info = disciplinasInfo[disciplinaSlug];
+                if (!info) return;
+
+                // Preservar a imagem original do card se existir
+                const avatarImgOriginal = card.querySelector('.professor-avatar')?.getAttribute('src');
+                
+                card.classList.remove('connected');
+                card.classList.add('add');
+                
+                // Armazenar a imagem original em um data attribute para uso futuro
+                if (avatarImgOriginal) {
+                    card.setAttribute('data-original-avatar', avatarImgOriginal);
+                }
+                
+                card.innerHTML = `
+                    <h2 class="subject-name">Adicionar Prof. de ${info.nome}</h2>
+                    <p class="add-instruction">Pede ao teu Prof. para te enviar um código de convite ou contacta a administração da escola.</p>
+                    <div class="code-input-group mt-auto">
+                        <label for="code-${disciplinaSlug}" class="code-label">Código do Professor:</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="code-${disciplinaSlug}" class="code-input" />
+                            <button class="btn-submit">
+                                <img src="/assets/img/seta.svg" alt="Enviar" class="submit-icon" />
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Eventos serão capturados pelo event delegation
+            }
+
+            // Transformar card pending para add (cancelar convite)
+            function transformPendingToAdd(card, disciplinaSlug) {
+                const info = disciplinasInfo[disciplinaSlug];
+                if (!info) return;
+
+                // Preservar a imagem original do card se existir
+                const avatarImgOriginal = card.querySelector('.professor-avatar')?.getAttribute('src');
+                
+                card.classList.remove('pending');
+                card.classList.add('add');
+                
+                // Armazenar a imagem original em um data attribute para uso futuro
+                if (avatarImgOriginal) {
+                    card.setAttribute('data-original-avatar', avatarImgOriginal);
+                }
+                
+                card.innerHTML = `
+                    <h2 class="subject-name">Adicionar Prof. de ${info.nome}</h2>
+                    <p class="add-instruction">Pede ao teu Prof. para te enviar um código de convite ou contacta a administração da escola.</p>
+                    <div class="code-input-group mt-auto">
+                        <label for="code-${disciplinaSlug}" class="code-label">Código do Professor:</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="code-${disciplinaSlug}" class="code-input" />
+                            <button class="btn-submit">
+                                <img src="/assets/img/seta.svg" alt="Enviar" class="submit-icon" />
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Eventos serão capturados pelo event delegation
+            }
+
+            // Transformar card add para pending (convite enviado)
+            function transformAddToPending(card, disciplinaSlug, nomeProfessor = null) {
+                const info = disciplinasInfo[disciplinaSlug];
+                if (!info) return;
+
+                const professorNome = nomeProfessor || `Prof. ${info.nome}`;
+                
+                // Verificar se há uma imagem original preservada (de um professor desconectado)
+                const avatarImgOriginal = card.getAttribute('data-original-avatar');
+                // Se não houver imagem original, usar user_desc.png para novos professores
+                const avatarImg = avatarImgOriginal || '/assets/img/user_desc.png';
+                
+                // Limpar o data attribute
+                if (avatarImgOriginal) {
+                    card.removeAttribute('data-original-avatar');
+                }
+                
+                card.classList.remove('add');
+                card.classList.add('pending');
+                const hasAvatar = avatarImg && avatarImg.trim() !== '' && avatarImg !== '/assets/img/user_desc.png';
+                card.innerHTML = `
+                    <div class="professor-header">
+                        <div class="avatar-container">
+                            ${hasAvatar ? `<img src="${avatarImg}" alt="${professorNome}" class="professor-avatar" />` : `<div class="professor-avatar" style="display: flex; align-items: center; justify-content: center; background-color: #E5E7EB;"><i class="fas fa-user" style="font-size: 32px; color: #9CA3AF;"></i></div>`}
+                            <svg class="clock-icon" width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="15" cy="15" r="15" fill="${info.borderColor}"/>
+                                <circle cx="15" cy="15" r="6" stroke="white" stroke-width="1.5" fill="none"/>
+                                <path d="M15 9V15L19 17" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="professor-info">
+                            <h2 class="subject-name">${info.nome}</h2>
+                            <span class="professor-name-badge">${professorNome}</span>
+                            <p class="school-name">Escola Básica do Lumiar</p>
+                        </div>
+                    </div>
+                    <div class="pending-actions">
+                        <div class="invite-status-group">
+                            <span class="invite-sent-text">Convite Enviado</span>
+                            <button class="btn-cancel-invite">
+                                Cancelar convite
+                                <span class="cancel-icon-wrapper">
+                                    <img src="/assets/img/cancelar.svg" alt="Cancelar" class="cancel-icon" />
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Evento será capturado pelo event delegation
+            }
+
+            // Transformar card pending para connected (aceitar convite)
+            function transformPendingToConnected(card, disciplinaSlug) {
+                const info = disciplinasInfo[disciplinaSlug];
+                if (!info) return;
+
+                // Preservar informações do professor do card atual
+                const professorNome = card.querySelector('.professor-name-badge')?.textContent.trim() || `Prof. ${info.nome}`;
+                const avatarImg = card.querySelector('.professor-avatar')?.getAttribute('src') || info.avatarImg;
+
+                card.classList.remove('pending');
+                card.classList.add('connected');
+                
+                // Preservar a estrutura do professor-header, apenas mudando o ícone
+                const clockIcon = card.querySelector('.clock-icon');
+                if (clockIcon) {
+                    clockIcon.outerHTML = `
+                        <svg class="check-icon" width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="15" cy="15" r="15" fill="${info.checkIconColor}"/>
+                            <svg x="7.5" y="9.5" width="15" height="11" viewBox="0 0 15 11" fill="none">
+                                <path d="M1 5.16667L5.16667 9.33333L13.5 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </svg>
+                    `;
+                }
+
+                // Substituir pending-actions por botão disconnect
+                const pendingActions = card.querySelector('.pending-actions');
+                if (pendingActions) {
+                    pendingActions.outerHTML = `
+                        <button class="btn-disconnect">
+                            <img src="/assets/img/disconect.svg" alt="Desconectar" class="disconnect-icon" />
+                            Desconectar
+                        </button>
+                    `;
+                }
+
+                // Evento será capturado pelo event delegation
+            }
+
+            // Mostrar erro no card add
+            function showErrorInAddCard(card, disciplinaSlug) {
+                showErrorInAddCardWithMessage(card, disciplinaSlug, 'Código errado ou não pode ser vinculado');
+            }
+
+            // Mostrar erro no card add com mensagem personalizada
+            // Usa as variáveis CSS já definidas no card para manter a padronização
+            function showErrorInAddCardWithMessage(card, disciplinaSlug, message) {
+                const codeInputGroup = card.querySelector('.code-input-group');
+                if (codeInputGroup) {
+                    // Adicionar classe para indicar estado de erro
+                    codeInputGroup.classList.add('error-state');
+                    codeInputGroup.innerHTML = `
+                        <span class="code-label">${message}</span>
+                        <button class="btn-submit">
+                            <img src="/assets/img/cancelar.svg" alt="Fechar" class="cancel-icon" />
+                        </button>
+                    `;
+
+                    // Evento será capturado pelo event delegation
+                    // As cores são aplicadas automaticamente via CSS padronizado (variáveis CSS)
+                }
+            }
+
+            // Lidar com adicionar professor
+            function handleAddProfessor(card, disciplinaSlug, codigo) {
+                if (!codigo) {
+                    showErrorInAddCard(card, disciplinaSlug);
+                    return;
+                }
+
+                const professorId = card.getAttribute('data-professor-id');
+                if (!professorId) {
+                    showErrorInAddCard(card, disciplinaSlug);
+                    return;
+                }
+
+                // Desabilitar input e botão durante a requisição
+                const input = card.querySelector('.code-input');
+                const btn = card.querySelector('.btn-submit');
+                if (input) input.disabled = true;
+                if (btn) {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.6';
+                }
+
+                // Fazer requisição para validar código
+                fetch('/dash/professores/validar-codigo', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        codigo: codigo.trim(),
+                        professor_id: parseInt(professorId)
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.professor) {
+                        // Transformar card para pending (convite enviado)
+                        transformAddToPending(card, disciplinaSlug, data.professor.nome_professor);
+                        // Recarregar a página para refletir todas as mudanças
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 500);
+                    } else {
+                        // Código inválido - mostrar erro com mensagem específica
+                        const errorMessage = data.message || 'Código errado ou não pode ser vinculado';
+                        showErrorInAddCardWithMessage(card, disciplinaSlug, errorMessage);
+                        if (input) input.disabled = false;
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.style.opacity = '1';
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    showErrorInAddCard(card, disciplinaSlug);
+                    if (input) input.disabled = false;
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.style.opacity = '1';
+                    }
+                });
+            }
+
+            // Transformar card add para connected com dados do professor
+            function transformAddToConnected(card, professorData) {
+                // Remover todas as classes de matéria antigas
+                const classesParaRemover = ['portugues', 'matematica', 'historia-geografia', 'ingles', 
+                    'educacao-fisica', 'ciencias-naturais', 'educacao-visual', 
+                    'educacao-tecnologica', 'educacao-musical'];
+                classesParaRemover.forEach(cls => card.classList.remove(cls));
+                
+                // Atualizar classes
+                card.classList.remove('add');
+                card.classList.add('connected');
+                
+                // Definir variáveis CSS dinâmicas
+                card.style.setProperty('--materia-color', professorData.cor || '#6B7280');
+                card.style.setProperty('--materia-color-light', professorData.cor_clara || '#E5E7EB');
+                
+                // Atualizar ID do professor
+                card.setAttribute('data-professor-id', professorData.id);
+                
+                const hasAvatar = professorData.avatar && professorData.avatar.trim() !== '' && professorData.avatar !== '/assets/img/user_desc.png';
+                const avatarHtml = hasAvatar
+                    ? `<img src="${professorData.avatar}" alt="${professorData.nome_professor}" class="professor-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                       <div class="professor-avatar" style="display: none; width: 100%; height: 100%; border-radius: 50%; background-color: #E5E7EB; align-items: center; justify-content: center; position: absolute; top: 0; left: 0;">
+                           <i class="fas fa-user" style="font-size: 32px; color: #9CA3AF;"></i>
+                       </div>`
+                    : `<div class="professor-avatar" style="display: flex; align-items: center; justify-content: center; background-color: #E5E7EB;">
+                           <i class="fas fa-user" style="font-size: 32px; color: #9CA3AF;"></i>
+                       </div>`;
+                card.innerHTML = `
+                    <div class="professor-header">
+                        <div class="avatar-container">
+                            ${avatarHtml}
+                            <svg class="check-icon" width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="15" cy="15" r="15" fill="${professorData.cor}"/>
+                                <svg x="7.5" y="9.5" width="15" height="11" viewBox="0 0 15 11" fill="none">
+                                    <path d="M1 5.16667L5.16667 9.33333L13.5 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </svg>
+                        </div>
+                        <div class="professor-info">
+                            <h2 class="subject-name">${professorData.materia}</h2>
+                            <span class="professor-name-badge">${professorData.nome_professor}</span>
+                            <p class="school-name">${professorData.escola}</p>
+                        </div>
+                    </div>
+                    <button class="btn-disconnect">
+                        <img src="/assets/img/disconect.svg" alt="Desconectar" class="disconnect-icon" />
+                        Desconectar
+                    </button>
+                `;
+            }
+
+            // Usar event delegation para capturar eventos mesmo em elementos dinâmicos
+            document.addEventListener('click', function(e) {
+                // Botão desconectar
+                if (e.target.closest('.btn-disconnect')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const btn = e.target.closest('.btn-disconnect');
+                    const card = btn.closest('.professor-card');
+                    const professorId = card.getAttribute('data-professor-id');
+                    
+                    if (!professorId) {
+                        console.error('ID do professor não encontrado');
+                        return;
+                    }
+                    
+                    // Desabilitar botão durante a requisição
+                    btn.disabled = true;
+                    btn.style.opacity = '0.6';
+                    btn.style.cursor = 'not-allowed';
+                    
+                    // Fazer requisição para desconectar professor
+                    fetch('/dash/professores/desconectar', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ id: parseInt(professorId) })
+                    })
+                    .then(response => response.json())
+                    .then(async data => {
+                        if (data.success) {
+                            // Recarregar a página para refletir as mudanças
+                            window.location.reload();
+                        } else {
+                            await window.mpCaDialog.alert('Erro ao desconectar professor: ' + (data.message || 'Erro desconhecido'));
+                            btn.disabled = false;
+                            btn.style.opacity = '1';
+                            btn.style.cursor = 'pointer';
+                        }
+                    })
+                    .catch(async error => {
+                        console.error('Erro:', error);
+                        await window.mpCaDialog.alert('Erro ao desconectar professor. Tenta novamente.');
+                        btn.disabled = false;
+                        btn.style.opacity = '1';
+                        btn.style.cursor = 'pointer';
+                    });
+                    
+                    return;
+                }
+
+                // Botão cancelar convite
+                if (e.target.closest('.btn-cancel-invite')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const btn = e.target.closest('.btn-cancel-invite');
+                    const card = btn.closest('.professor-card');
+                    const professorId = card.getAttribute('data-professor-id');
+                    
+                    if (!professorId) {
+                        console.error('ID do professor não encontrado');
+                        return;
+                    }
+                    
+                    // Desabilitar botão durante a requisição
+                    btn.disabled = true;
+                    btn.style.opacity = '0.6';
+                    btn.style.cursor = 'not-allowed';
+                    
+                    // Fazer requisição para cancelar convite
+                    fetch('/dash/professores/cancelar-convite', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ id: parseInt(professorId) })
+                    })
+                    .then(response => response.json())
+                    .then(async data => {
+                        if (data.success) {
+                            // Recarregar a página para refletir as mudanças
+                            window.location.reload();
+                        } else {
+                            await window.mpCaDialog.alert('Erro ao cancelar convite: ' + (data.message || 'Erro desconhecido'));
+                            btn.disabled = false;
+                            btn.style.opacity = '1';
+                            btn.style.cursor = 'pointer';
+                        }
+                    })
+                    .catch(async error => {
+                        console.error('Erro:', error);
+                        await window.mpCaDialog.alert('Erro ao cancelar convite. Tenta novamente.');
+                        btn.disabled = false;
+                        btn.style.opacity = '1';
+                        btn.style.cursor = 'pointer';
+                    });
+                    
+                    return;
+                }
+
+                // Botão aceitar convite
+                if (e.target.closest('.btn-accept-invite')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const btn = e.target.closest('.btn-accept-invite');
+                    const card = btn.closest('.professor-card');
+                    const professorId = card.getAttribute('data-professor-id');
+                    
+                    if (!professorId) {
+                        console.error('ID do professor não encontrado');
+                        return;
+                    }
+                    
+                    // Desabilitar botão durante a requisição
+                    btn.disabled = true;
+                    btn.style.opacity = '0.6';
+                    btn.style.cursor = 'not-allowed';
+                    
+                    // Fazer requisição para aceitar convite
+                    fetch('/dash/professores/aceitar-convite', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ id: parseInt(professorId) })
+                    })
+                    .then(response => response.json())
+                    .then(async data => {
+                        if (data.success) {
+                            // Recarregar a página para refletir as mudanças
+                            window.location.reload();
+                        } else {
+                            await window.mpCaDialog.alert('Erro ao aceitar convite: ' + (data.message || 'Erro desconhecido'));
+                            btn.disabled = false;
+                            btn.style.opacity = '1';
+                            btn.style.cursor = 'pointer';
+                        }
+                    })
+                    .catch(async error => {
+                        console.error('Erro:', error);
+                        await window.mpCaDialog.alert('Erro ao aceitar convite. Tenta novamente.');
+                        btn.disabled = false;
+                        btn.style.opacity = '1';
+                        btn.style.cursor = 'pointer';
+                    });
+                    
+                    return;
+                }
+
+                // Botão submit em cards add
+                if (e.target.closest('.professor-card.add .btn-submit')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const btn = e.target.closest('.btn-submit');
+                    const card = btn.closest('.professor-card');
+                    const disciplinaSlug = getSlugFromCard(card);
+                    
+                    if (!disciplinaSlug) return;
+
+                    // Verificar se é botão de fechar erro (tem cancel-icon)
+                    const hasCancelIcon = btn.querySelector('.cancel-icon') !== null;
+                    
+                    if (hasCancelIcon) {
+                        // Botão fechar erro
+                        const codeInputGroup = card.querySelector('.code-input-group');
+                        if (codeInputGroup) {
+                            // Remover classe de erro
+                            codeInputGroup.classList.remove('error-state');
+                            codeInputGroup.innerHTML = `
+                                <label for="code-${disciplinaSlug}" class="code-label">Código do Professor:</label>
+                                <div class="input-wrapper">
+                                    <input type="text" id="code-${disciplinaSlug}" class="code-input" />
+                                    <button class="btn-submit">
+                                        <img src="/assets/img/seta.svg" alt="Enviar" class="submit-icon" />
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    } else {
+                        // Botão submit código
+                        const input = card.querySelector('.code-input');
+                        if (input && input.value.trim()) {
+                            handleAddProfessor(card, disciplinaSlug, input.value.trim());
+                        } else {
+                            showErrorInAddCard(card, disciplinaSlug);
+                        }
+                    }
+                    return;
+                }
+            });
+
+            // Enter para submeter código
+            document.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && e.target.classList.contains('code-input')) {
+                    e.preventDefault();
+                    const input = e.target;
+                    const card = input.closest('.professor-card');
+                    const btn = card.querySelector('.btn-submit');
+                    if (btn && !btn.querySelector('.cancel-icon')) {
+                        btn.click();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Mini Passageiros</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/respostas.css">
+    <link rel="stylesheet" href="/assets/css/dash-skeleton.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    {% include '_mp_ca_dialog_assets.html.twig' %}
+    <noscript><style>#respostas-dash-page-skeleton{display:none!important}</style></noscript>
+</head>
+
+<body class="respostas-page">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <!-- Main Content Wrapper -->
+            <div class="main-content-wrapper">
+                <!-- Main Content (Sidebar de Filtros) -->
+                <div class="main-content">
+                    <!-- Header -->
+                    <header class="main-header">
+                        <div class="header-logo">
+                            <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                        </div>
+                    </header>
+
+                    <!-- Content Area -->
+                    <div class="content-wrapper" id="painel-filtros-respostas">
+                        <h2 class="section-title">Pesquisar</h2>
+
+                        <!-- Search Input -->
+                        <div class="search-container">
+                            <div class="input-wrapper">
+                                <i class="fas fa-search search-icon"></i>
+                                <input type="text" class="search-input" placeholder="Pesquisar...">
+                            </div>
+                        </div>
+
+                        <!-- Active Filters -->
+                        <div class="filters-active" id="active-filters">
+                            <!-- Tags serão adicionadas dinamicamente via JavaScript -->
+                        </div>
+
+                        <!-- Refine Section -->
+                        <h2 class="section-title">Refinar</h2>
+
+                        <div class="refine-options">
+                            <!-- Professor(a) -->
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="professor">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="14" viewBox="0 0 18 14" fill="none">
+                                        <path d="M4.5 1.75C4.5 0.784766 5.30719 0 6.3 0H16.2C17.1928 0 18 0.784766 18 1.75V9.625C18 10.5902 17.1928 11.375 16.2 11.375H9.4725C9.14062 10.6777 8.63156 10.0762 7.99875 9.625H10.8V8.75C10.8 8.26602 11.2022 7.875 11.7 7.875H13.5C13.9978 7.875 14.4 8.26602 14.4 8.75V9.625H16.2V1.75H6.3V3.09258C5.77125 2.79453 5.15531 2.625 4.5 2.625V1.75ZM4.5 3.5C4.85457 3.5 5.20567 3.5679 5.53325 3.69982C5.86083 3.83174 6.15847 4.02509 6.40919 4.26884C6.65991 4.5126 6.85879 4.80198 6.99448 5.12046C7.13016 5.43894 7.2 5.78028 7.2 6.125C7.2 6.46972 7.13016 6.81106 6.99448 7.12954C6.85879 7.44802 6.65991 7.7374 6.40919 7.98116C6.15847 8.22491 5.86083 8.41827 5.53325 8.55018C5.20567 8.6821 4.85457 8.75 4.5 8.75C4.14543 8.75 3.79433 8.6821 3.46675 8.55018C3.13918 8.41827 2.84153 8.22491 2.59081 7.98116C2.34009 7.7374 2.14121 7.44802 2.00553 7.12954C1.86984 6.81106 1.8 6.46972 1.8 6.125C1.8 5.78028 1.86984 5.43894 2.00553 5.12046C2.14121 4.80198 2.34009 4.5126 2.59081 4.26884C2.84153 4.02509 3.13918 3.83174 3.46675 3.69982C3.79433 3.5679 4.14543 3.5 4.5 3.5ZM3.74906 9.625H5.24813C7.32094 9.625 9 11.2574 9 13.2699C9 13.6719 8.66531 14 8.24906 14H0.750938C0.334688 14 0 13.6746 0 13.2699C0 11.2574 1.67906 9.625 3.74906 9.625Z" fill="#6B7280"/>
+                                    </svg>
+                                    <span>Professor(a)</span>
+                                </div>
+                                <div class="refine-dropdown" style="display: none;">
+                                    <label class="filter-option">
+                                        <input type="radio" name="professor" value="meus" class="filter-radio">
+                                        <span>Meus professores</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="radio" name="professor" value="todos" class="filter-radio" checked>
+                                        <span>Todos</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Ano -->
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="ano">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M22 9L12 5L2 9L12 13L22 9ZM22 9V15M6 10.6V16C6 16.7956 6.63214 17.5587 7.75736 18.1213C8.88258 18.6839 10.4087 19 12 19C13.5913 19 15.1174 18.6839 16.2426 18.1213C17.3679 17.5587 18 16.7956 18 16V10.6" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Ano</span>
+                                </div>
+                                <div class="refine-dropdown" style="display: none;">
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="5º Ano" class="filter-checkbox" data-category="ano">
+                                        <span>5º Ano</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="6º Ano" class="filter-checkbox" data-category="ano">
+                                        <span>6º Ano</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Tema -->
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="tema">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M6.5 7.5C6.5 7.76522 6.60536 8.01957 6.79289 8.20711C6.98043 8.39464 7.23478 8.5 7.5 8.5C7.76522 8.5 8.01957 8.39464 8.20711 8.20711C8.39464 8.01957 8.5 7.76522 8.5 7.5C8.5 7.23478 8.39464 6.98043 8.20711 6.79289C8.01957 6.60536 7.76522 6.5 7.5 6.5C7.23478 6.5 6.98043 6.60536 6.79289 6.79289C6.60536 6.98043 6.5 7.23478 6.5 7.5Z" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M3 6V11.172C3.00011 11.7024 3.2109 12.211 3.586 12.586L11.296 20.296C11.748 20.7479 12.3609 21.0017 13 21.0017C13.6391 21.0017 14.252 20.7479 14.704 20.296L20.296 14.704C20.7479 14.252 21.0017 13.6391 21.0017 13C21.0017 12.3609 20.7479 11.748 20.296 11.296L12.586 3.586C12.211 3.2109 11.7024 3.00011 11.172 3H6C5.20435 3 4.44129 3.31607 3.87868 3.87868C3.31607 4.44129 3 5.20435 3 6Z" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Tema</span>
+                                </div>
+                                <div class="refine-dropdown" style="display: none;">
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Transporte Público" class="filter-checkbox" data-category="tema">
+                                        <span>Transporte Público</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Sustentabilidade" class="filter-checkbox" data-category="tema">
+                                        <span>Sustentabilidade</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Cidadania" class="filter-checkbox" data-category="tema">
+                                        <span>Cidadania</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Futuro e Inovação" class="filter-checkbox" data-category="tema">
+                                        <span>Futuro e Inovação</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Disciplina -->
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="disciplina">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M5 18C5 18.5304 5.21071 19.0391 5.58579 19.4142C5.96086 19.7893 6.46957 20 7 20H19V4H7C6.46957 4 5.96086 4.21071 5.58579 4.58579C5.21071 4.96086 5 5.46957 5 6V18ZM5 18C5 17.4696 5.21071 16.9609 5.58579 16.5858C5.96086 16.2107 6.46957 16 7 16H19M9 8H15" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Disciplina</span>
+                                </div>
+                                <div class="refine-dropdown" style="display: none;">
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Português" class="filter-checkbox" data-category="disciplina">
+                                        <span>Português</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Matemática" class="filter-checkbox" data-category="disciplina">
+                                        <span>Matemática</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Inglês" class="filter-checkbox" data-category="disciplina">
+                                        <span>Inglês</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="História e Geografia" class="filter-checkbox" data-category="disciplina">
+                                        <span>História e Geografia</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Ciências Naturais" class="filter-checkbox" data-category="disciplina">
+                                        <span>Ciências Naturais</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Educação Física" class="filter-checkbox" data-category="disciplina">
+                                        <span>Educação Física</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Educação Visual" class="filter-checkbox" data-category="disciplina">
+                                        <span>Educação Visual</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Educação Tecnológica" class="filter-checkbox" data-category="disciplina">
+                                        <span>Educação Tecnológica</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Educação Musical" class="filter-checkbox" data-category="disciplina">
+                                        <span>Educação Musical</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="action-buttons">
+                            <button class="btn btn-clear">Limpar Filtros</button>
+                            <button class="btn btn-apply">Aplicar Filtros</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Miolo (Área Principal) — skeleton só no miolo (coluna de filtros em fluxo, à esquerda) -->
+                <div class="main-miolo">
+                    <div id="respostas-dash-page-skeleton" class="respostas-dash-page-skel" aria-busy="true" aria-label="A carregar Minhas Respostas">
+                        <div class="respostas-dash-page-skel__wrap" aria-hidden="true">
+                            <div class="respostas-dash-page-skel__header">
+                                <div class="respostas-dash-page-skel__header-text">
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                </div>
+                                <span class="mp-dash-skel respostas-dash-page-skel__logo"></span>
+                            </div>
+                            <div class="respostas-dash-page-skel__table-outer">
+                                <table class="respostas-dash-page-skel__table" role="presentation">
+                                    <thead>
+                                        <tr>
+                                            {% for h in 1..6 %}
+                                            <th><span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short"></span></th>
+                                            {% endfor %}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for r in 1..8 %}
+                                        <tr class="mp-dash-skel-row">
+                                            <td><span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span></td>
+                                            <td><span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span></td>
+                                            <td><span class="mp-dash-skel mp-dash-skel--pill"></span></td>
+                                            <td><span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short"></span></td>
+                                            <td><span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short"></span></td>
+                                            <td><span class="mp-dash-skel mp-dash-skel--btn"></span></td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                                <div class="respostas-dash-page-skel__pager" role="presentation">
+                                    <span class="mp-dash-skel respostas-dash-page-skel__pager-btn"></span>
+                                    <span class="mp-dash-skel respostas-dash-page-skel__pager-num"></span>
+                                    <span class="mp-dash-skel respostas-dash-page-skel__pager-num"></span>
+                                    <span class="mp-dash-skel respostas-dash-page-skel__pager-btn"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Header Navigation -->
+                    <div class="miolo-header">
+                        <div class="header-content">
+                            <h1 class="page-title">Minhas Respostas</h1>
+                            <p class="page-subtitle">Acompanhe suas atividades realizadas e revise quando<br    > necessário.</p>
+                        </div>
+                        <div class="welcome-logo">
+                            <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                        </div>
+                    </div>
+
+                    <!-- Tabela de Respostas -->
+                    <div class="respostas-table-container">
+                        <table class="respostas-table">
+                            <thead>
+                                <tr>
+                                    <th>Atividade</th>
+                                    <th>Data de Envio</th>
+                                    <th>Disciplina</th>
+                                    <th>Ano</th>
+                                    <th>Nota</th>
+                                    <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="respostas-tbody">
+                                <!-- Dados serão carregados dinamicamente via JavaScript a partir do JSON -->
+                            </tbody>
+                        </table>
+                        
+                        <!-- Paginação -->
+                        <div class="pagination-container">
+                            <button class="pagination-btn pagination-arrow" aria-label="Página anterior">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="pagination-btn pagination-number active">1</button>
+                            <button class="pagination-btn pagination-number">2</button>
+                            <button class="pagination-btn pagination-number">3</button>
+                            <button class="pagination-btn pagination-arrow" aria-label="Próxima página">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <script src="/assets/js/dash-refine-sidebar.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/assets/js/home.js"></script>
+    <script>
+        // Sistema Completo de Filtros, Busca e Paginação
+        document.addEventListener('DOMContentLoaded', function() {
+            // Base de dados completa de respostas - carregada do JSON via PHP
+            const allRespostas = {{ respostas|json_encode|raw }};
+
+            // Elementos DOM
+            const activeFiltersContainer = document.getElementById('active-filters');
+            const searchInput = document.querySelector('.search-input');
+            const tbody = document.getElementById('respostas-tbody');
+            const paginationContainer = document.querySelector('.pagination-container');
+            const btnClear = document.querySelector('.btn-clear');
+            const btnApply = document.querySelector('.btn-apply');
+
+            // Estado
+            let currentPage = 1;
+            const itemsPerPage = 5;
+            let baseRespostas = [...allRespostas];
+            let filteredRespostas = [...baseRespostas];
+
+            // Mapeamento de classes CSS para disciplinas
+            const disciplinaClasses = {
+                'Português': 'disciplina-portugues',
+                'Matemática': 'disciplina-matematica',
+                'Educação Visual': 'disciplina-visual',
+                'Educação Física': 'disciplina-fisica',
+                'Inglês': 'disciplina-ingles',
+                'História e Geografia': 'disciplina-historia',
+                'Ciências Naturais': 'disciplina-ciencias',
+                'Educação Tecnológica': 'disciplina-tecnologica',
+                'Educação Musical': 'disciplina-musical'
+            };
+
+            const notaClasses = {
+                'Português': 'nota-portugues',
+                'Matemática': 'nota-matematica',
+                'Educação Visual': 'nota-visual',
+                'Educação Física': 'nota-fisica',
+                'Inglês': 'nota-ingles',
+                'História e Geografia': 'nota-historia',
+                'Ciências Naturais': 'nota-ciencias',
+                'Educação Tecnológica': 'nota-tecnologica',
+                'Educação Musical': 'nota-musical'
+            };
+
+            const painelRespostas = document.getElementById('painel-filtros-respostas');
+
+            // Verificar parâmetro da URL e aplicar filtro automaticamente
+            const urlParams = new URLSearchParams(window.location.search);
+            const filterParam = urlParams.get('filter');
+            const disciplinaIdParam = Number(urlParams.get('disciplinaId') || '');
+            const atividadeIdParam = Number(urlParams.get('atividadeId') || '');
+
+            // Se vierem IDs na URL, filtra a base para mostrar apenas pontuações daquela atividade.
+            if (Number.isFinite(disciplinaIdParam) && disciplinaIdParam > 0 && Number.isFinite(atividadeIdParam) && atividadeIdParam > 0) {
+                baseRespostas = baseRespostas.filter((r) =>
+                    Number(r.disciplinaId) === disciplinaIdParam && Number(r.atividadeId) === atividadeIdParam
+                );
+                filteredRespostas = [...baseRespostas];
+            }
+            
+            if (filterParam === 'matematica' && painelRespostas) {
+                const matematicaCheckbox = painelRespostas.querySelector('.filter-checkbox[value="Matemática"]');
+                if (matematicaCheckbox) {
+                    matematicaCheckbox.checked = true;
+                    const disciplinaToggle = painelRespostas.querySelector('.refine-item-toggle[data-filter="disciplina"]');
+                    if (disciplinaToggle && !disciplinaToggle.nextElementSibling.classList.contains('open')) {
+                        disciplinaToggle.click();
+                    }
+                }
+            }
+
+            if (window.MpDashRefine) {
+                window.MpDashRefine.initToggles();
+                window.MpDashRefine.initCloseOnOutsideClick();
+            }
+
+            // Atualizar tags de filtro
+            function updateFilterTags() {
+                if (!window.MpDashRefine || !painelRespostas) {
+                    return;
+                }
+                window.MpDashRefine.renderFilterTags(activeFiltersContainer, painelRespostas, {
+                    onAfterRemove: function () {
+                        applyFilters();
+                    }
+                });
+            }
+
+            // Obter filtros ativos (só dentro do painel lateral)
+            function getActiveFilters() {
+                const root = painelRespostas || document;
+                const filters = {
+                    professor: root.querySelector('.filter-radio[name="professor"]:checked')?.value || 'todos',
+                    anos: Array.from(root.querySelectorAll('.filter-checkbox[data-category="ano"]:checked')).map(cb => cb.value),
+                    temas: Array.from(root.querySelectorAll('.filter-checkbox[data-category="tema"]:checked')).map(cb => cb.value),
+                    disciplinas: Array.from(root.querySelectorAll('.filter-checkbox[data-category="disciplina"]:checked')).map(cb => cb.value)
+                };
+                return filters;
+            }
+
+            // Aplicar filtros
+            function applyFilters() {
+                const filters = getActiveFilters();
+                const searchTerm = (searchInput?.value || '').toLowerCase().trim();
+
+                filteredRespostas = baseRespostas.filter(resposta => {
+                    // Filtro de busca
+                    if (searchTerm && !resposta.atividade.toLowerCase().includes(searchTerm)) {
+                        return false;
+                    }
+
+                    // Filtro de professor
+                    if (filters.professor === 'meus' && resposta.professor !== 'meus') {
+                        return false;
+                    }
+
+                    // Filtro de ano
+                    if (filters.anos.length > 0 && !filters.anos.includes(resposta.ano)) {
+                        return false;
+                    }
+
+                    // Filtro de tema
+                    if (filters.temas.length > 0 && !filters.temas.includes(resposta.tema)) {
+                        return false;
+                    }
+
+                    // Filtro de disciplina
+                    if (filters.disciplinas.length > 0 && !filters.disciplinas.includes(resposta.disciplina)) {
+                        return false;
+                    }
+
+                    return true;
+                });
+
+                currentPage = 1;
+                renderTable();
+                renderPagination();
+            }
+
+            function htmlRespostasEmptyState() {
+                const semBase = baseRespostas.length === 0;
+                const titulo = semBase
+                    ? 'Ainda não tens respostas guardadas'
+                    : 'Nenhum resultado com estes critérios';
+                const descricao = semBase
+                    ? 'Quando concluíres atividades em <strong>Praticar</strong>, as tuas respostas e notas aparecem automaticamente nesta lista.'
+                    : 'Não há linhas que correspondam à pesquisa ou aos filtros em <strong>Refinar</strong>.<br>Limpa os filtros ou altera os critérios para ver mais entradas.';
+                return `
+                        <tr class="respostas-table-empty">
+                            <td colspan="6" class="respostas-table-empty-cell">
+                                <div class="atividades-empty-state atividades-empty-state--center atividades-empty-state--in-detail" role="status">
+                                    <div class="atividades-empty-state__icon" aria-hidden="true"><i class="fas fa-clipboard-check"></i></div>
+                                    <h3 class="atividades-empty-state__title">${titulo}</h3>
+                                    <p class="atividades-empty-state__desc">${descricao}</p>
+                                </div>
+                            </td>
+                        </tr>`;
+            }
+
+            // Renderizar tabela
+            function renderTable() {
+                const totalPagesCalc = Math.max(1, Math.ceil(filteredRespostas.length / itemsPerPage));
+                if (currentPage > totalPagesCalc) {
+                    currentPage = totalPagesCalc;
+                }
+                const startIndex = (currentPage - 1) * itemsPerPage;
+                const endIndex = startIndex + itemsPerPage;
+                const pageRespostas = filteredRespostas.slice(startIndex, endIndex);
+
+                if (filteredRespostas.length === 0) {
+                    tbody.innerHTML = htmlRespostasEmptyState();
+                    return;
+                }
+
+                if (pageRespostas.length === 0) {
+                    currentPage = 1;
+                    return renderTable();
+                }
+
+                tbody.innerHTML = pageRespostas.map(resposta => {
+                    const disciplinaClass = disciplinaClasses[resposta.disciplina] || 'disciplina-portugues';
+                    const notaClass = notaClasses[resposta.disciplina] || 'nota-portugues';
+
+                    // Link directo quando temos os IDs (permite Ctrl+click → nova aba).
+                    // Sem IDs, usa-se href="#" + handler de fallback (busca em disciplinas.json).
+                    const temIds = resposta.disciplinaId !== undefined
+                        && resposta.atividadeId !== undefined
+                        && resposta.disciplinaId !== null
+                        && resposta.atividadeId !== null;
+                    const hrefDetalhes = temIds
+                        ? `/dash/atividades/detalhes/${resposta.disciplinaId}/${resposta.atividadeId}`
+                        : '#';
+
+                    return `
+                        <tr data-disciplina="${resposta.disciplinaSlug}" data-ano="${resposta.anoSlug}">
+                            <td>
+                                <a class="resposta-atividade-link" href="${hrefDetalhes}" data-id="${resposta.id}">
+                                    ${resposta.atividade}
+                                </a>
+                            </td>
+                            <td>${resposta.data}</td>
+                            <td><span class="disciplina-badge ${disciplinaClass}">${resposta.disciplina}</span></td>
+                            <td>${resposta.ano}</td>
+                            <td><span class="nota-badge ${notaClass}">${resposta.nota}</span></td>
+                            <td><button class="btn-refazer" data-id="${resposta.id}">Refazer</button></td>
+                        </tr>
+                    `;
+                }).join('');
+
+                // Clique no nome da atividade: vai para a página de detalhes.
+                // Para respostas sem disciplinaId/atividadeId (legado), faz fallback pelo JSON.
+                document.querySelectorAll('.resposta-atividade-link').forEach(link => {
+                    link.addEventListener('click', async function (event) {
+                        if (this.getAttribute('href') !== '#') return; // navegação nativa
+                        event.preventDefault();
+                        const respostaId = parseInt(this.getAttribute('data-id'));
+                        const resposta = allRespostas.find(r => r.id === respostaId);
+                        if (!resposta) return;
+                        try {
+                            const res = await fetch('/json/disciplinas.json');
+                            const disciplinasData = await res.json();
+                            let disciplinaId = null;
+                            let atividadeId = null;
+                            if (disciplinasData.disciplinas) {
+                                for (const disciplina of disciplinasData.disciplinas) {
+                                    if (disciplina.slug === resposta.disciplinaSlug && disciplina.atividades) {
+                                        disciplinaId = disciplina.id;
+                                        for (const atividade of disciplina.atividades) {
+                                            if (atividade.titulo === resposta.atividade) {
+                                                atividadeId = atividade.id;
+                                                break;
+                                            }
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+                            if (disciplinaId !== null && atividadeId !== null) {
+                                window.location.href = `/dash/atividades/detalhes/${disciplinaId}/${atividadeId}`;
+                            } else {
+                                await window.mpCaDialog.alert('Erro: Não foi possível encontrar a atividade. Tente novamente mais tarde.');
+                            }
+                        } catch (err) {
+                            console.error('Erro ao carregar disciplinas:', err);
+                            await window.mpCaDialog.alert('Erro ao carregar dados da atividade. Tente novamente mais tarde.');
+                        }
+                    });
+                });
+
+                // Adicionar eventos aos botões Refazer
+                document.querySelectorAll('.btn-refazer').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const respostaId = parseInt(this.getAttribute('data-id'));
+                        // Encontrar a resposta correspondente
+                        const resposta = allRespostas.find(r => r.id === respostaId);
+                        
+                        if (!resposta) {
+                            console.error('Resposta não encontrada:', respostaId);
+                            return;
+                        }
+                        
+                        // Verificar se tem disciplinaId e atividadeId diretamente na resposta
+                        if (resposta.disciplinaId !== undefined && resposta.atividadeId !== undefined) {
+                            // Redirecionar diretamente usando os IDs salvos
+                            window.location.href = `/dash/praticar/${resposta.disciplinaId}/${resposta.atividadeId}`;
+                        } else {
+                            // Fallback: buscar no JSON de disciplinas (para respostas antigas)
+                            fetch('/json/disciplinas.json')
+                                .then(response => response.json())
+                                .then(async disciplinasData => {
+                                    let disciplinaId = null;
+                                    let atividadeId = null;
+                                    
+                                    // Procurar a disciplina pelo slug
+                                    if (disciplinasData.disciplinas) {
+                                        for (const disciplina of disciplinasData.disciplinas) {
+                                            if (disciplina.slug === resposta.disciplinaSlug && disciplina.atividades) {
+                                                disciplinaId = disciplina.id;
+                                                // Procurar a atividade pelo título
+                                                for (const atividade of disciplina.atividades) {
+                                                    if (atividade.titulo === resposta.atividade) {
+                                                        atividadeId = atividade.id;
+                                                        break;
+                                                    }
+                                                }
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    
+                                    if (disciplinaId !== null && atividadeId !== null) {
+                                        // Redirecionar para a página da atividade
+                                        window.location.href = `/dash/praticar/${disciplinaId}/${atividadeId}`;
+                                    } else {
+                                        console.error('Não foi possível encontrar disciplinaId ou atividadeId');
+                                        await window.mpCaDialog.alert('Erro: Não foi possível encontrar a atividade. Tente novamente mais tarde.');
+                                    }
+                                })
+                                .catch(async error => {
+                                    console.error('Erro ao carregar disciplinas:', error);
+                                    await window.mpCaDialog.alert('Erro ao carregar dados da atividade. Tente novamente mais tarde.');
+                                });
+                        }
+                    });
+                });
+            }
+
+            // Renderizar paginação
+            function renderPagination() {
+                const totalPages = Math.ceil(filteredRespostas.length / itemsPerPage);
+                
+                if (totalPages <= 1) {
+                    paginationContainer.innerHTML = '';
+                    return;
+                }
+
+                let paginationHTML = '';
+                
+                // Botão anterior
+                paginationHTML += `
+                    <button class="pagination-btn pagination-arrow" aria-label="Página anterior" 
+                            ${currentPage === 1 ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                `;
+
+                // Números de página
+                const maxVisible = 5;
+                let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+                let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+
+                if (endPage - startPage < maxVisible - 1) {
+                    startPage = Math.max(1, endPage - maxVisible + 1);
+                }
+
+                if (startPage > 1) {
+                    paginationHTML += `<button class="pagination-btn pagination-number" data-page="1">1</button>`;
+                    if (startPage > 2) {
+                        paginationHTML += `<span style="padding: 0 8px;">...</span>`;
+                    }
+                }
+
+                for (let i = startPage; i <= endPage; i++) {
+                    paginationHTML += `
+                        <button class="pagination-btn pagination-number ${i === currentPage ? 'active' : ''}" 
+                                data-page="${i}">${i}</button>
+                    `;
+                }
+
+                if (endPage < totalPages) {
+                    if (endPage < totalPages - 1) {
+                        paginationHTML += `<span style="padding: 0 8px;">...</span>`;
+                    }
+                    paginationHTML += `<button class="pagination-btn pagination-number" data-page="${totalPages}">${totalPages}</button>`;
+                }
+
+                // Botão próximo
+                paginationHTML += `
+                    <button class="pagination-btn pagination-arrow" aria-label="Próxima página"
+                            ${currentPage === totalPages ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                `;
+
+                paginationContainer.innerHTML = paginationHTML;
+
+                // Eventos de paginação
+                paginationContainer.querySelectorAll('.pagination-number').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        currentPage = parseInt(this.getAttribute('data-page'));
+                        renderTable();
+                        renderPagination();
+                        // Scroll para o topo da tabela
+                        tbody.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                });
+
+                // Botões de seta
+                const prevBtn = paginationContainer.querySelector('.pagination-arrow:first-child');
+                const nextBtn = paginationContainer.querySelector('.pagination-arrow:last-child');
+
+                prevBtn?.addEventListener('click', function() {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        renderTable();
+                        renderPagination();
+                        tbody.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+
+                nextBtn?.addEventListener('click', function() {
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        renderTable();
+                        renderPagination();
+                        tbody.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            }
+
+            // Eventos
+            // Busca
+            if (searchInput) {
+                let searchTimeout;
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        applyFilters();
+                    }, 300);
+                });
+            }
+
+            // Mudanças nos filtros
+            document.querySelectorAll('.filter-checkbox, .filter-radio').forEach(input => {
+                input.addEventListener('change', function() {
+                    updateFilterTags();
+                });
+            });
+
+            // Botão Limpar Filtros
+            if (btnClear) {
+                btnClear.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-checkbox').forEach(cb => cb.checked = false);
+                    document.querySelectorAll('.filter-radio[value="todos"]').forEach(rb => rb.checked = true);
+                    if (searchInput) searchInput.value = '';
+                    updateFilterTags();
+                    applyFilters();
+                });
+            }
+
+            // Botão Aplicar Filtros
+            if (btnApply) {
+                btnApply.addEventListener('click', function() {
+                    applyFilters();
+                });
+            }
+
+            // Inicialização
+            updateFilterTags();
+            renderTable();
+            renderPagination();
+
+            // Aplicar filtro automaticamente se houver parâmetro na URL
+            if (filterParam === 'matematica') {
+                setTimeout(() => {
+                    updateFilterTags();
+                    applyFilters();
+                }, 100);
+            }
+        });
+    </script>
+</body>
+
+</html>

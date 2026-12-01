@@ -1,0 +1,64 @@
+RewriteEngine On
+
+# Impede listagem automática de pastas ("Index of /…")
+Options -Indexes
+
+# --- Segurança: bloquear segredos e código ---
+<IfModule mod_authz_core.c>
+    <FilesMatch "(^\.env|^\.env\.|env\.example$|^\.git|composer\.(json|lock)$|install\.php$)">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(^\.env|^\.env\.|env\.example$|^\.git|composer\.(json|lock)$|install\.php$)">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+RewriteRule (^|/)\.env(\.|$) - [F,L]
+RewriteRule (^|/)env\.example$ - [F,L]
+RewriteRule ^(?:vendor|src|storage/logs|storage/uploads)(?:/|$) - [F,L]
+
+php_flag log_errors On
+
+# Configurações de memória e tempo
+php_value memory_limit 256M
+php_value max_execution_time 300
+php_value max_input_time 300
+
+# Configurações de upload
+php_value upload_max_filesize 10M
+php_value post_max_size 10M
+
+# Headers para debug
+Header always set X-Debug-Info "API Debug Enabled"
+
+# Configurações de CORS para debug
+Header always set Access-Control-Allow-Origin "*"
+Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Debug-Info"
+Header always set Access-Control-Max-Age "3600"
+
+# Tratamento de requisições OPTIONS para API
+RewriteCond %{REQUEST_METHOD} OPTIONS
+RewriteCond %{REQUEST_URI} ^/(api|health)
+RewriteRule ^(.*)$ index.php [R=200,L]
+
+# Permite que arquivos existentes sejam servidos diretamente
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^(.*)$ - [L]
+
+# Permite que diretórios existentes sejam servidos diretamente
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^(.*)$ - [L]
+
+# Redireciona rotas da API para index.php (sem duplicar /api/)
+RewriteCond %{REQUEST_URI} ^/(api/v1|health)
+RewriteRule ^(.*)$ index.php [QSA,L]
+
+# Redireciona a raiz para /api/
+RewriteRule ^$ /api/ [R=301,L]
+
+# Serve outras rotas não-API como 404 ou redireciona para /api/
+RewriteCond %{REQUEST_URI} !^/(api|health)
+RewriteRule ^(.*)$ /api/ [R=301,L]

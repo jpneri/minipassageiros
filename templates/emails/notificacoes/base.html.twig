@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ assunto }}</title>
+  <style>
+    @media only screen and (max-width: 620px) {
+      .mp-wrapper { width: 100% !important; }
+      .mp-padding { padding: 16px !important; }
+      .mp-title { font-size: 22px !important; line-height: 1.25 !important; }
+      .mp-meta { font-size: 14px !important; }
+      .mp-btn { font-size: 16px !important; padding: 12px 16px !important; }
+      .mp-logo { max-width: 190px !important; height: auto !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;background:#F3F4F6;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#111827;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+    {{ preview_text }}
+  </div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="padding:22px 10px;background:#F3F4F6;">
+    <tr>
+      <td align="center">
+        <table role="presentation" class="mp-wrapper" width="660" cellspacing="0" cellpadding="0" border="0" style="max-width:660px;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid rgba(0,0,0,0.08);box-shadow:0 1px 2px rgba(0,0,0,0.04),0 12px 30px rgba(0,0,0,0.12);">
+          <tr>
+            <td class="mp-padding" style="padding:22px 28px;background:#FFFFFF;border-bottom:3px solid #FFD700;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <img src="{{ logo_url }}" class="mp-logo" width="224" alt="Mini Passageiros" style="display:block;border:0;outline:none;text-decoration:none;max-width:224px;">
+                    <div style="font-size:12px;line-height:1;color:#374151;opacity:0.95;margin-top:8px;">Mini Passageiros</div>
+                  </td>
+                  <td align="right" style="vertical-align:top;">
+                    <span style="display:inline-block;padding:8px 12px;border-radius:999px;background:#111827;color:#FFFFFF;font-size:12px;font-weight:800;letter-spacing:.02em;">
+                      Notificação
+                    </span>
+                  </td>
+                </tr>
+              </table>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:12px;">
+                <tr>
+                  <td style="height:1px;background:#E5E7EB;line-height:1px;font-size:0;">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="mp-padding" style="padding:22px;">
+              {% set mensagem_text = detalhes.mensagem|default('Abra o portal para ver os detalhes completos.') %}
+              {% set tipo_notif = tipo_notificacao|default('') %}
+              {#
+                Jun 2026 — Fase Q3 do plano "Rascunho real end-to-end":
+                `atividade_pausada` reusa integralmente o desenho de
+                `lembrete_atividade` para nao reinventar o estilo. Ao reescrever
+                `tipo_notif` aqui, todas as condicionais visuais abaixo (>=15
+                ocorrencias) caem automaticamente no caminho ja testado do
+                lembrete. Diferenciamo-las apenas no chip do topo
+                ("Pausada" vs "Pendente") e nos textos `intro`/`mensagem` que
+                vem ja preparados pelo NotificationEmailService no `detalhes`.
+              #}
+              {% set chip_topo_label = 'Pendente' %}
+              {% if tipo_notif == 'atividade_pausada' %}
+                {% set tipo_notif = 'lembrete_atividade' %}
+                {% set chip_topo_label = 'Pausada' %}
+              {% endif %}
+              {% set is_professor_titulo_curto = tipo_notif in ['novo_pedido_vinculo', 'vinculo_aceito', 'vinculo_removido', 'vinculo_recusado', 'recomendacao_atividade'] %}
+              {% if tipo_notif == 'lembrete_atividade' and detalhes.lembrete_atividade is defined %}
+                {% set titulo_h1 = detalhes.lembrete_atividade.titulo_exibicao|default(detalhes.lembrete_atividade.titulo|default('Atividade pendente')) %}
+                {% set meta_linha = detalhes.intro|default(detalhes.remetente|default('Sistema')) %}
+              {% elseif is_professor_titulo_curto or tipo_notif == 'grupo_atividade_concluida' or tipo_notif == 'atividade_respondida' %}
+                {% set titulo_h1 = detalhes.tipo_detalhe|default('Notificação') %}
+                {% set meta_linha = (detalhes.remetente|default('')) ~ ' • ' ~ (detalhes.tempo|default('Agora')) %}
+              {% else %}
+                {% set titulo_h1 = detalhes.intro|default(detalhes.mensagem|default('Recebeu uma nova notificação.')) %}
+                {% set meta_linha = detalhes.remetente|default('Sistema') %}
+              {% endif %}
+              {% set fundo_corpo_email = tema.cor_caixa %}
+              {% if tipo_notif == 'lembrete_atividade' %}
+                {% set fundo_corpo_email = 'linear-gradient(180deg,#FFFCF5 0%,#FFF8F0 100%)' %}
+              {% elseif tipo_notif == 'grupo_atividade_concluida' %}
+                {% set fundo_corpo_email = '#FFF7ED' %}
+              {% endif %}
+              {% set h1_font_px = tipo_notif == 'lembrete_atividade' ? '26px' : '30px' %}
+              {% set intro_text = detalhes.intro|default(detalhes.mensagem|default('Recebeu uma nova notificação.')) %}
+              {% set is_atividades_pack = tipo_notif in ['nova_atividade_individual', 'nova_atividade_grupo', 'novas_atividades_ano_letivo'] %}
+              {% set letra_topo = 'N' %}
+              {% if tipo_notif == 'resultado_atividade' or tipo_notif == 'atividade_respondida' %}
+                {% set letra_topo = 'R' %}
+              {% elseif tipo_notif in ['nova_atividade_individual', 'nova_atividade_grupo', 'novas_atividades_ano_letivo'] %}
+                {% set letra_topo = 'A' %}
+              {% elseif tipo_notif == 'lembrete_atividade' %}
+                {% set letra_topo = 'L' %}
+              {% elseif tipo_notif in ['novo_pedido_vinculo', 'vinculo_aceito', 'vinculo_removido', 'vinculo_recusado', 'recomendacao_atividade'] %}
+                {% set letra_topo = 'P' %}
+              {% elseif tipo_notif == 'novidade_sistema' %}
+                {% set letra_topo = 'S' %}
+              {% elseif tipo_notif == 'grupo_atividade_concluida' %}
+                {% set letra_topo = 'G' %}
+              {% endif %}
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 10px;">
+                <tr>
+                  <td align="center">
+                    <span style="display:inline-block;padding:7px 12px;border-radius:999px;background:#F8FAFC;border:1px solid #E5E7EB;font-size:13px;font-weight:700;color:#374151;">
+                      {{ saudacao_emoji|default('👋') }} {{ saudacao_texto|default('Olá') }}, <span style="color:#111827;">{{ nome_destinatario }}</span>!
+                    </span>
+                  </td>
+                </tr>
+              </table>
+
+              {#
+                Fase 2 — quando o destinatário real é o tutor (aluno-criança
+                redireccionado), mostramos um badge "Sobre <Nome do filho>"
+                para clarificar a quem o evento se refere. Sem isto, um
+                tutor com 3 filhos não saberia qual deles tirou a nota,
+                concluiu a atividade, etc.
+              #}
+              {% if aluno_contexto is defined and aluno_contexto and aluno_contexto.nome|default('')|trim != '' %}
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 12px;">
+                <tr>
+                  <td align="center">
+                    <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#EFF6FF;border:1px solid #BFDBFE;font-size:12px;font-weight:700;color:#1D4ED8;letter-spacing:.01em;">
+                      👶 Sobre <span style="color:#0F172A;">{{ aluno_contexto.nome }}</span>
+                    </span>
+                  </td>
+                </tr>
+              </table>
+              {% endif %}
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#FFFFFF;border:1px solid #E5E7EB;border-radius:14px;{% if tipo_notif == 'lembrete_atividade' %}border-left:4px solid {{ tema.cor_primaria }};{% endif %}">
+                <tr>
+                  <td style="padding:12px 12px 10px;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="vertical-align:middle;">
+                          {% if tipo_notif == 'lembrete_atividade' %}
+                          <span style="display:inline-block;width:26px;height:26px;border-radius:8px;border:1px solid {{ tema.cor_borda }};background:{{ tema.cor_caixa }};text-align:center;line-height:26px;vertical-align:middle;font-size:13px;font-weight:800;color:{{ tema.cor_primaria }};">
+                            {{ letra_topo }}
+                          </span>
+                          {% elseif tipo_notif == 'grupo_atividade_concluida' %}
+                          <span style="display:inline-block;width:22px;height:22px;border-radius:8px;border:1px solid #BBF7D0;background:#DCFCE7;text-align:center;line-height:22px;vertical-align:middle;font-size:12px;font-weight:800;color:#15803D;">
+                            {{ letra_topo }}
+                          </span>
+                          {% else %}
+                          <span style="display:inline-block;width:20px;height:20px;border-radius:6px;border:1px solid {{ tema.cor_borda }};background:{{ tema.cor_caixa }};text-align:center;line-height:20px;vertical-align:middle;font-size:11px;font-weight:800;color:{{ tema.cor_primaria }};">
+                            {{ letra_topo }}
+                          </span>
+                          {% endif %}
+                          <span style="display:inline-block;margin-left:8px;font-size:13px;font-weight:700;color:#374151;vertical-align:middle;">{{ detalhes.tipo_detalhe|default('Notificação') }}</span>
+                          {% if tipo_notif == 'lembrete_atividade' %}
+                            <span style="display:inline-block;margin-left:8px;padding:4px 10px;border-radius:999px;background:#FFF7ED;border:1px solid {{ tema.cor_borda }};color:{{ tema.cor_primaria }};font-size:11px;font-weight:800;letter-spacing:.02em;vertical-align:middle;">{{ chip_topo_label|default('Pendente') }}</span>
+                          {% endif %}
+                        </td>
+                        <td align="right" style="font-size:13px;color:#6B7280;font-weight:600;vertical-align:middle;">
+                          {{ detalhes.tempo|default('Agora') }}
+                        </td>
+                      </tr>
+                    </table>
+                    <h1 class="mp-title" style="margin:10px 0 6px;font-size:{{ h1_font_px }};line-height:1.16;font-weight:800;color:#0A0A0A;letter-spacing:-0.01em;">
+                      {{ titulo_h1 }}
+                    </h1>
+                    {% if tipo_notif == 'lembrete_atividade' and detalhes.lembrete_atividade is defined and detalhes.lembrete_atividade.contexto is defined and detalhes.lembrete_atividade.contexto|trim != '' %}
+                      <p style="margin:0 0 8px;font-size:13px;line-height:1.45;color:#64748B;font-weight:500;">
+                        {{ detalhes.lembrete_atividade.contexto }}
+                      </p>
+                    {% endif %}
+                    <p class="mp-meta" style="margin:0;font-size:15px;line-height:1.35;font-weight:600;color:#1F2937;">
+                      {{ meta_linha }}
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              {% set mostrar_tabela_corpo = true %}
+              {% if tipo_notif == 'lembrete_atividade' %}
+                {% set tem_disc_lembrete = detalhes.lembrete_atividade is defined and detalhes.lembrete_atividade.mostrar_disciplina|default(false) and detalhes.lembrete_atividade.disciplina is defined and detalhes.lembrete_atividade.disciplina|trim != '' %}
+                {% set tem_extra_corpo = (detalhes.atividades is defined and detalhes.atividades) or (detalhes.resultado is defined and detalhes.resultado) or (detalhes.funcionalidade is defined and detalhes.funcionalidade) %}
+                {% set mostrar_tabela_corpo = tem_disc_lembrete or tem_extra_corpo %}
+              {% else %}
+                {% set exclui_paragrafo_topo = tipo_notif == 'novidade_sistema' or tipo_notif in ['novo_pedido_vinculo', 'vinculo_aceito', 'vinculo_removido', 'vinculo_recusado', 'recomendacao_atividade', 'grupo_atividade_concluida', 'atividade_respondida'] %}
+                {% set tem_paragrafo_topo = not exclui_paragrafo_topo and mensagem_text|trim != '' and mensagem_text|trim != intro_text|trim %}
+                {% set tem_grupo_corpo = tipo_notif == 'grupo_atividade_concluida' and (
+                  (detalhes.intro is defined and detalhes.intro|trim != '') or
+                  (detalhes.atividades is defined and detalhes.atividades)
+                ) %}
+                {% set tem_atividade_respondida_corpo = tipo_notif == 'atividade_respondida' and (
+                  (detalhes.intro is defined and detalhes.intro|trim != '') or
+                  (detalhes.resultado is defined and detalhes.resultado)
+                ) %}
+                {% set tem_vinculo_corpo = tipo_notif in ['novo_pedido_vinculo', 'vinculo_aceito', 'vinculo_removido', 'vinculo_recusado'] and (
+                  (detalhes.intro is defined and detalhes.intro|trim != '') or
+                  (detalhes.professor is defined and detalhes.professor) or
+                  (detalhes.aluno is defined and detalhes.aluno) or
+                  (detalhes.mensagem_professor is defined and detalhes.mensagem_professor|trim != '')
+                ) %}
+                {% set tem_recomendacao_corpo = tipo_notif == 'recomendacao_atividade' and (
+                  (detalhes.intro is defined and detalhes.intro|trim != '') or
+                  (detalhes.atividade is defined and detalhes.atividade.titulo is defined) or
+                  (detalhes.mensagem_professor is defined and detalhes.mensagem_professor|trim != '')
+                ) %}
+                {% set tem_atividades_lista = detalhes.atividades is defined and detalhes.atividades %}
+                {% set tem_resultado_bloco = detalhes.resultado is defined and detalhes.resultado %}
+                {% set tem_funcionalidade_bloco = detalhes.funcionalidade is defined and detalhes.funcionalidade %}
+                {% set tem_novidade_mensagem_caixa = tipo_notif == 'novidade_sistema' and mensagem_text|trim != '' %}
+                {% set mostrar_tabela_corpo = tem_paragrafo_topo or tem_vinculo_corpo or tem_recomendacao_corpo or tem_atividades_lista or tem_resultado_bloco or tem_funcionalidade_bloco or tem_novidade_mensagem_caixa or tem_grupo_corpo or tem_atividade_respondida_corpo %}
+              {% endif %}
+              {% set borda_corpo_tabela = tipo_notif == 'grupo_atividade_concluida' ? '#FED7AA' : tema.cor_borda %}
+              {% if mostrar_tabela_corpo %}
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:12px;background:{{ fundo_corpo_email }};border:1px solid {{ borda_corpo_tabela }};border-radius:14px;">
+                <tr>
+                  <td style="padding:14px;">
+                    {% if tipo_notif != 'novidade_sistema' and tipo_notif != 'lembrete_atividade' and tipo_notif not in ['novo_pedido_vinculo', 'vinculo_aceito', 'vinculo_removido', 'recomendacao_atividade', 'grupo_atividade_concluida', 'atividade_respondida'] and mensagem_text|trim != '' and mensagem_text|trim != intro_text|trim %}
+                      <p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#1F2937;">
+                        {{ mensagem_text }}
+                      </p>
+                    {% endif %}
+
+                    {% if tipo_notif in ['novo_pedido_vinculo', 'vinculo_aceito', 'vinculo_removido', 'vinculo_recusado'] %}
+                      {% if detalhes.intro is defined and detalhes.intro|trim != '' %}
+                        <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#1F2937;">
+                          {{ detalhes.intro }}
+                        </p>
+                      {% endif %}
+                      {% if detalhes.professor is defined and detalhes.professor %}
+                        <div style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.10);border-radius:12px;padding:14px;">
+                          <p style="margin:0 0 4px;font-size:18px;font-weight:800;color:#0F172A;">{{ detalhes.professor.nome|default('Professor') }}</p>
+                          <p style="margin:0 0 6px;font-size:14px;color:#4B5563;font-weight:600;">
+                            <span style="display:inline-block;vertical-align:0;margin-right:4px;font-size:12px;font-weight:700;color:#6B7280;">🏷</span>{{ detalhes.professor.disciplina|default('—') }}
+                          </p>
+                          <p style="margin:0 0 8px;font-size:14px;color:#4B5563;">🎓 {{ detalhes.professor.escola|default('—') }}</p>
+                          {% if detalhes.professor.descricao is defined and detalhes.professor.descricao|trim != '' %}
+                            <p style="margin:0;font-size:15px;line-height:1.45;color:#374151;">{{ detalhes.professor.descricao }}</p>
+                          {% endif %}
+                        </div>
+                      {% elseif detalhes.aluno is defined and detalhes.aluno %}
+                        <div style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.10);border-radius:12px;padding:14px;">
+                          <p style="margin:0 0 6px;font-size:14px;color:#6B7280;font-weight:700;">Aluno</p>
+                          <p style="margin:0 0 4px;font-size:18px;font-weight:800;color:#0F172A;">{{ detalhes.aluno.nome|default('Aluno') }}</p>
+                          <p style="margin:0 0 8px;font-size:14px;color:#4B5563;">🎓 {{ detalhes.aluno.escola|default('—') }}</p>
+                          {% if detalhes.aluno.descricao is defined and detalhes.aluno.descricao|trim != '' %}
+                            <p style="margin:0;font-size:15px;line-height:1.45;color:#374151;">{{ detalhes.aluno.descricao }}</p>
+                          {% endif %}
+                        </div>
+                      {% endif %}
+                      {% if detalhes.mensagem_professor is defined and detalhes.mensagem_professor|trim != '' %}
+                        <div style="margin-top: 16px;">
+                          <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#111827;">{% if detalhes.tipo == 'pedido' %}Mensagem do Prof.:{% else %}Mensagem da Prof.:{% endif %}</p>
+                          <p style="margin:0;font-size:14px;line-height:1.55;color:#4B5563;">"{{ detalhes.mensagem_professor }}"</p>
+                        </div>
+                      {% endif %}
+                    {% elseif tipo_notif == 'recomendacao_atividade' %}
+                      {% if detalhes.intro is defined and detalhes.intro|trim != '' %}
+                        <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#1F2937;">
+                          {{ detalhes.intro }}
+                        </p>
+                      {% endif %}
+                      {% if detalhes.atividade is defined and detalhes.atividade.titulo is defined %}
+                        <div style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.10);border-radius:12px;padding:12px 14px;">
+                          <p style="margin:0 0 6px;font-size:14px;color:#6B7280;font-weight:700;">Atividade recomendada</p>
+                          <p style="margin:0 0 8px;font-size:30px;font-weight:800;color:#0F172A;line-height:1.2;">{{ detalhes.atividade.titulo }}</p>
+                          <p style="margin:0 0 8px;font-size:14px;color:#4B5563;line-height:1.45;">
+                            {% if detalhes.atividade.ano is defined and detalhes.atividade.ano|trim != '' %}
+                              🎓 {{ detalhes.atividade.ano }}
+                            {% endif %}
+                            {% if detalhes.atividade.categoria is defined and detalhes.atividade.categoria|trim != '' %}
+                              {% if detalhes.atividade.ano is defined and detalhes.atividade.ano|trim != '' %}&nbsp;&nbsp;{% endif %}🏷 {{ detalhes.atividade.categoria }}
+                            {% endif %}
+                            {% if detalhes.atividade.professor is defined and detalhes.atividade.professor|trim != '' %}
+                              {% if (detalhes.atividade.ano is defined and detalhes.atividade.ano|trim != '') or (detalhes.atividade.categoria is defined and detalhes.atividade.categoria|trim != '') %}&nbsp;&nbsp;{% endif %}👤 {{ detalhes.atividade.professor }}
+                            {% endif %}
+                            {% if detalhes.atividade.disciplina is defined and detalhes.atividade.disciplina|trim != '' %}
+                              {% if (detalhes.atividade.ano is defined and detalhes.atividade.ano|trim != '') or (detalhes.atividade.categoria is defined and detalhes.atividade.categoria|trim != '') or (detalhes.atividade.professor is defined and detalhes.atividade.professor|trim != '') %}&nbsp;&nbsp;{% endif %}<span style="display:inline-block;padding:4px 9px;border-radius:999px;background:#DBEAFE;color:#07489E;font-size:12px;font-weight:700;vertical-align:middle;">{{ detalhes.atividade.disciplina }}</span>
+                            {% endif %}
+                          </p>
+                          {% if detalhes.atividade.descricao is defined and detalhes.atividade.descricao|trim != '' %}
+                            <p style="margin:0;font-size:15px;line-height:1.45;color:#374151;">{{ detalhes.atividade.descricao }}</p>
+                          {% endif %}
+                        </div>
+                      {% endif %}
+                      {% if detalhes.mensagem_professor is defined and detalhes.mensagem_professor|trim != '' %}
+                        <div style="margin-top: 16px;">
+                          <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#111827;">Mensagem da Prof.:</p>
+                          <p style="margin:0;font-size:14px;line-height:1.55;color:#4B5563;">{{ detalhes.mensagem_professor }}</p>
+                        </div>
+                      {% endif %}
+                    {% elseif tipo_notif == 'lembrete_atividade' %}
+                      {% if detalhes.lembrete_atividade is defined and detalhes.lembrete_atividade.mostrar_disciplina|default(false) and detalhes.lembrete_atividade.disciplina is defined and detalhes.lembrete_atividade.disciplina|trim != '' %}
+                        <p style="margin:0;font-size:13px;color:#6B7280;">
+                          <span style="color:#6B7280;font-weight:600;">Disciplina:</span>
+                          <span style="display:inline-block;margin-left:6px;padding:4px 10px;border-radius:999px;background:#FFF7ED;border:1px solid {{ tema.cor_borda }};color:{{ tema.cor_primaria }};font-size:12px;font-weight:700;vertical-align:middle;">{{ detalhes.lembrete_atividade.disciplina }}</span>
+                        </p>
+                      {% endif %}
+                    {% elseif tipo_notif == 'grupo_atividade_concluida' %}
+                      {% if detalhes.intro is defined and detalhes.intro|trim != '' %}
+                        <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#1F2937;">
+                          {{ detalhes.intro }}
+                        </p>
+                      {% endif %}
+                    {% elseif tipo_notif == 'atividade_respondida' %}
+                      {% if detalhes.intro is defined and detalhes.intro|trim != '' %}
+                        <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#1F2937;">
+                          {{ detalhes.intro }}
+                        </p>
+                      {% endif %}
+                    {% endif %}
+
+                    {% if detalhes.atividades is defined and detalhes.atividades %}
+                      {% for atividade in detalhes.atividades|slice(0, 3) %}
+                        {% if tipo_notif == 'grupo_atividade_concluida' %}
+                        <div style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.10);border-radius:12px;padding:12px 14px;margin-bottom:8px;">
+                          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                              <td style="width:36px;vertical-align:top;padding-top:2px;">
+                                <span style="display:inline-block;width:28px;height:28px;border-radius:999px;background:#DCFCE7;color:#15803D;font-size:14px;line-height:28px;text-align:center;font-weight:800;">✓</span>
+                              </td>
+                              <td style="vertical-align:top;">
+                                <p style="margin:0 0 4px;font-size:18px;font-weight:800;color:#0F172A;line-height:1.25;">{{ atividade.titulo|default('Atividade') }}</p>
+                                {% if atividade.disciplina is defined and atividade.disciplina|trim != '' %}
+                                <p style="margin:0;font-size:14px;color:#4B5563;">
+                                  <span style="font-size:12px;font-weight:700;color:#6B7280;">🏷</span> {{ atividade.disciplina }}
+                                </p>
+                                {% endif %}
+                                {% if atividade.descricao is defined and atividade.descricao|trim != '' %}
+                                <p style="margin:8px 0 0;font-size:14px;line-height:1.45;color:#374151;">{{ atividade.descricao }}</p>
+                                {% endif %}
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
+                        {% else %}
+                        <div style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.10);border-radius:12px;padding:10px 12px;margin-bottom:8px;">
+                          <p style="margin:0 0 4px;font-size:34px;font-weight:800;color:#0F172A;line-height:1.2;">{{ atividade.titulo|default('Atividade') }}</p>
+                          <p style="margin:0 0 6px;font-size:14px;color:#4B5563;font-weight:600;">
+                            <span style="display:inline-block;vertical-align:0;margin-right:4px;font-size:12px;font-weight:700;color:#6B7280;">🏷</span>{{ atividade.disciplina|default('Disciplina') }}
+                          </p>
+                          {% if atividade.descricao is defined and atividade.descricao|trim != '' %}
+                            <p style="margin:0;font-size:15px;line-height:1.4;color:#374151;">{{ atividade.descricao }}</p>
+                          {% endif %}
+                        </div>
+                        {% endif %}
+                      {% endfor %}
+                    {% endif %}
+
+                    {% if detalhes.resultado is defined and detalhes.resultado %}
+                      <div style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.10);border-radius:12px;padding:16px;text-align:center;">
+                        <p style="margin:0;font-size:34px;line-height:1.1;font-weight:900;color:#0F172A;">
+                          {{ detalhes.resultado.pontuacao|default(0) }}/{{ detalhes.resultado.total|default(100) }}
+                        </p>
+                        <p style="margin:8px 0 0;font-size:15px;color:#475569;">
+                          {{ detalhes.resultado.percentagem|default(0) }}% de acertos
+                        </p>
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:14px;">
+                          <tr>
+                            {% if detalhes.resultado.questoesTotal|default(0) > 0 %}
+                            <td align="center" style="width:50%;padding-right:16px;">
+                              <p style="margin:0;font-size:13px;color:#6B7280;">Questões Corretas</p>
+                              <p style="margin:4px 0 0;font-size:34px;line-height:1;font-weight:800;color:#1F2937;">
+                                {{ detalhes.resultado.questoesCorretas|default('—') }}/{{ detalhes.resultado.questoesTotal|default('—') }}
+                              </p>
+                            </td>
+                            {% endif %}
+                            <td align="center" style="{% if detalhes.resultado.questoesTotal|default(0) > 0 %}width:50%;padding-left:16px;{% else %}width:100%;{% endif %}">
+                              <p style="margin:0;font-size:13px;color:#6B7280;">{{ detalhes.resultado.tempoLabel|default('Tempo gasto') }}</p>
+                              <p style="margin:4px 0 0;font-size:34px;line-height:1;font-weight:800;color:#1F2937;">
+                                {{ detalhes.resultado.tempoGasto|default('—') }}
+                              </p>
+                            </td>
+                          </tr>
+                        </table>
+                      </div>
+                      {% if detalhes.insight_curto is defined and detalhes.insight_curto|trim != '' %}
+                        <p style="margin:10px 0 0;font-size:14px;line-height:1.5;font-weight:600;color:#334155;text-align:center;">
+                          {{ detalhes.insight_curto }}
+                        </p>
+                      {% endif %}
+                    {% endif %}
+
+                    {% if detalhes.funcionalidade is defined and detalhes.funcionalidade %}
+                      <div style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.10);border-radius:12px;padding:15px;">
+                        <p style="margin:0 0 8px;font-size:20px;font-weight:800;color:#0F172A;">{{ detalhes.funcionalidade.titulo|default('Nova funcionalidade') }}</p>
+                        <p style="margin:0;font-size:15px;line-height:1.5;color:#475569;">{{ detalhes.funcionalidade.descricao|default('') }}</p>
+                        {% if detalhes.funcionalidade.beneficios is defined and detalhes.funcionalidade.beneficios %}
+                          <div style="margin-top:12px;">
+                            <p style="margin:0 0 8px;font-size:14px;font-weight:700;color:#111827;">Benefícios:</p>
+                            <ul style="margin:0;padding:0;list-style:none;">
+                              {% for beneficio in detalhes.funcionalidade.beneficios %}
+                                <li style="margin:0 0 6px;font-size:14px;line-height:1.45;color:#4B5563;">
+                                  <span style="display:inline-block;margin-right:6px;color:#A855F7;font-weight:700;">✓</span>{{ beneficio }}
+                                </li>
+                              {% endfor %}
+                            </ul>
+                          </div>
+                        {% endif %}
+                      </div>
+                    {% endif %}
+                    {% if tipo_notif == 'novidade_sistema' and mensagem_text|trim != '' %}
+                      <div style="margin-top:10px;background:#F8FAFC;border:1px solid #E5E7EB;border-radius:12px;padding:12px 14px;">
+                        <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#111827;">Como começar:</p>
+                        <p style="margin:0;font-size:14px;line-height:1.55;color:#4B5563;">
+                          {{ mensagem_text }}
+                        </p>
+                      </div>
+                    {% endif %}
+                  </td>
+                </tr>
+              </table>
+              {% endif %}
+
+              {% if detalhes.informacao_curriculo is defined and detalhes.informacao_curriculo|trim != '' and is_atividades_pack %}
+                <p style="margin:10px 2px 0;font-size:13px;line-height:1.45;color:#475569;">
+                  {{ detalhes.informacao_curriculo }}
+                </p>
+              {% elseif tipo_notif == 'novidade_sistema' %}
+              {% elseif tipo_notif in ['novo_pedido_vinculo', 'vinculo_aceito', 'recomendacao_atividade'] %}
+              {% elseif tipo_notif == 'lembrete_atividade' %}
+              {% elseif tipo_notif == 'grupo_atividade_concluida' and detalhes.mensagem|default('')|trim != '' %}
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:12px;background:#F3F4F6;border:1px solid #E5E7EB;border-radius:12px;">
+                  <tr>
+                    <td style="padding:12px 14px;">
+                      <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#111827;">Resumo</p>
+                      <p style="margin:0;font-size:14px;line-height:1.55;color:#4B5563;">{{ detalhes.mensagem }}</p>
+                    </td>
+                  </tr>
+                </table>
+              {% elseif tipo_notif == 'atividade_respondida' %}
+                {% set _resumo_ar = (detalhes.informacao is defined and detalhes.informacao|trim != '') ? detalhes.informacao : (detalhes.mensagem|default('')) %}
+                {% if _resumo_ar|trim != '' %}
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:12px;background:#F3F4F6;border:1px solid #E5E7EB;border-radius:12px;">
+                  <tr>
+                    <td style="padding:12px 14px;">
+                      <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#111827;">Resumo</p>
+                      <p style="margin:0;font-size:14px;line-height:1.55;color:#4B5563;">{{ _resumo_ar }}</p>
+                    </td>
+                  </tr>
+                </table>
+                {% endif %}
+              {% else %}
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:12px;background:#F8FAFC;border:1px solid #E5E7EB;border-radius:12px;">
+                  <tr>
+                    <td style="padding:12px 14px;">
+                      <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#111827;">
+                        {{ detalhes.titulo_feedback_resultado|default('Informação:') }}
+                      </p>
+                      <p style="margin:0;font-size:14px;line-height:1.55;color:#4B5563;">
+                        {% if detalhes.informacao_curriculo is defined and detalhes.informacao_curriculo|trim != '' %}
+                          {{ detalhes.informacao_curriculo }}
+                        {% else %}
+                          {{ mensagem_text }}
+                        {% endif %}
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              {% endif %}
+              {% if detalhes.proximo_passo is defined and detalhes.proximo_passo|trim != '' %}
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:10px;background:#FFFFFF;border:1px dashed #CBD5E1;border-radius:12px;">
+                  <tr>
+                    <td style="padding:12px 14px;">
+                      <p style="margin:0;font-size:13px;line-height:1.5;color:#475569;">
+                        {{ detalhes.proximo_passo }}
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              {% endif %}
+              {% if tipo_notif == 'lembrete_atividade' %}
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:12px;background:#FFFBF5;border:1px solid #FED7AA;border-radius:10px;">
+                  <tr>
+                    <td style="padding:10px 14px;">
+                      <p style="margin:0;font-size:13px;line-height:1.5;color:#9A3412;font-weight:500;">
+                        Ao concluíres, o resultado fica disponível no teu painel de atividades.
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              {% endif %}
+
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:18px;">
+                <tr>
+                  <td align="center">
+                    {% if detalhes.acoes is defined and detalhes.acoes %}
+                      {% for acao in detalhes.acoes %}
+                        {% set _acao_link = acao.link|default('')|trim %}
+                        {#
+                          Fase 2 — quando o email vai para o tutor, todos os
+                          botões "internos" (começam por /) viram link mágico,
+                          para que o clique entre directamente no perfil do
+                          filho certo antes de carregar o destino.
+                        #}
+                        {% if _acao_link != '' and _acao_link[0] == '/' %}
+                          {% if aluno_contexto is defined and aluno_contexto and aluno_contexto.id|default(0) > 0 %}
+                            {% set _acao_link = app_url ~ '/perfis/abrir/' ~ aluno_contexto.id ~ '?destino=' ~ _acao_link|url_encode %}
+                          {% else %}
+                            {% set _acao_link = app_url ~ _acao_link %}
+                          {% endif %}
+                        {% endif %}
+                        <a href="{{ _acao_link }}" class="mp-btn" style="display:inline-block;margin:0 6px 10px;padding:14px 18px;border-radius:10px;background:linear-gradient(180deg,#FFE01A 0%,#FFD700 35%,#F5CC00 100%);color:#0A0A0A;text-decoration:none;font-weight:800;font-size:18px;line-height:1.1;box-shadow:0 2px 0 rgba(0,0,0,0.08),0 4px 14px rgba(0,0,0,0.10);">
+                          {{ acao.texto|default('Abrir') }}
+                        </a>
+                      {% endfor %}
+                    {% else %}
+                      <a href="{{ botao_url }}" class="mp-btn" style="display:block;padding:14px 18px;border-radius:10px;background:linear-gradient(180deg,#FFE01A 0%,#FFD700 35%,#F5CC00 100%);color:#0A0A0A;text-decoration:none;font-weight:800;font-size:18px;line-height:1.1;box-shadow:0 2px 0 rgba(0,0,0,0.08),0 4px 14px rgba(0,0,0,0.10);">
+                        {{ botao_texto }}
+                      </a>
+                    {% endif %}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="mp-padding" style="padding:18px 28px 24px;border-top:1px solid #E5E7EB;background:#FFFFFF;">
+              {% if aluno_contexto is defined and aluno_contexto and aluno_contexto.nome|default('')|trim != '' %}
+                <p style="margin:0 0 6px;font-size:12px;color:#4B5563;">
+                  Recebes este e-mail porque és tutor(a) responsável de <strong style="color:#0F172A;">{{ aluno_contexto.nome }}</strong>. As notificações in-app continuam visíveis no perfil deste(a) aluno(a).
+                </p>
+              {% else %}
+                <p style="margin:0 0 6px;font-size:12px;color:#4B5563;">Este e-mail faz parte das notificações do teu portal Mini Passageiros.</p>
+              {% endif %}
+              <p style="margin:0;font-size:12px;color:#6B7280;">Mini Passageiros · <a href="{{ app_url }}/dash/notificacoes" style="color:#374151;text-decoration:underline;">Abrir Centro de Notificações</a></p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+

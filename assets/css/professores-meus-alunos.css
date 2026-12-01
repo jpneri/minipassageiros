@@ -1,0 +1,780 @@
+/* Meus Alunos (professor) — lista com miolo branco; subpáginas (perfil, minhas atividades, percursos) mantêm cinza */
+
+.portal-professor.professores-meus-alunos-page .main-miolo {
+    background-color: #f3f4f6;
+    flex: 1;
+    min-width: 0;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Só /dash/meus-alunos (body sem classes de subpágina) */
+.portal-professor.professores-meus-alunos-page:not(.professores-minhas-atividades-page):not(.professores-aluno-perfil-page):not(.professores-grupo-perfil-page):not(.professor-percursos-page) .main-miolo {
+    background-color: #ffffff;
+}
+
+/* Skeleton full-page (primeiro paint) — /dash/meus-alunos */
+.portal-professor.professores-meus-alunos-page:not(.professores-minhas-atividades-page):not(.professores-aluno-perfil-page):not(.professores-grupo-perfil-page):not(.professor-percursos-page) #meus-alunos-page-skeleton.meus-alunos-page-skel {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: #ffffff;
+    opacity: 1;
+    transition: opacity 0.42s cubic-bezier(0.33, 1, 0.68, 1);
+    will-change: opacity;
+    min-height: 100%;
+}
+
+.portal-professor.professores-meus-alunos-page:not(.professores-minhas-atividades-page):not(.professores-aluno-perfil-page):not(.professores-grupo-perfil-page):not(.professor-percursos-page) #meus-alunos-page-skeleton.meus-alunos-page-skel.meus-alunos-page-skel--exiting {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.portal-professor.professores-meus-alunos-page #meus-alunos-page-skeleton.meus-alunos-page-skel[hidden] {
+    display: none !important;
+}
+
+.portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__wrap {
+    width: 100%;
+    padding: 50px var(--layout-gutter, 33px) 40px;
+    box-sizing: border-box;
+    display: grid;
+    gap: 28px;
+}
+
+.portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__header {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__header-text {
+    flex: 1;
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__card {
+    background: #ffffff;
+    border: 1px solid #e8eaed;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 10px 24px -8px rgba(15, 23, 42, 0.08);
+}
+
+.portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: clamp(16px, 2.5vw, 22px) clamp(18px, 3vw, 28px);
+    border-bottom: 1px solid #eef0f3;
+    background: linear-gradient(to bottom, #fafafa 0%, #ffffff 100%);
+}
+
+.portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__tools {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+
+.portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__search {
+    width: min(320px, 40vw);
+    height: 40px;
+    border-radius: 12px;
+}
+
+.portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__rows {
+    display: grid;
+}
+
+.portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__row {
+    display: grid;
+    grid-template-columns: 2.2fr 1.4fr 1.2fr 0.8fr 0.9fr;
+    gap: 14px;
+    align-items: center;
+    padding: 14px clamp(18px, 3vw, 28px);
+    border-bottom: 1px solid #eef0f3;
+}
+
+.portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__row:last-child {
+    border-bottom: none;
+}
+
+@media (max-width: 768px) {
+    .portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__wrap {
+        padding-top: clamp(24px, 6vw, 50px);
+    }
+
+    .portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__row {
+        grid-template-columns: 1.8fr 1fr 0.8fr;
+    }
+
+    .portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__row .mp-dash-skel:nth-child(4),
+    .portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__row .mp-dash-skel:nth-child(5) {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portal-professor.professores-meus-alunos-page #meus-alunos-page-skeleton.meus-alunos-page-skel {
+        transition: none;
+    }
+
+    .portal-professor.professores-meus-alunos-page #meus-alunos-page-skeleton .mp-dash-skel {
+        animation: none;
+        background: #e5e7eb;
+    }
+}
+
+/* Tema escuro — skeleton */
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page:not(.professores-minhas-atividades-page):not(.professores-aluno-perfil-page):not(.professores-grupo-perfil-page):not(.professor-percursos-page) #meus-alunos-page-skeleton.meus-alunos-page-skel {
+    background: #1e293b !important;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__card {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__card-top {
+    border-bottom-color: #334155;
+    background: linear-gradient(to bottom, #1e293b 0%, #0f172a 100%);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .meus-alunos-page-skel__row {
+    border-bottom-color: #1e293b;
+}
+
+/* Coluna de conteúdo: largura total do miolo com 33px de cada lado (--layout-gutter em home.css) */
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 32px;
+    width: 100%;
+    padding: 50px var(--layout-gutter, 33px) 0;
+    box-sizing: border-box;
+    flex-shrink: 1;
+    min-width: 0;
+    border: 0 solid #e5e7eb;
+    background: rgba(0, 0, 0, 0);
+}
+
+/* Shell da página: encaixa no viewport sem scroll horizontal */
+.portal-professor.professores-meus-alunos-page .main-content-wrapper {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+/* Tablet/mobile: filtros por cima, miolo em baixo — evita coluna de 25% demasiado estreita */
+@media (max-width: 991px) {
+    .portal-professor.professores-meus-alunos-page .main-content-wrapper {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .portal-professor.professores-meus-alunos-page .main-content {
+        width: 100% !important;
+        max-width: none !important;
+        min-height: auto;
+        flex-shrink: 0;
+        border-right: none;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .portal-professor.professores-meus-alunos-page .main-miolo {
+        width: 100%;
+        min-height: auto;
+    }
+}
+
+/* home.css (≤768px) aplica margin-left à .main-content — aqui removemos o duplo desvio */
+@media (max-width: 768px) {
+    .portal-professor.professores-meus-alunos-page .main-content-wrapper {
+        margin-left: 60px;
+        width: calc(100% - 60px);
+    }
+
+    .portal-professor.professores-meus-alunos-page .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+    }
+
+    .portal-professor.professores-meus-alunos-page .prof-meus-alunos-layout {
+        padding-top: clamp(24px, 6vw, 50px);
+        gap: 24px;
+    }
+
+    .portal-professor.professores-meus-alunos-page .prof-meus-alunos-layout .miolo-header {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .portal-professor.professores-meus-alunos-page .prof-meus-alunos-layout .welcome-logo .logo-img {
+        max-height: 48px;
+        width: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .portal-professor.professores-meus-alunos-page .prof-meus-alunos-layout .page-title {
+        font-size: calc(24px * var(--mp-font-scale, 1));
+    }
+
+    .portal-professor.professores-meus-alunos-page .prof-meus-alunos-layout .page-subtitle {
+        font-size: calc(14px * var(--mp-font-scale, 1));
+    }
+}
+
+/* Tabela: células um pouco mais compactas em telemóvel (scroll horizontal continua no .table-wrap) */
+@media (max-width: 576px) {
+    .portal-professor.professores-meus-alunos-page .prof-meus-alunos-table th,
+    .portal-professor.professores-meus-alunos-page .prof-meus-alunos-table td {
+        padding: 12px 10px;
+    }
+}
+
+/* Evita somar com o padding do .miolo-header global (home.css) */
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-layout .miolo-header {
+    padding-left: 0;
+    padding-top: 0;
+    margin-right: 0;
+    min-width: 0;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-layout .header-content {
+    min-width: 0;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-row-clickable {
+    cursor: pointer;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-row-clickable:focus-visible {
+    outline: 2px solid #eab308;
+    outline-offset: -2px;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-card {
+    background: #ffffff;
+    border: 1px solid #e8eaed;
+    border-radius: 16px;
+    overflow: hidden;
+    max-width: 100%;
+    min-width: 0;
+    box-shadow:
+        0 4px 6px -1px rgba(15, 23, 42, 0.06),
+        0 10px 24px -8px rgba(15, 23, 42, 0.08);
+}
+
+/* /dash/meus-alunos só: transição skeleton → tabela (não Minhas atividades / Percursos) */
+.portal-professor.professores-meus-alunos-page:not(.professores-minhas-atividades-page) #prof-meus-alunos-list-card.prof-meus-alunos-list-card--reveal {
+    opacity: 0;
+}
+
+.portal-professor.professores-meus-alunos-page:not(.professores-minhas-atividades-page) #prof-meus-alunos-list-card.prof-meus-alunos-list-card--reveal.prof-meus-alunos-list-card--reveal-active {
+    opacity: 1;
+    transition: opacity 0.32s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portal-professor.professores-meus-alunos-page:not(.professores-minhas-atividades-page) #prof-meus-alunos-list-card.prof-meus-alunos-list-card--reveal,
+    .portal-professor.professores-meus-alunos-page:not(.professores-minhas-atividades-page) #prof-meus-alunos-list-card.prof-meus-alunos-list-card--reveal.prof-meus-alunos-list-card--reveal-active {
+        opacity: 1;
+        transition: none;
+    }
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-card__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: clamp(16px, 2.5vw, 22px) clamp(18px, 3vw, 28px);
+    border-bottom: 1px solid #eef0f3;
+    background: linear-gradient(to bottom, #fafafa 0%, #ffffff 100%);
+    min-width: 0;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-card__title {
+    margin: 0;
+    font-size: calc(18px * var(--mp-font-scale, 1));
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.02em;
+}
+
+/* Sempre em linha: pesquisa + Ordenar + Filtrar (scroll horizontal se não couber) */
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-card__tools {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(6px, 1.5vw, 10px);
+    min-width: 0;
+    flex: 1 1 220px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-card__tools::-webkit-scrollbar {
+    height: 6px;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-card__tools::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 999px;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-search-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+    flex: 1 1 auto;
+    min-width: 140px;
+    max-width: min(320px, 100%);
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-search-wrap:focus-within {
+    border-color: #d1d5db;
+    box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.35);
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-search-wrap i {
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-search-input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    min-width: 0;
+    flex: 1;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #374151;
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-tool-btn:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.portal-professor .prof-meus-alunos-tool-btn > i {
+    transition: transform 0.18s ease;
+}
+
+.portal-professor .prof-meus-alunos-tool-btn.is-sort-desc > i {
+    transform: rotate(180deg);
+}
+
+/* Toolbar: em ecrãs estreitos, título numa linha e os 3 controlos na linha de baixo, sempre na horizontal */
+@media (max-width: 720px) {
+    .portal-professor.professores-meus-alunos-page .prof-meus-alunos-card__toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .portal-professor.professores-meus-alunos-page .prof-meus-alunos-card__tools {
+        justify-content: flex-start;
+        flex: none;
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .portal-professor.professores-meus-alunos-page .prof-meus-alunos-tool-btn {
+        padding: 8px 10px;
+        font-size: calc(12px * var(--mp-font-scale, 1));
+    }
+
+    .portal-professor.professores-meus-alunos-page .prof-meus-alunos-search-wrap {
+        min-width: 120px;
+    }
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-table td:nth-child(3),
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-table th:nth-child(3) {
+    min-width: 140px;
+}
+
+/* Nome em destaque; escola discreta + ellipsis */
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-table tbody td:first-child:not(.respostas-table-empty-cell) {
+    font-weight: 600;
+    color: #111827;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-table tbody td:nth-child(2) {
+    color: #6b7280;
+    font-weight: 400;
+    max-width: min(280px, 36vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .portal-professor.professores-meus-alunos-page .prof-meus-alunos-table tbody td:nth-child(2) {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        max-width: none;
+    }
+}
+
+.portal-professor.professores-meus-alunos-page .prof-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    line-height: 1.25;
+    background: var(--pill-bg, #f1f5f9);
+    color: var(--pill-fg, #334155);
+    border: 1px solid rgba(100, 116, 139, 0.22);
+}
+
+.portal-professor.professores-meus-alunos-page .prof-pill--muted {
+    background: #f3f4f6;
+    color: #9ca3af;
+    border-color: #e5e7eb;
+    font-weight: 500;
+}
+
+/* Ação secundária neutra (mockup) — só nesta página */
+.portal-professor.professores-meus-alunos-page .btn-desvincular {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background: #f3f4f6;
+    color: #1f2937;
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+}
+
+.portal-professor.professores-meus-alunos-page .btn-desvincular:hover {
+    background: #e5e7eb;
+    border-color: #d1d5db;
+    color: #111827;
+}
+
+.portal-professor.professores-meus-alunos-page .btn-desvincular:focus-visible {
+    outline: 2px solid #eab308;
+    outline-offset: 2px;
+}
+
+/* Paginação fora do cartão — sem barra superior; espaço para o miolo vem do .main-miolo (professores.css) */
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-pagination.pagination-container {
+    padding: 12px 0 18px;
+    border-top: none;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+}
+
+/* Paginação: página ativa amarela já vem de respostas.css — reforço opcional no cartão */
+.portal-professor.professores-meus-alunos-page .prof-meus-alunos-pagination .pagination-btn.active {
+    background-color: #ffd700;
+    color: #000000;
+    font-weight: 600;
+}
+
+/* Tema escuro
+ * O miolo claro em /dash/meus-alunos usa :not(...) com maior especificidade que
+ * «html … .main-miolo» só — por isso o fundo branco ganhava e o .page-title (claro, dash-a11y)
+ * ficava ilegível. Igualamos a especificidade ao selector do miolo branco. */
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page:not(.professores-minhas-atividades-page):not(.professores-aluno-perfil-page):not(.professores-grupo-perfil-page):not(.professor-percursos-page) .main-miolo {
+    background-color: #1e293b;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-card {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-card__toolbar {
+    border-bottom-color: #334155;
+    background: linear-gradient(to bottom, #1e293b 0%, #0f172a 100%);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-card__title {
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-search-wrap {
+    background: #1e293b;
+    border-color: #475569;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-search-input {
+    color: #e2e8f0;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-search-wrap i {
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-tool-btn {
+    background: #1e293b;
+    border-color: #475569;
+    color: #e2e8f0;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-tool-btn:hover {
+    background: #334155;
+    border-color: #64748b;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-card__tools::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-table tbody td:first-child:not(.respostas-table-empty-cell) {
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-table tbody td:nth-child(2) {
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .btn-desvincular {
+    background: #334155;
+    border-color: #475569;
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .btn-desvincular:hover {
+    background: #475569;
+    border-color: #64748b;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-pagination.pagination-container {
+    border-top: none;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-pill--muted {
+    background: #334155;
+    color: #94a3b8;
+    border-color: #475569;
+}
+
+/* Disciplinas: cores inline (--pill-bg/--pill-fg) — reforço de contraste no fundo escuro da tabela */
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-pill:not(.prof-pill--muted) {
+    border-color: rgba(226, 232, 240, 0.55);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-meus-alunos-table tbody td:nth-child(4) {
+    color: #e2e8f0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Alert modal (Desvincular)                                                   */
+/* -------------------------------------------------------------------------- */
+
+.portal-professor.professores-meus-alunos-page .prof-alert-modal .modal-dialog {
+    max-width: 320px;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-alert-modal__content {
+    display: flex;
+    width: 320px;
+    padding: 21px 25px;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    border-radius: 16px;
+    background: #FFF9D6;
+    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.05);
+    border: 0;
+    overflow: visible;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-alert-modal__top {
+    height: auto;
+    width: 100%;
+    background: transparent;
+    border-radius: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-alert-modal__bee {
+    width: 115px;
+    height: 128px;
+    flex-shrink: 0;
+    aspect-ratio: 115/128;
+    margin-bottom: 0;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-alert-modal__bubble {
+    width: 100%;
+    margin: 0;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    padding: 16px 16px 14px;
+    text-align: center;
+    position: relative;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-alert-modal__bubble::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-bottom: 9px solid #fff;
+    filter: drop-shadow(0 -1px 0 #e5e7eb);
+}
+
+.portal-professor.professores-meus-alunos-page .prof-alert-modal__title {
+    margin: 0;
+    font-weight: 900;
+    color: #111827;
+    font-size: calc(18px * var(--mp-font-scale, 1));
+}
+
+.portal-professor.professores-meus-alunos-page .prof-alert-modal__desc {
+    margin: 6px 0 0 0;
+    color: #6b7280;
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    line-height: 1.25;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-alert-modal__actions {
+    width: 100%;
+    padding-top: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+    align-self: stretch;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-alert-modal__cancel {
+    border: 0;
+    background: transparent;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-weight: 800;
+    color: #6b7280;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-alert-modal__cancel:hover {
+    background: rgba(107, 114, 128, 0.08);
+    color: #374151;
+}
+
+.portal-professor.professores-meus-alunos-page .prof-alert-modal__actions .prof-modal-atribuir__confirm {
+    display: flex;
+    padding: 10px 24px;
+    align-items: center;
+    gap: 8px;
+    border-radius: 8px;
+    background: #FFD300;
+    justify-content: center;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-alert-modal__content {
+    background: #0f172a;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-alert-modal__bubble {
+    background: #0b1220;
+    border-color: #334155;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-alert-modal__bubble::before {
+    border-bottom-color: #0b1220;
+    filter: drop-shadow(0 -1px 0 #334155);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-alert-modal__title {
+    color: #f8fafc;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-alert-modal__desc {
+    color: #cbd5e1;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-alert-modal__cancel {
+    color: #cbd5e1;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-alert-modal__cancel:hover {
+    background: rgba(248, 250, 252, 0.1);
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-meus-alunos-page .prof-alert-modal__actions .prof-modal-atribuir__confirm {
+    color: #0f172a;
+}

@@ -1,0 +1,73 @@
+{# Bloco partilhado: paleta + área de construção + estado vazio + dicas (modo Aprender / modo Praticar).
+   Variáveis: mq_palette_aria, mq_step_heading, mq_work_desc, mq_empty_desc, mq_dicas (array de strings) #}
+<div class="mp-ca-maq">
+    <aside class="mp-ca-maq-palette" aria-label="{{ mq_palette_aria|e('html_attr') }}">
+        <div class="mp-ca-maq-palette__head">
+            <h3 class="mp-ca-maq-palette__title">
+                <span class="mp-ca-maq-palette__title-ico" aria-hidden="true"><img src="/assets/img/tipos_exe/tabler-icon-list-letters.svg" alt="" class="mp-ca-maq-headico" decoding="async" /></span>
+                Modelos de Perguntas
+            </h3>
+            <p class="mp-ca-maq-palette__hint">Arraste e solte para adicionar perguntas</p>
+        </div>
+        <div class="mp-ca-maq-types" id="maq_palette"></div>
+        <div class="mp-ca-maq-palette__tip" role="note">
+            <span class="mp-ca-maq-palette__tip-ico" aria-hidden="true"><img src="/assets/img/tipos_exe/tabler-icon-bulb%20(1).svg" alt="" class="mp-ca-maq-palette__tip-ico-img" decoding="async" /></span>
+            <span>Arraste os tipos de perguntas para a área do construtor, à direita, para criar o seu questionário.</span>
+        </div>
+    </aside>
+
+    <section class="mp-ca-maq-work">
+        <header class="mp-ca-maq-work__head">
+            <div class="mp-ca-maq-work__head-main">
+                <h2 class="mp-ca-maq-work__title">
+                    <span class="mp-ca-maq-work__title-ico" aria-hidden="true"><img src="/assets/img/tipos_exe/tabler-icon-message-question.svg" alt="" class="mp-ca-maq-headico" decoding="async" /></span>
+                    {{ mq_step_heading }}
+                </h2>
+                <p class="mp-ca-maq-work__desc">{{ mq_work_desc }}</p>
+            </div>
+            <span class="mp-ca-maq-badge" id="maq_badge"><img src="/assets/img/tipos_exe/tabler-icon-list-numbers.svg" alt="" class="mp-ca-maq-badge__ico" decoding="async" /><span id="maq_count">0</span> Perguntas</span>
+        </header>
+
+        {% if mq_copy_from_aprender|default(false) %}
+        <div class="mp-ca-maq-copy" role="region" aria-label="Copiar exercícios do Modo Aprender">
+            <span class="mp-ca-maq-copy__label" id="maq_copy_aprender_label">
+                <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                Atalho
+            </span>
+            <button type="button" class="mp-ca-btn mp-ca-btn--outline mp-ca-maq-copy__btn" id="btn_maq_copy_aprender" aria-describedby="maq_copy_aprender_hint">
+                Copiar exercícios do Modo Aprender
+            </button>
+            <span class="mp-ca-maq-copy__hint" id="maq_copy_aprender_hint">Duplica todas as perguntas do passo Aprender para este questionário (substitui a lista atual do Praticar). Parágrafos e vídeos não são copiados.</span>
+        </div>
+        {% endif %}
+
+        {% if painel_tipo_usuario() == 'admin' %}
+        <div class="mp-ca-maq-admin" role="region" aria-label="Ferramentas de administrador">
+            <span class="mp-ca-maq-admin__label" id="maq_admin_demo_label"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Administrador</span>
+            <button type="button" class="mp-ca-btn mp-ca-btn--outline mp-ca-maq-admin__btn" id="btn_maq_admin_demo" aria-describedby="maq_admin_demo_hint">
+                Carregar demonstração completa
+            </button>
+            <span class="mp-ca-maq-admin__hint" id="maq_admin_demo_hint">Um exemplo preenchido de cada tipo de pergunta; ordem aleatória. Substitui a lista atual.</span>
+        </div>
+        {% endif %}
+
+        <div class="mp-ca-maq-drop" id="maq_drop_zone">
+            <div id="maq_list" class="mp-ca-maq-list"></div>
+            <div class="mp-ca-maq-empty" id="maq_empty" role="status">
+                <span class="mp-ca-maq-empty__icon" aria-hidden="true"><i class="fa-solid fa-hand-pointer"></i></span>
+                <h3 class="mp-ca-maq-empty__title">Comece a criar o seu questionário</h3>
+                <p class="mp-ca-maq-empty__desc">{{ mq_empty_desc }}</p>
+            </div>
+        </div>
+
+        <div class="mp-ca-maq-dicas" role="note">
+            <span class="mp-ca-maq-dicas__icon" aria-hidden="true"><img src="/assets/img/tipos_exe/tabler-icon-bulb.svg" alt="" class="mp-ca-maq-dicas__icon-img" decoding="async" /></span>
+            <h3 class="mp-ca-maq-dicas__title">Dicas</h3>
+            <ul class="mp-ca-maq-dicas__list">
+                {% for tip in mq_dicas %}
+                <li>{{ tip }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+</div>

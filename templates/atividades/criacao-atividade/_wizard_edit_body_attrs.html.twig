@@ -1,0 +1,3 @@
+{% if criacaoAtividadeEditarId is defined and criacaoAtividadeEditarId %}
+ data-editar-atividade-id="{{ criacaoAtividadeEditarId|e('html_attr') }}" data-editar-publicada="{% if criacaoAtividadeEditarPublicada is defined and criacaoAtividadeEditarPublicada %}1{% else %}0{% endif %}"{% if criacaoAtividadeEditarDisciplinaId is defined and criacaoAtividadeEditarDisciplinaId %} data-editar-disciplina-id="{{ criacaoAtividadeEditarDisciplinaId|e('html_attr') }}"{% endif %}
+{% endif %}

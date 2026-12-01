@@ -1,0 +1,201 @@
+{# Cabeçalho + stepper fixos em todas as páginas do fluxo «Criar atividade» / «Editar atividade». #}
+{% set caPrefix = criacaoAtividadePathPrefix|default('/dash/criacao-atividade') %}
+{% set step = criacaoAtividadeStep|default(1) %}
+{% set caEditarId = criacaoAtividadeEditarId|default(0) %}
+<div class="mp-ca__header">
+    <div class="mp-ca__header-left">
+        <h1 class="mp-ca__title">{% if caEditarId %}Editar atividade{% else %}Criar Atividade{% endif %}</h1>
+        <p class="mp-ca__subtitle">{% if caEditarId %}Altere qualquer passo abaixo e guarde ou publique quando estiver pronto.{% else %}Forneça as informações básicas para começar. Depois, pode adicionar conteúdo e rever antes de publicar.{% endif %}</p>
+    </div>
+    <div class="mp-ca__header-right" aria-hidden="true">
+        <img src="/assets/img/logo.svg" alt="" class="mp-ca__logo">
+    </div>
+</div>
+
+<div class="mp-ca__steps" role="navigation" aria-label="Passos de criação">
+    {% if caEditarId %}
+        {# Edição: todos os passos são clicáveis em qualquer momento #}
+        {% if step == 1 %}
+            <button type="button" class="mp-ca-step is-active" aria-current="step">
+                <span class="mp-ca-step__num">1</span>
+                <span class="mp-ca-step__label">Básico</span>
+            </button>
+        {% else %}
+            <a href="{{ caPrefix }}/basico" class="mp-ca-step mp-ca-step--nav">
+                <span class="mp-ca-step__num">1</span>
+                <span class="mp-ca-step__label">Básico</span>
+            </a>
+        {% endif %}
+        {% if step == 2 %}
+            <button type="button" class="mp-ca-step is-active" aria-current="step">
+                <span class="mp-ca-step__num">2</span>
+                <span class="mp-ca-step__label">Conteúdo</span>
+            </button>
+        {% else %}
+            <a href="{{ caPrefix }}/conteudo" class="mp-ca-step mp-ca-step--nav">
+                <span class="mp-ca-step__num">2</span>
+                <span class="mp-ca-step__label">Conteúdo</span>
+            </a>
+        {% endif %}
+        {% if step == 3 %}
+            <button type="button" class="mp-ca-step is-active" aria-current="step">
+                <span class="mp-ca-step__num">3</span>
+                <span class="mp-ca-step__label">Revisão</span>
+            </button>
+        {% else %}
+            <a href="{{ caPrefix }}/revisao" class="mp-ca-step mp-ca-step--nav">
+                <span class="mp-ca-step__num">3</span>
+                <span class="mp-ca-step__label">Revisão</span>
+            </a>
+        {% endif %}
+        {% if step == 4 %}
+            <button type="button" class="mp-ca-step is-active" aria-current="step">
+                <span class="mp-ca-step__num">4</span>
+                <span class="mp-ca-step__label">Modo Aprender</span>
+            </button>
+        {% else %}
+            <a href="{{ caPrefix }}/modo-aprender" class="mp-ca-step mp-ca-step--nav">
+                <span class="mp-ca-step__num">4</span>
+                <span class="mp-ca-step__label">Modo Aprender</span>
+            </a>
+        {% endif %}
+        {% if step == 5 %}
+            <button type="button" class="mp-ca-step is-active" aria-current="step">
+                <span class="mp-ca-step__num">5</span>
+                <span class="mp-ca-step__label">Modo Praticar</span>
+            </button>
+        {% else %}
+            <a href="{{ caPrefix }}/modo-praticar/config" class="mp-ca-step mp-ca-step--nav">
+                <span class="mp-ca-step__num">5</span>
+                <span class="mp-ca-step__label">Modo Praticar</span>
+            </a>
+        {% endif %}
+    {% elseif step == 1 %}
+        <button type="button" class="mp-ca-step is-active" aria-current="step">
+            <span class="mp-ca-step__num">1</span>
+            <span class="mp-ca-step__label">Básico</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">2</span>
+            <span class="mp-ca-step__label">Conteúdo</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">3</span>
+            <span class="mp-ca-step__label">Revisão</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">4</span>
+            <span class="mp-ca-step__label">Modo Aprender</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">5</span>
+            <span class="mp-ca-step__label">Modo Praticar</span>
+        </button>
+    {% elseif step == 2 %}
+        <a href="{{ caPrefix }}/basico" class="mp-ca-step mp-ca-step--nav">
+            <span class="mp-ca-step__num">1</span>
+            <span class="mp-ca-step__label">Básico</span>
+        </a>
+        <button type="button" class="mp-ca-step is-active" aria-current="step">
+            <span class="mp-ca-step__num">2</span>
+            <span class="mp-ca-step__label">Conteúdo</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">3</span>
+            <span class="mp-ca-step__label">Revisão</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">4</span>
+            <span class="mp-ca-step__label">Modo Aprender</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">5</span>
+            <span class="mp-ca-step__label">Modo Praticar</span>
+        </button>
+    {% elseif step == 3 %}
+        <a href="{{ caPrefix }}/basico" class="mp-ca-step mp-ca-step--nav">
+            <span class="mp-ca-step__num">1</span>
+            <span class="mp-ca-step__label">Básico</span>
+        </a>
+        <a href="{{ caPrefix }}/conteudo" class="mp-ca-step mp-ca-step--nav">
+            <span class="mp-ca-step__num">2</span>
+            <span class="mp-ca-step__label">Conteúdo</span>
+        </a>
+        <button type="button" class="mp-ca-step is-active" aria-current="step">
+            <span class="mp-ca-step__num">3</span>
+            <span class="mp-ca-step__label">Revisão</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">4</span>
+            <span class="mp-ca-step__label">Modo Aprender</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">5</span>
+            <span class="mp-ca-step__label">Modo Praticar</span>
+        </button>
+    {% elseif step == 4 %}
+        <a href="{{ caPrefix }}/basico" class="mp-ca-step mp-ca-step--nav">
+            <span class="mp-ca-step__num">1</span>
+            <span class="mp-ca-step__label">Básico</span>
+        </a>
+        <a href="{{ caPrefix }}/conteudo" class="mp-ca-step mp-ca-step--nav">
+            <span class="mp-ca-step__num">2</span>
+            <span class="mp-ca-step__label">Conteúdo</span>
+        </a>
+        <a href="{{ caPrefix }}/revisao" class="mp-ca-step mp-ca-step--nav">
+            <span class="mp-ca-step__num">3</span>
+            <span class="mp-ca-step__label">Revisão</span>
+        </a>
+        <button type="button" class="mp-ca-step is-active" aria-current="step">
+            <span class="mp-ca-step__num">4</span>
+            <span class="mp-ca-step__label">Modo Aprender</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">5</span>
+            <span class="mp-ca-step__label">Modo Praticar</span>
+        </button>
+    {% elseif step == 5 %}
+        <a href="{{ caPrefix }}/basico" class="mp-ca-step mp-ca-step--nav">
+            <span class="mp-ca-step__num">1</span>
+            <span class="mp-ca-step__label">Básico</span>
+        </a>
+        <a href="{{ caPrefix }}/conteudo" class="mp-ca-step mp-ca-step--nav">
+            <span class="mp-ca-step__num">2</span>
+            <span class="mp-ca-step__label">Conteúdo</span>
+        </a>
+        <a href="{{ caPrefix }}/revisao" class="mp-ca-step mp-ca-step--nav">
+            <span class="mp-ca-step__num">3</span>
+            <span class="mp-ca-step__label">Revisão</span>
+        </a>
+        <a href="{{ caPrefix }}/modo-aprender/questionario" class="mp-ca-step mp-ca-step--nav">
+            <span class="mp-ca-step__num">4</span>
+            <span class="mp-ca-step__label">Modo Aprender</span>
+        </a>
+        <button type="button" class="mp-ca-step is-active" aria-current="step">
+            <span class="mp-ca-step__num">5</span>
+            <span class="mp-ca-step__label">Modo Praticar</span>
+        </button>
+    {% else %}
+        {# fallback #}
+        <button type="button" class="mp-ca-step is-active" aria-current="step">
+            <span class="mp-ca-step__num">1</span>
+            <span class="mp-ca-step__label">Básico</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">2</span>
+            <span class="mp-ca-step__label">Conteúdo</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">3</span>
+            <span class="mp-ca-step__label">Revisão</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">4</span>
+            <span class="mp-ca-step__label">Modo Aprender</span>
+        </button>
+        <button type="button" class="mp-ca-step" disabled>
+            <span class="mp-ca-step__num">5</span>
+            <span class="mp-ca-step__label">Modo Praticar</span>
+        </button>
+    {% endif %}
+</div>

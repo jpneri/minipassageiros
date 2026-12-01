@@ -1,0 +1,834 @@
+{% macro cartao_atividade_nova(atividade, st) %}
+{% set _cn_tit = atividade.titulo|default('')|trim %}
+{% set _cn_disc = atividade.disciplina|default('')|trim %}
+{% set _cn_desc = atividade.descricao|default('')|trim %}
+{% set _cn_title_only = _cn_tit != '' and _cn_disc == '' and _cn_desc == '' %}
+<div class="detail-activity-card detail-activity-card--nova detail-activity-card--status-{{ st }}{% if _cn_title_only %} detail-activity-card--title-only{% endif %}">
+    <div class="detail-activity-header">
+        <div class="detail-activity-icon detail-activity-icon--nova" aria-hidden="true">
+            {% if st == 'concluida' %}
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: block; margin: 0 auto;">
+                <path d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 12.5L11 15.5L16 9.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            {% elseif st == 'excluida' %}
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: block; margin: 0 auto;">
+                <path d="M3 6h18" stroke-width="2" stroke-linecap="round"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M10 11v6M14 11v6" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            {% else %}
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: block; margin: 0 auto;">
+                <path d="M13.5 6.50006L17.5 10.5001M19 16.0001L17 19.0001H21L19 22.0001M4 20.0001H8L18.5 9.50006C18.7626 9.23741 18.971 8.92561 19.1131 8.58245C19.2553 8.23929 19.3284 7.87149 19.3284 7.50006C19.3284 7.12862 19.2553 6.76083 19.1131 6.41767C18.971 6.07451 18.7626 5.7627 18.5 5.50006C18.2374 5.23741 17.9256 5.02907 17.5824 4.88693C17.2392 4.74479 16.8714 4.67163 16.5 4.67163C16.1286 4.67163 15.7608 4.74479 15.4176 4.88693C15.0744 5.02907 14.7626 5.23741 14.5 5.50006L4 16.0001V20.0001Z" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            {% endif %}
+        </div>
+        <div class="detail-activity-info">
+            {% if _cn_tit != '' %}<h3 class="detail-activity-title">{{ atividade.titulo }}</h3>{% endif %}
+            {% if _cn_disc != '' %}
+            <div class="detail-activity-meta">
+                <span class="meta-item">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>{{ atividade.disciplina }}</span>
+                </span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% if _cn_desc != '' %}
+    <div class="detail-activity-description">
+        <p>{{ atividade.descricao }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endmacro %}
+{% import _self as notif_ativ %}
+
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Mini Passageiros</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/notificacoes.css">
+    <link rel="stylesheet" href="/assets/css/dash-skeleton.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <noscript><style>#notifications-page-skeleton{display:none!important}</style></noscript>
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+</head>
+
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <!-- Main Content Wrapper -->
+            <div class="main-content-wrapper-full-w">
+               
+
+                <!-- Main Miolo (Área Principal) -->
+                <div class="main-miolo notificacoes-miolo">
+                    <div class="notifications-layout" data-painel-professor="{{ esProfessorNotificacoes|default(false) ? '1' : '0' }}">
+                        <div class="notifications-list">
+                            <!-- Header Navigation -->
+                            <div class="miolo-header notificacoes-header">
+                                <button class="back-button-notifications">
+                                    <i class="fas fa-arrow-left"></i>
+                                </button>
+                                <div class="header-content">
+                                    <h1 class="page-title">Notificações{% if debugJson|default(false) %} <span class="badge bg-warning text-dark ms-2">Debug: JSON</span>{% endif %}</h1>
+                                    <p class="page-subtitle">{% if listaNotificacoes.nao_lidas == 0 %}Nenhuma nova mensagem{% elseif listaNotificacoes.nao_lidas == 1 %}1 nova mensagem{% else %}{{ listaNotificacoes.nao_lidas }} novas mensagens{% endif %}</p>
+                                </div>
+                                <button class="mark-all-read-btn" {% if listaNotificacoes.nao_lidas <= 1 %}style="display: none;"{% endif %}>
+                                    <i class="fas fa-check"></i>
+                                    <span>Marcar todas como lidas</span>
+                                </button>
+                            </div>
+
+                            <!-- Tabs Navigation -->
+                            <div class="notifications-tabs">
+                                <button type="button" class="notification-tab active" data-filtro="todas">Todas</button>
+                                <button type="button" class="notification-tab" data-filtro="atividades">Atividades</button>
+                                {% if esProfessorNotificacoes|default(false) %}
+                                <button type="button" class="notification-tab" data-filtro="alunos">Alunos</button>
+                                <button type="button" class="notification-tab" data-filtro="grupos">Grupos</button>
+                                {% else %}
+                                <button type="button" class="notification-tab" data-filtro="professores">Professores</button>
+                                {% endif %}
+                                <button type="button" class="notification-tab" data-filtro="sistema">Sistema</button>
+                                <button type="button" class="notification-tab" data-filtro="arquivadas"><i class="fas fa-box-archive notification-tab-icon" aria-hidden="true"></i><span>Arquivadas</span></button>
+                            </div>
+
+                            <!-- Estado vazio do filtro (mostrado por JS quando o filtro não tem resultados) -->
+                            <div class="notifications-cards-scroll">
+                                <div id="notifications-filter-empty" class="notifications-filter-empty" style="display: none;" aria-hidden="true">
+                                <div class="atividades-empty-state atividades-empty-state--center" role="status">
+                                    <div class="atividades-empty-state__icon" aria-hidden="true">
+                                        <i class="fas fa-filter"></i>
+                                    </div>
+                                    <h3 class="atividades-empty-state__title">Nenhuma notificação neste filtro</h3>
+                                    <p class="atividades-empty-state__desc">Não há notificações em <strong class="notifications-filter-empty-category">Atividades</strong>.<br>Experimenta «Todas» ou outro separador.</p>
+                                </div>
+                            </div>
+                                
+                                {% for notificacao in listaNotificacoes.notificacoes %}
+                                <div class="notification-card{% if notificacao.tipo == 'resultado' %} notification-card--resultado{% endif %}{% if notificacao.visual_variant is defined and notificacao.visual_variant != '' %} notification-card--vv-{{ notificacao.visual_variant }}{% endif %}{% if notificacao.id == notificacaoSelecionadaId %} active-notification{% endif %}" 
+                                     data-id="{{ notificacao.id }}"
+                                     data-categoria="{{ notificacao.categoria }}"
+                                     data-painel-filtro="{{ notificacao.painel_filtro|default(notificacao.categoria) }}"
+                                     data-tipo="{{ notificacao.tipo }}"
+                                     data-lida="{{ notificacao.lida ? 'true' : 'false' }}"
+                                     data-arquivada="{{ notificacao.arquivada ? 'true' : 'false' }}"
+                                     {% if notificacao.visual_variant is defined and notificacao.visual_variant != '' %}data-visual-variant="{{ notificacao.visual_variant }}"{% endif %}>
+                                    <div class="notification-card-actions" aria-hidden="true">
+                                        {% if notificacao.arquivada %}
+                                        <button class="notification-archive-btn" type="button" title="Desarquivar" aria-label="Desarquivar notificação">
+                                            <i class="fas fa-box-open"></i>
+                                            <span>Desarquivar</span>
+                                        </button>
+                                        {% else %}
+                                        <button class="notification-archive-btn" type="button" title="Arquivar" aria-label="Arquivar notificação">
+                                            <i class="fas fa-box-archive"></i>
+                                            <span>Arquivar</span>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                    <div class="notification-card-content">
+                                        <div class="notification-icon {{ notificacao.icon_class }}" style="background-color: {{ notificacao.icon_color }};">
+                                            {{ obterIconeSvg(notificacao.categoria, notificacao.tipo, esProfessorNotificacoes|default(false))|raw }}
+                                        </div>
+                                        <div class="notification-info">
+                                            <div class="notification-title-row">
+                                                <h3 class="notification-title">{{ notificacao.titulo }}</h3>
+                                                {% if notificacao.tem_dot %}<span class="notification-dot"></span>{% endif %}
+                                            </div>
+                                            <p class="notification-description">{{ notificacao.descricao }}</p>
+                                            <div class="notification-meta">
+                                                <span class="notification-time">{{ notificacao.tempo }}</span>
+                                                {% set _pf = notificacao.painel_filtro|default(notificacao.categoria) %}
+                                                {% set _filtro_tab = _pf == 'atividades' ? 'Atividades' : (_pf == 'sistema' ? 'Sistema' : (_pf == 'alunos' ? 'Alunos' : (_pf == 'grupos' ? 'Grupos' : 'Professores'))) %}
+                                                <a href="#" class="notification-tag {{ notificacao.tag_class }}" role="button" title="Clica para mostrar só o separador «{{ _filtro_tab }}»" aria-label="Filtrar notificações: {{ _filtro_tab }}">{{ notificacao.tag }}</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <div class="notifications-list-empty">
+                                    <div class="notifications-list-empty-inner">
+                                        <div class="notifications-empty-icon">
+                                            <i class="fas fa-bell-slash"></i>
+                                        </div>
+                                        <h3 class="notifications-empty-title">Nenhuma notificação</h3>
+                                        <p class="notifications-empty-text">{% if esProfessorNotificacoes|default(false) %}Quando tiveres novas mensagens de atividades, alunos, grupos ou sistema, aparecerão aqui.{% else %}Quando tiveres novas mensagens de atividades, professores ou sistema, aparecerão aqui.{% endif %}</p>
+                                        <p class="notifications-empty-hint">Podes continuar a usar as outras secções do painel.</p>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="notification-detail">
+                            {% if detalhesNotificacao %}
+                            <div class="notification-detail-card">
+                                <div class="detail-header{{ detalhesNotificacao.tipo == 'resultado' ? ' detail-header--resultado' : '' }}{% if detalhesNotificacao.visual_variant is defined and detalhesNotificacao.visual_variant != '' %} detail-header--vv-{{ detalhesNotificacao.visual_variant }}{% endif %}">
+                                    <div class="detail-icon{{ detalhesNotificacao.tipo == 'resultado' ? ' detail-icon--resultado' : '' }}{% if detalhesNotificacao.visual_variant is defined and detalhesNotificacao.visual_variant != '' %} detail-icon--vv-{{ detalhesNotificacao.visual_variant }}{% endif %}"{% if detalhesNotificacao.tipo != 'resultado' %} style="background-color: {{ detalhesNotificacao.icon_color }};"{% endif %}>
+                                        {{ obterIconeSvg(detalhesNotificacao.categoria, detalhesNotificacao.tipo, esProfessorNotificacoes|default(false))|raw }}
+                                    </div>
+                                    <div class="detail-header-main">
+                                        <p class="detail-type">{{ detalhesNotificacao.tipo_detalhe }}</p>
+                                        <div class="detail-title-row">
+                                            {% if detalhesNotificacao.visual_variant is defined and detalhesNotificacao.visual_variant != '' %}
+                                            <div class="notif-variant-pills" aria-hidden="true">
+                                                {% if detalhesNotificacao.visual_variant == 'nova_individual' %}
+                                                <span class="notif-variant-pill notif-variant-pill--individual">Para ti</span>
+                                                {% elseif detalhesNotificacao.visual_variant == 'nova_grupo' %}
+                                                <span class="notif-variant-pill notif-variant-pill--grupo">Grupo</span>
+                                                {% elseif detalhesNotificacao.visual_variant == 'nova_lote_ano' %}
+                                                <span class="notif-variant-pill notif-variant-pill--lote">Ano letivo</span>
+                                                {% elseif detalhesNotificacao.visual_variant == 'lembrete' %}
+                                                <span class="notif-variant-pill notif-variant-pill--lembrete">Lembrete</span>
+                                                {% endif %}
+                                            </div>
+                                            {% endif %}
+                                            <h2 class="detail-title">{{ detalhesNotificacao.remetente }} • {{ detalhesNotificacao.tempo }}</h2>
+                                            {% if detalhesNotificacao.acoes is defined and detalhesNotificacao.acoes %}
+                                            <div class="detail-invite-pills" role="group" aria-label="Detalhes do convite">
+                                                <span class="detail-pill detail-pill--invite">Convite</span>
+                                                {% if detalhesNotificacao.disciplina_nome is defined and detalhesNotificacao.disciplina_nome|default('')|trim != '' %}
+                                                {% set _dc = detalhesNotificacao.disciplina_cor|default('')|trim %}
+                                                {% set _dcb = detalhesNotificacao.disciplina_cor_background|default('')|trim %}
+                                                {% set _dbd = detalhesNotificacao.disciplina_cor_borda|default('')|trim %}
+                                                {% set _disc_cor_style = _dc != '' or _dcb != '' or _dbd != '' %}
+                                                <span class="detail-pill detail-pill--disc{% if _disc_cor_style %} detail-pill--disc-materia teacher-tag-subject{% endif %}"{% if _disc_cor_style %} style="{% if _dc != '' %}--mp-tag-materia-cor: {{ _dc|e('html_attr') }}; color: {{ _dc|e('html_attr') }};{% endif %}{% if _dcb != '' %}--mp-tag-materia-bg: {{ _dcb|e('html_attr') }}; background-color: {{ _dcb|e('html_attr') }};{% endif %}{% if _dbd != '' %}border-color: {{ _dbd|e('html_attr') }};{% endif %}"{% endif %}>{{ detalhesNotificacao.disciplina_nome }}</span>
+                                                {% endif %}
+                                                {% if detalhesNotificacao.convite_decisao is defined and detalhesNotificacao.convite_decisao == 'aceito' %}
+                                                <span class="detail-pill detail-pill--ok">Aceito</span>
+                                                {% elseif detalhesNotificacao.convite_decisao is defined and detalhesNotificacao.convite_decisao == 'recusado' %}
+                                                <span class="detail-pill detail-pill--no">Recusado</span>
+                                                {% endif %}
+                                            </div>
+                                            {% endif %}
+                                            {% if detalhesNotificacao.tipo == 'nova' and detalhesNotificacao.estado_atividades is defined %}
+                                                {% set es = detalhesNotificacao.estado_atividades %}
+                                                {% set _nx = (es.excluidas|default(0)) + (es.concluidas|default(0)) + (es.ativas|default(0)) %}
+                                                {% if _nx > 0 %}
+                                                <span class="detail-meta-sep" aria-hidden="true">·</span>
+                                                <div class="detail-header-status-badges" role="group" aria-label="Estado das atividades na notificação">
+                                                    {% if es.excluidas|default(0) > 0 %}
+                                                        <span class="activity-status-tag activity-status-tag--excluida">{% if es.excluidas == 1 %}1 eliminada{% else %}{{ es.excluidas }} eliminadas{% endif %}</span>
+                                                    {% endif %}
+                                                    {% if es.concluidas|default(0) > 0 %}
+                                                        <span class="activity-status-tag activity-status-tag--concluida">{% if es.concluidas == 1 %}1 concluída{% else %}{{ es.concluidas }} concluídas{% endif %}</span>
+                                                    {% endif %}
+                                                    {% if es.ativas|default(0) > 0 %}
+                                                        <span class="activity-status-tag activity-status-tag--ativa">{% if es.ativas == 1 %}1 disponível{% else %}{{ es.ativas }} disponíveis{% endif %}</span>
+                                                    {% endif %}
+                                                </div>
+                                                {% endif %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% if detalhesNotificacao.tipo == 'recomendacao' %}
+                                    {# Template para Recomendação #}
+                                    <div class="detail-intro-box">
+                                        <p class="detail-intro">{{ detalhesNotificacao.intro }}</p>
+                                        
+                                        {% if detalhesNotificacao.atividade %}
+                                        {% set _rec_act = detalhesNotificacao.atividade %}
+                                        {% set _rec_tit = _rec_act.titulo|default('')|trim %}
+                                        {% set _rec_desc = _rec_act.descricao|default('')|trim %}
+                                        {% set _rec_has_meta = _rec_act.ano|default('')|trim != '' or _rec_act.disciplina|default('')|trim != '' or _rec_act.professor|default('')|trim != '' or _rec_act.idioma|default('')|trim != '' %}
+                                        {% if _rec_tit != '' or _rec_has_meta or _rec_desc != '' %}
+                                        <div class="detail-activity-card{% if _rec_tit != '' and not _rec_has_meta and _rec_desc == '' %} detail-activity-card--title-only{% endif %}">
+                                            <div class="detail-activity-header">
+                                                <div class="detail-activity-icon">
+                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M13.5 6.50006L17.5 10.5001M19 16.0001L17 19.0001H21L19 22.0001M4 20.0001H8L18.5 9.50006C18.7626 9.23741 18.971 8.92561 19.1131 8.58245C19.2553 8.23929 19.3284 7.87149 19.3284 7.50006C19.3284 7.12862 19.2553 6.76083 19.1131 6.41767C18.971 6.07451 18.7626 5.7627 18.5 5.50006C18.2374 5.23741 17.9256 5.02907 17.5824 4.88693C17.2392 4.74479 16.8714 4.67163 16.5 4.67163C16.1286 4.67163 15.7608 4.74479 15.4176 4.88693C15.0744 5.02907 14.7626 5.23741 14.5 5.50006L4 16.0001V20.0001Z" stroke="#07489E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    </svg>
+                                                </div>
+                                                <div class="detail-activity-info">
+                                                    {% if _rec_tit != '' %}<h3 class="detail-activity-title">{{ _rec_act.titulo }}</h3>{% endif %}
+                                                    {% if _rec_has_meta %}
+                                                    <div class="detail-activity-meta">
+                                                        {% if _rec_act.ano|default('')|trim != '' %}
+                                                        <span class="meta-item">
+                                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                <path d="M14.6666 5.99992L7.99992 3.33325L1.33325 5.99992L7.99992 8.66658L14.6666 5.99992ZM14.6666 5.99992V9.99992M3.99992 7.06657V10.6666C3.99992 11.197 4.42135 11.7057 5.17149 12.0808C5.92164 12.4559 6.93905 12.6666 7.99992 12.6666C9.06078 12.6666 10.0782 12.4559 10.8283 12.0808C11.5785 11.7057 11.9999 11.197 11.9999 10.6666V7.06657" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            </svg>
+                                                            <span>{{ _rec_act.ano }}</span>
+                                                        </span>
+                                                        {% endif %}
+                                                        {% if _rec_act.disciplina|default('')|trim != '' %}
+                                                        <span class="meta-item">
+                                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                                <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            </svg>
+                                                            <span>{{ _rec_act.disciplina }}</span>
+                                                        </span>
+                                                        {% endif %}
+                                                        {% if _rec_act.professor|default('')|trim != '' %}
+                                                        <span class="meta-item">
+                                                            <svg width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                <path d="M22 18H0V0H22V18Z" stroke="#E5E7EB"/>
+                                                                <path d="M5.75 5.375C5.75 4.6166 6.42266 4 7.25 4H15.5C16.3273 4 17 4.6166 17 5.375V11.5625C17 12.3209 16.3273 12.9375 15.5 12.9375H9.89375C9.61719 12.3896 9.19297 11.917 8.66562 11.5625H11V10.875C11 10.4947 11.3352 10.1875 11.75 10.1875H13.25C13.6648 10.1875 14 10.4947 14 10.875V11.5625H15.5V5.375H7.25V6.42988C6.80937 6.1957 6.29609 6.0625 5.75 6.0625V5.375ZM5.75 6.75C6.04547 6.75 6.33806 6.80335 6.61104 6.907C6.88402 7.01065 7.13206 7.16257 7.34099 7.35409C7.54992 7.54561 7.71566 7.77298 7.82873 8.02322C7.9418 8.27345 8 8.54165 8 8.8125C8 9.08335 7.9418 9.35155 7.82873 9.60178C7.71566 9.85202 7.54992 10.0794 7.34099 10.2709C7.13206 10.4624 6.88402 10.6144 6.61104 10.718C6.33806 10.8217 6.04547 10.875 5.75 10.875C5.45453 10.875 5.16194 10.8217 4.88896 10.718C4.61598 10.6144 4.36794 10.4624 4.15901 10.2709C3.95008 10.0794 3.78434 9.85202 3.67127 9.60178C3.5582 9.35155 3.5 9.08335 3.5 8.8125C3.5 8.54165 3.5582 8.27345 3.67127 8.02322C3.78434 7.77298 3.95008 7.54561 4.15901 7.35409C4.36794 7.16257 4.61598 7.01065 4.88896 6.907C5.16194 6.80335 5.45453 6.75 5.75 6.75ZM5.12422 11.5625H6.37344C8.10078 11.5625 9.5 12.8451 9.5 14.4264C9.5 14.7422 9.22109 15 8.87422 15H2.62578C2.27891 15 2 14.7443 2 14.4264C2 12.8451 3.39922 11.5625 5.12422 11.5625Z" fill="#6B7280"/>
+                                                            </svg>
+                                                            <span>{{ _rec_act.professor }}</span>
+                                                        </span>
+                                                        {% endif %}
+                                                        {% if _rec_act.idioma|default('')|trim != '' %}
+                                                        <span class="detail-badge">{{ _rec_act.idioma }}</span>
+                                                        {% endif %}
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            {% if _rec_desc != '' %}
+                                            <div class="detail-activity-description">
+                                                <p>{{ _rec_act.descricao }}</p>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="detail-message">
+                                        <h4>Mensagem da Prof.:</h4>
+                                        <p>"{% if detalhesNotificacao.mensagem_professor is defined and detalhesNotificacao.mensagem_professor|trim != '' %}{{ detalhesNotificacao.mensagem_professor }}{% else %}{{ detalhesNotificacao.mensagem }}{% endif %}"</p>
+                                    </div>
+
+                                    {% set _sel_arch = (listaNotificacoes.notificacoes|filter(n => (n.id|default(0)) == (notificacaoSelecionadaId|default(0)))|first).arquivada|default(false) %}
+                                    {% if detalhesNotificacao.acoes is defined and detalhesNotificacao.acoes %}
+                                    <div class="detail-actions">
+                                        {% for acao in detalhesNotificacao.acoes %}
+                                        {% if _sel_arch %}
+                                        <a href="#" aria-disabled="true" tabindex="-1" class="detail-button detail-button--{{ acao.variant|default('primary') }} detail-button--disabled">
+                                        {% else %}
+                                        <a href="{{ acao.link }}" class="detail-button detail-button--{{ acao.variant|default('primary') }}">
+                                        {% endif %}
+                                            <i class="fas fa-{{ acao.icon|default('rocket') }}"></i>
+                                            {{ acao.texto|default('Ver detalhes') }}
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    {% if detalhesNotificacao.acoes is defined and detalhesNotificacao.acoes %}
+                                    <div class="detail-actions">
+                                        {% for acao in detalhesNotificacao.acoes %}
+                                        <a href="{{ acao.link }}" class="detail-button detail-button--{{ acao.variant|default('primary') }}">
+                                            <i class="fas fa-{{ acao.icon|default('rocket') }}"></i>
+                                            {{ acao.texto|default('Ver detalhes') }}
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    {% if detalhesNotificacao.acoes is defined and detalhesNotificacao.acoes %}
+                                    <div class="detail-actions">
+                                        {% for acao in detalhesNotificacao.acoes %}
+                                        <a href="{{ acao.link }}" class="detail-button detail-button--{{ acao.variant|default('primary') }}">
+                                            <i class="fas fa-{{ acao.icon|default('rocket') }}"></i>
+                                            {{ acao.texto|default('Ver detalhes') }}
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <a href="{{ detalhesNotificacao.botao.link }}" class="detail-button">
+                                        <i class="fas fa-{{ detalhesNotificacao.botao.icon }}"></i>
+                                        {{ detalhesNotificacao.botao.texto }}
+                                    </a>
+                                    {% endif %}
+                                    {% endif %}
+                                    {% endif %}
+
+                                {% elseif detalhesNotificacao.tipo == 'resultado' %}
+                                    {# Template para Resultado #}
+                                    <div class="detail-intro-box detail-intro-box--resultado">
+                                        <p class="detail-intro">{{ detalhesNotificacao.intro }}</p>
+                                        
+                                        {% if detalhesNotificacao.resultado is defined and detalhesNotificacao.resultado %}
+                                        <div class="detail-activity-card detail-result-score-card">
+                                            <div class="detail-result-score-inner">
+                                                <div class="detail-result-score-main">
+                                                    {{ detalhesNotificacao.resultado.pontuacao }}/{{ detalhesNotificacao.resultado.total }}
+                                                </div>
+                                                <div class="detail-result-score-percent">
+                                                    {{ detalhesNotificacao.resultado.percentagem }}% de acertos
+                                                </div>
+                                                <div class="detail-result-score-stats">
+                                                    <div class="detail-result-stat">
+                                                        <div class="detail-result-stat-label">Questões Corretas</div>
+                                                        <div class="detail-result-stat-value">{{ detalhesNotificacao.resultado.questoesCorretas }}/{{ detalhesNotificacao.resultado.questoesTotal }}</div>
+                                                    </div>
+                                                    <div class="detail-result-stat detail-result-stat--tempo">
+                                                        <div class="detail-result-stat-label">{{ detalhesNotificacao.resultado.tempoLabel|default('Tempo gasto') }}</div>
+                                                        <div class="detail-result-stat-value detail-result-stat-value--tempo" title="{{ detalhesNotificacao.resultado.tempoGasto|e('html_attr') }}">{{ detalhesNotificacao.resultado.tempoGasto }}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="detail-message">
+                                        <h4>{{ detalhesNotificacao.titulo_feedback_resultado|default('Parabéns!') }}</h4>
+                                        <p>{% if detalhesNotificacao.feedback_texto is defined and detalhesNotificacao.feedback_texto|trim != '' %}{{ detalhesNotificacao.feedback_texto }}{% else %}{{ detalhesNotificacao.mensagem }}{% endif %}</p>
+                                    </div>
+
+                                    {% if detalhesNotificacao.acoes is defined and detalhesNotificacao.acoes %}
+                                    <div class="detail-actions">
+                                        {% for acao in detalhesNotificacao.acoes %}
+                                        <a href="{{ acao.link }}" class="detail-button detail-button--{{ acao.variant|default('primary') }}">
+                                            <i class="fas fa-{{ acao.icon|default('rocket') }}"></i>
+                                            {{ acao.texto|default('Ver detalhes') }}
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    {% if detalhesNotificacao.acoes is defined and detalhesNotificacao.acoes %}
+                                    <div class="detail-actions">
+                                        {% for acao in detalhesNotificacao.acoes %}
+                                        <a href="{{ acao.link }}" class="detail-button detail-button--{{ acao.variant|default('primary') }}">
+                                            <i class="fas fa-{{ acao.icon|default('rocket') }}"></i>
+                                            {{ acao.texto|default('Ver detalhes') }}
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <a href="{{ detalhesNotificacao.botao.link }}" class="detail-button">
+                                        <i class="fas fa-{{ detalhesNotificacao.botao.icon }}"></i>
+                                        {{ detalhesNotificacao.botao.texto }}
+                                    </a>
+                                    {% endif %}
+                                    {% endif %}
+
+                                {% elseif detalhesNotificacao.tipo == 'atualizacao' %}
+                                    {# Template para Atualização do Sistema #}
+                                    <div class="detail-intro-box" style="background-color: #FAF5FF;">
+                                        <p class="detail-intro">{{ detalhesNotificacao.intro }}</p>
+                                        
+                                        {% if detalhesNotificacao.funcionalidade %}
+                                        <div class="detail-activity-card" style="background-color: #ffffff; border-color: #E9D5FF;">
+                                            <div style="padding: 20px;">
+                                                <h3 style="font-size: 18px; font-weight: 600; color: #1F2937; margin-bottom: 12px;">
+                                                    {{ detalhesNotificacao.funcionalidade.titulo }}
+                                                </h3>
+                                                <p style="font-size: 14px; color: #6B7280; margin-bottom: 16px;">
+                                                    {{ detalhesNotificacao.funcionalidade.descricao }}
+                                                </p>
+                                                {% if detalhesNotificacao.funcionalidade.beneficios %}
+                                                <div style="margin-top: 16px;">
+                                                    <h4 style="font-size: 14px; font-weight: 600; color: #1F2937; margin-bottom: 8px;">Benefícios:</h4>
+                                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                                        {% for beneficio in detalhesNotificacao.funcionalidade.beneficios %}
+                                                        <li style="font-size: 14px; color: #6B7280; margin-bottom: 8px; padding-left: 24px; position: relative;">
+                                                            <span style="position: absolute; left: 0; color: #A855F7;">✓</span>
+                                                            {{ beneficio }}
+                                                        </li>
+                                                        {% endfor %}
+                                                    </ul>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="detail-message">
+                                        <h4>Como começar:</h4>
+                                        <p>{% if detalhesNotificacao.como_comecar is defined and detalhesNotificacao.como_comecar|trim != '' %}{{ detalhesNotificacao.como_comecar }}{% else %}{{ detalhesNotificacao.mensagem }}{% endif %}</p>
+                                    </div>
+
+                                    {% if detalhesNotificacao.acoes is defined and detalhesNotificacao.acoes %}
+                                    <div class="detail-actions">
+                                        {% for acao in detalhesNotificacao.acoes %}
+                                        <a href="{{ acao.link }}" class="detail-button">
+                                            <i class="fas fa-{{ acao.icon|default('rocket') }}"></i>
+                                            {{ acao.texto|default('Ver detalhes') }}
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                    {% elseif detalhesNotificacao.botao is defined and detalhesNotificacao.botao.link|default('')|trim != '' %}
+                                    <a href="{{ detalhesNotificacao.botao.link }}" class="detail-button">
+                                        <i class="fas fa-{{ detalhesNotificacao.botao.icon|default('rocket') }}"></i>
+                                        {{ detalhesNotificacao.botao.texto|default('Explorar Funcionalidade') }}
+                                    </a>
+                                    {% endif %}
+
+                                {% elseif detalhesNotificacao.tipo == 'nova' %}
+                                    {# Template para Nova Atividade #}
+                                    <div class="detail-intro-box" style="background-color: #FFF7ED;">
+                                        <p class="detail-intro">{{ detalhesNotificacao.intro }}</p>
+                                        
+                                        {% if detalhesNotificacao.atividades %}
+                                        {% set _lista_at = detalhesNotificacao.atividades %}
+                                        {% set _ativas_lista = _lista_at|filter(a => (a.status|default('ativa')|lower) not in ['concluida', 'excluida']) %}
+                                        {% set _concl_lista = _lista_at|filter(a => (a.status|default('ativa')|lower) == 'concluida') %}
+                                        {% set _excl_lista = _lista_at|filter(a => (a.status|default('ativa')|lower) == 'excluida') %}
+                                        {% for atividade in _ativas_lista %}
+                                            {{ notif_ativ.cartao_atividade_nova(atividade, 'ativa')|raw }}
+                                        {% endfor %}
+                                        {% for grupo in _concl_lista|batch(3) %}
+                                        <div class="detail-activity-group detail-activity-group--concluida" role="group" aria-label="Atividades concluídas">
+                                            {% for atividade in grupo %}
+                                                {{ notif_ativ.cartao_atividade_nova(atividade, 'concluida')|raw }}
+                                            {% endfor %}
+                                        </div>
+                                        {% endfor %}
+                                        {% for grupo in _excl_lista|batch(3) %}
+                                        <div class="detail-activity-group detail-activity-group--excluida" role="group" aria-label="Atividades excluídas">
+                                            {% for atividade in grupo %}
+                                                {{ notif_ativ.cartao_atividade_nova(atividade, 'excluida')|raw }}
+                                            {% endfor %}
+                                        </div>
+                                        {% endfor %}
+                                        {% endif %}
+                                    </div>
+
+                                    {# Caixa cinza só quando houver informação extra (currículo ou resumo de estados) #}
+                                    {% set _has_curr = detalhesNotificacao.informacao_curriculo is defined and detalhesNotificacao.informacao_curriculo|trim != '' %}
+                                    {% set _es = detalhesNotificacao.estado_atividades is defined ? detalhesNotificacao.estado_atividades : null %}
+                                    {% set _has_estado = _es and ((_es.excluidas|default(0)) > 0 or (_es.concluidas|default(0)) > 0) %}
+                                    {% if _has_curr or _has_estado %}
+                                    <div class="detail-message">
+                                        <h4>Informação:</h4>
+                                        <p>{% if _has_curr %}{{ detalhesNotificacao.informacao_curriculo }}{% else %}{{ detalhesNotificacao.mensagem }}{% endif %}</p>
+                                        {% if _es %}
+                                        <p class="notification-status-summary">
+                                            {% if _es.excluidas|default(0) > 0 %}
+                                                {{ _es.excluidas }} atividade(s) indisponivel(is) (eliminada(s)).
+                                            {% endif %}
+                                            {% if _es.concluidas|default(0) > 0 %}
+                                                {{ _es.concluidas }} atividade(s) concluida(s).
+                                            {% endif %}
+                                        </p>
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+
+                                    <a href="{{ detalhesNotificacao.botao.link }}" class="detail-button">
+                                        <i class="fas fa-{{ detalhesNotificacao.botao.icon }}"></i>
+                                        {{ detalhesNotificacao.botao.texto }}
+                                    </a>
+
+                                {% elseif detalhesNotificacao.tipo == 'lembrete' %}
+                                    {# Template para Lembrete de Atividade #}
+                                    <div class="detail-intro-box" style="background-color: #FFF7ED;">
+                                        <p class="detail-intro">{{ detalhesNotificacao.intro }}</p>
+                                    </div>
+                                    {% set _lb_act = detalhesNotificacao.atividade|default(null) %}
+                                    {% if _lb_act %}
+                                    {% set _lb_tit = _lb_act.titulo|default('')|trim %}
+                                    {% set _lb_disc = _lb_act.disciplina|default('')|trim %}
+                                    {% set _lb_ano = _lb_act.ano|default('')|trim %}
+                                    {% set _lb_desc = detalhesNotificacao.mensagem|default('')|trim %}
+                                    <div class="detail-activity-card detail-activity-card--nova{% if _lb_tit != '' and _lb_disc == '' and _lb_ano == '' and _lb_desc == '' %} detail-activity-card--title-only{% endif %}">
+                                        <div class="detail-activity-header">
+                                            <div class="detail-activity-icon detail-activity-icon--nova" aria-hidden="true">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: block; margin: 0 auto;">
+                                                    <path d="M15 17H19L18 16V11C18 7.68629 15.3137 5 12 5C8.68629 5 6 7.68629 6 11V16L5 17H9M15 17H9M15 17V18C15 19.6569 13.6569 21 12 21C10.3431 21 9 19.6569 9 18V17" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                            </div>
+                                            <div class="detail-activity-info">
+                                                {% if _lb_tit != '' %}<h3 class="detail-activity-title">{{ _lb_act.titulo }}</h3>{% endif %}
+                                                {% if _lb_disc != '' or _lb_ano != '' %}
+                                                <div class="detail-activity-meta">
+                                                    {% if _lb_disc != '' %}
+                                                    <span class="meta-item">
+                                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                        <span>{{ _lb_act.disciplina }}</span>
+                                                    </span>
+                                                    {% endif %}
+                                                    {% if _lb_ano != '' %}
+                                                    <span class="meta-item">
+                                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M14.6666 5.99992L7.99992 3.33325L1.33325 5.99992L7.99992 8.66658L14.6666 5.99992ZM14.6666 5.99992V9.99992M3.99992 7.06657V10.6666C3.99992 11.197 4.42135 11.7057 5.17149 12.0808C5.92164 12.4559 6.93905 12.6666 7.99992 12.6666C9.06078 12.6666 10.0782 12.4559 10.8283 12.0808C11.5785 11.7057 11.9999 11.197 11.9999 10.6666V7.06657" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                        <span>{{ _lb_act.ano }}</span>
+                                                    </span>
+                                                    {% endif %}
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% if _lb_desc != '' %}
+                                        <div class="detail-activity-description">
+                                            <p>{{ detalhesNotificacao.mensagem }}</p>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    {% else %}
+                                    <div class="detail-message">
+                                        <h4>Informação:</h4>
+                                        <p>{{ detalhesNotificacao.mensagem }}</p>
+                                    </div>
+                                    {% endif %}
+
+                                {% elseif detalhesNotificacao.tipo == 'pedido' or detalhesNotificacao.tipo == 'aceite' %}
+                                    {# Template para Pedido/Aceite de Conexão #}
+                                    <div class="detail-intro-box">
+                                        <p class="detail-intro">{{ detalhesNotificacao.intro }}</p>
+                                        {% if detalhesNotificacao.convite_contexto is defined and detalhesNotificacao.convite_contexto %}
+                                        <div class="detail-context-card" role="note" aria-label="O que acontece com este convite">
+                                            <ul class="detail-context-list">
+                                                {% for linha in detalhesNotificacao.convite_contexto %}
+                                                <li>{{ linha }}</li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                        {% endif %}
+                                        {% if detalhesNotificacao.convite_decisao is defined and detalhesNotificacao.convite_decisao|trim != '' %}
+                                        <div class="detail-decision-banner detail-decision-banner--{{ detalhesNotificacao.convite_decisao == 'aceito' ? 'ok' : 'no' }}">
+                                            {% if detalhesNotificacao.convite_decisao == 'aceito' %}Aceitou este convite.{% else %}Recusou este convite.{% endif %}
+                                        </div>
+                                        {% endif %}
+                                        
+                                        {% if detalhesNotificacao.professor %}
+                                        <div class="detail-activity-card{% if detalhesNotificacao.professor.descricao is not defined or detalhesNotificacao.professor.descricao|trim == '' %} detail-activity-card--no-description{% endif %}">
+                                            <div class="detail-activity-header">
+                                                <div class="detail-activity-icon">
+                                                    <svg width="24" height="24" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M4.5 4.75C4.5 3.78477 5.30719 3 6.3 3H16.2C17.1928 3 18 3.78477 18 4.75V12.625C18 13.5902 17.1928 14.375 16.2 14.375H9.4725C9.14062 13.6777 8.63156 13.0762 7.99875 12.625H10.8V11.75C10.8 11.266 11.2022 10.875 11.7 10.875H13.5C13.9978 10.875 14.4 11.266 14.4 11.75V12.625H16.2V4.75H6.3V6.09258C5.77125 5.79453 5.15531 5.625 4.5 5.625V4.75ZM4.5 6.5C4.85457 6.5 5.20567 6.5679 5.53325 6.69982C5.86082 6.83173 6.15847 7.02509 6.40919 7.26884C6.65991 7.5126 6.85879 7.80198 6.99447 8.12046C7.13016 8.43894 7.2 8.78028 7.2 9.125C7.2 9.46972 7.13016 9.81106 6.99447 10.1295C6.85879 10.448 6.65991 10.7374 6.40919 10.9812C6.15847 11.2249 5.86082 11.4183 5.53325 11.5502C5.20567 11.6821 4.85457 11.75 4.5 11.75C4.14543 11.75 3.79433 11.6821 3.46675 11.5502C3.13918 11.4183 2.84153 11.2249 2.59081 10.9812C2.34009 10.7374 2.14121 10.448 2.00553 10.1295C1.86984 9.81106 1.8 9.46972 1.8 9.125C1.8 8.78028 1.86984 8.43894 2.00553 8.12046C2.14121 7.80198 2.34009 7.5126 2.59081 7.26884C2.84153 7.02509 3.13918 6.83173 3.46675 6.69982C3.79433 6.5679 4.14543 6.5 4.5 6.5ZM3.74906 12.625H5.24813C7.32094 12.625 9 14.2574 9 16.2699C9 16.6719 8.66531 17 8.24906 17H0.750938C0.334688 17 0 16.6746 0 16.2699C0 14.2574 1.67906 12.625 3.74906 12.625Z" fill="#3B82F6"/>
+                                                    </svg>
+                                                </div>
+                                                <div class="detail-activity-info">
+                                                    <h3 class="detail-activity-title">{{ detalhesNotificacao.professor.nome }}</h3>
+                                                    <div class="detail-activity-meta">
+                                                        <span class="meta-item">
+                                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                                <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            </svg>
+                                                            <span>{{ detalhesNotificacao.professor.disciplina }}</span>
+                                                        </span>
+                                                        <span class="meta-item">
+                                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                <path d="M14.6666 5.99992L7.99992 3.33325L1.33325 5.99992L7.99992 8.66658L14.6666 5.99992ZM14.6666 5.99992V9.99992M3.99992 7.06657V10.6666C3.99992 11.197 4.42135 11.7057 5.17149 12.0808C5.92164 12.4559 6.93905 12.6666 7.99992 12.6666C9.06078 12.6666 10.0782 12.4559 10.8283 12.0808C11.5785 11.7057 11.9999 11.197 11.9999 10.6666V7.06657" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            </svg>
+                                                            <span>{{ detalhesNotificacao.professor.escola }}</span>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% if detalhesNotificacao.professor.descricao is defined and detalhesNotificacao.professor.descricao|trim != '' %}
+                                            <div class="detail-activity-description">
+                                                <p>{{ detalhesNotificacao.professor.descricao }}</p>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if detalhesNotificacao.mensagem_professor is defined and detalhesNotificacao.mensagem_professor|trim != '' %}
+                                    <div class="detail-message">
+                                        <h4>{% if detalhesNotificacao.tipo == 'pedido' %}Mensagem do Prof.:{% else %}Mensagem da Prof.:{% endif %}</h4>
+                                        <p>"{{ detalhesNotificacao.mensagem_professor }}"</p>
+                                    </div>
+                                    {% endif %}
+
+                                    {% if detalhesNotificacao.acoes is defined and detalhesNotificacao.acoes %}
+                                    <div class="detail-actions">
+                                        {% for acao in detalhesNotificacao.acoes %}
+                                        <a href="{{ acao.link }}" class="detail-button detail-button--{{ acao.variant|default('primary') }}">
+                                            <i class="fas fa-{{ acao.icon|default('rocket') }}"></i>
+                                            {{ acao.texto|default('Ver detalhes') }}
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <a href="{{ detalhesNotificacao.botao.link }}" class="detail-button">
+                                        <i class="fas fa-{{ detalhesNotificacao.botao.icon }}"></i>
+                                        {{ detalhesNotificacao.botao.texto }}
+                                    </a>
+                                    {% endif %}
+
+                                {% elseif detalhesNotificacao.tipo == 'desfeito' %}
+                                    {# Template para Conexão Desfeita #}
+                                    <div class="detail-intro-box detail-intro-box--desfeito" style="background-color: #F1F5F9;">
+                                        <p class="detail-intro">{{ detalhesNotificacao.intro }}</p>
+                                    </div>
+                                    <a href="{{ detalhesNotificacao.botao.link }}" class="detail-button">
+                                        <i class="fas fa-{{ detalhesNotificacao.botao.icon }}"></i>
+                                        {{ detalhesNotificacao.botao.texto }}
+                                    </a>
+
+                                {% elseif detalhesNotificacao.tipo == 'atividade_respondida' %}
+                                    {# Template para Atividade Respondida (professor) #}
+                                    <div class="detail-intro-box detail-intro-box--resultado">
+                                        <p class="detail-intro">{{ detalhesNotificacao.intro }}</p>
+
+                                        {% if detalhesNotificacao.resultado is defined and detalhesNotificacao.resultado %}
+                                        <div class="detail-activity-card detail-result-score-card">
+                                            <div class="detail-result-score-inner">
+                                                <div class="detail-result-score-main">
+                                                    {{ detalhesNotificacao.resultado.pontuacao }}/{{ detalhesNotificacao.resultado.total }}
+                                                </div>
+                                                <div class="detail-result-score-percent">
+                                                    {{ detalhesNotificacao.resultado.percentagem }}% de acertos
+                                                </div>
+                                                <div class="detail-result-score-stats">
+                                                    {% if detalhesNotificacao.resultado.questoesTotal|default(0) > 0 %}
+                                                    <div class="detail-result-stat">
+                                                        <div class="detail-result-stat-label">Questões Corretas</div>
+                                                        <div class="detail-result-stat-value">{{ detalhesNotificacao.resultado.questoesCorretas }}/{{ detalhesNotificacao.resultado.questoesTotal }}</div>
+                                                    </div>
+                                                    {% endif %}
+                                                    <div class="detail-result-stat detail-result-stat--tempo">
+                                                        <div class="detail-result-stat-label">{{ detalhesNotificacao.resultado.tempoLabel|default('Tempo') }}</div>
+                                                        <div class="detail-result-stat-value detail-result-stat-value--tempo" title="{{ detalhesNotificacao.resultado.tempoGasto|e('html_attr') }}">{{ detalhesNotificacao.resultado.tempoGasto }}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    {% set _resumo = (detalhesNotificacao.informacao is defined and detalhesNotificacao.informacao|trim != '') ? detalhesNotificacao.informacao : detalhesNotificacao.mensagem %}
+                                    {% if _resumo|default('')|trim != '' %}
+                                    <div class="detail-message">
+                                        <h4>Resumo</h4>
+                                        <p>{{ _resumo }}</p>
+                                    </div>
+                                    {% endif %}
+                                    <a href="{{ detalhesNotificacao.botao.link }}" class="detail-button">
+                                        <i class="fas fa-{{ detalhesNotificacao.botao.icon }}"></i>
+                                        {{ detalhesNotificacao.botao.texto }}
+                                    </a>
+                                {% elseif detalhesNotificacao.tipo == 'grupo_concluido' %}
+                                    {# Template para Atividades Concluídas no Grupo (professor) #}
+                                    <div class="detail-intro-box" style="background-color:#FFF7ED;">
+                                        <p class="detail-intro">{{ detalhesNotificacao.intro }}</p>
+
+                                        {% if detalhesNotificacao.atividades is defined and detalhesNotificacao.atividades %}
+                                        {% set _lista_at = detalhesNotificacao.atividades %}
+                                        {% set _concl_lista = _lista_at|filter(a => (a.status|default('concluida')|lower) == 'concluida') %}
+                                        {% for grupo in _concl_lista|batch(3) %}
+                                        <div class="detail-activity-group detail-activity-group--concluida" role="group" aria-label="Atividades concluídas">
+                                            {% for atividade in grupo %}
+                                                {{ notif_ativ.cartao_atividade_nova(atividade, 'concluida')|raw }}
+                                            {% endfor %}
+                                        </div>
+                                        {% endfor %}
+                                        {% endif %}
+                                    </div>
+
+                                    {% if detalhesNotificacao.mensagem is defined and detalhesNotificacao.mensagem|trim != '' %}
+                                    <div class="detail-message">
+                                        <h4>Resumo</h4>
+                                        <p>{{ detalhesNotificacao.mensagem }}</p>
+                                    </div>
+                                    {% endif %}
+                                    <a href="{{ detalhesNotificacao.botao.link }}" class="detail-button">
+                                        <i class="fas fa-{{ detalhesNotificacao.botao.icon }}"></i>
+                                        {{ detalhesNotificacao.botao.texto }}
+                                    </a>
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            <div class="notification-detail-card notification-detail-empty">
+                                <div class="notification-detail-empty-icon">
+                                    <i class="fas fa-inbox"></i>
+                                </div>
+                                <p class="notification-detail-empty-label">Notificações</p>
+                                <h2 class="notification-detail-empty-title">Tudo em dia</h2>
+                                <p class="notification-detail-empty-text">Não tens notificações por ler. Novas mensagens de atividades, professores ou sistema aparecerão aqui.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div id="notifications-page-skeleton" class="notifications-page-skel" aria-busy="true" aria-label="A carregar notificações">
+                        <div class="notifications-page-skel__layout">
+                            <div class="notifications-page-skel__list">
+                                <div class="notifications-page-skel__header">
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short" aria-hidden="true"></span>
+                                    <div class="notifications-page-skel__header-text">
+                                        <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long" aria-hidden="true"></span>
+                                        <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med" aria-hidden="true"></span>
+                                    </div>
+                                    <span class="mp-dash-skel mp-dash-skel--btn" aria-hidden="true"></span>
+                                </div>
+                                <div class="notifications-page-skel__tabs" aria-hidden="true">
+                                    {% for sk in 1..6 %}
+                                    <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                    {% endfor %}
+                                </div>
+                                <div class="notifications-page-skel__scroll" aria-hidden="true">
+                                    {% for sk in 1..7 %}
+                                    <div class="notifications-page-skel__card">
+                                        <span class="mp-dash-skel notifications-page-skel__avatar"></span>
+                                        <div class="notifications-page-skel__card-lines">
+                                            <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                            <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                            <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short"></span>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="notifications-page-skel__detail">
+                                <div class="notifications-page-skel__detail-card">
+                                    <div class="notifications-page-skel__detail-top">
+                                        <span class="mp-dash-skel notifications-page-skel__detail-icon" aria-hidden="true"></span>
+                                        <div class="notifications-page-skel__detail-headlines">
+                                            <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short" aria-hidden="true"></span>
+                                            <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long" aria-hidden="true"></span>
+                                        </div>
+                                    </div>
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long" aria-hidden="true"></span>
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med" aria-hidden="true"></span>
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long" aria-hidden="true"></span>
+                                    <div class="notifications-page-skel__detail-actions" aria-hidden="true">
+                                        <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                        <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="archive-toast" class="archive-toast" style="display:none;" role="status" aria-live="polite">
+        <div class="archive-toast-inner">
+            <span class="archive-toast-text">Notificação arquivada.</span>
+            <button type="button" class="archive-toast-undo">Desfazer</button>
+        </div>
+    </div>
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/assets/js/home.js"></script>
+    <!-- Passar dados do JSON para o JavaScript (otimização) -->
+    <script>
+        // Dados de todas as notificações para renderização client-side
+        window.notificacoesDetalhesData = {{ todosDetalhes|json_encode|raw }};
+    </script>
+    <script src="/assets/js/notificacoes.js"></script>
+</body>
+
+</html>

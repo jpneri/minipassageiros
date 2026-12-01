@@ -1,0 +1,192 @@
+/* --- Passo 4: Modo Aprender (layout alinhado ao mockup) --- */
+.mp-ca__main--modo-aprender{
+  max-width: 952px;
+  width:100%;
+  margin:0 auto;
+  padding:0 clamp(16px,4vw,28px) 24px;
+  box-sizing:border-box;
+}
+
+.mp-ca-card--modo-aprender{
+  overflow:hidden;
+  background:#fff;
+  border:1px solid #e0e0e0;
+  border-radius:14px;
+  box-shadow:0 1px 3px rgba(15,23,42,.06);
+}
+
+/* Cabeçalho: mesma coluna que Básico / Conteúdo; traço via <hr> (não ::after do shell) */
+.mp-ca-card--modo-aprender .mp-ca-card__head{
+  margin-left:40px;
+  margin-right:40px;
+  padding-top:32px;
+  padding-bottom: 16px;
+}
+.mp-ca-card--modo-aprender .mp-ca-card__head::after{
+  display:none !important;
+}
+
+.mp-ca-card__head--modo-aprender{
+  align-items:flex-start;
+}
+
+.mp-ca-card--modo-aprender .mp-ca-card__title{
+  font-weight: 600;
+  font-size:20px;
+  /* letter-spacing:-0.02em; */
+  color: #1F2937;
+  /* line-height:1.3; */
+}
+
+.mp-ca-card--modo-aprender .mp-ca-card__desc{
+  color: #6B7280;
+  font-size:14px;
+  /* line-height:1.55; */
+}
+
+.mp-ca-card__icon--modo-aprender{
+  background:transparent !important;
+}
+.mp-ca-card--modo-aprender .mp-ca-card__icon-img{
+  display:block;
+  width:24px;
+  height:24px;
+}
+
+.mp-ca-modo-aprender__rule{
+  display:block;
+  width:auto;
+  height:0;
+  margin:0 40px;
+  padding:0;
+  border:none;
+  border-top: 1px solid #D9D9D9;
+  box-sizing:border-box;
+}
+
+.mp-ca-modo-aprender-body{
+  padding: 32px;
+  /* padding-top: 32px; */
+  padding-bottom: 48px;
+}
+
+.mp-ca-modo-aprender-q{
+  display:flex;
+  align-items:center;
+  /* gap:12px; */
+  margin: 0 0 19px;
+}
+.mp-ca-modo-aprender-q__icon{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:32px;
+  height:32px;
+  flex-shrink:0;
+}
+.mp-ca-modo-aprender-q__icon-img{
+  display:block;
+  width: 18px;
+  height: auto;
+  object-fit:contain;
+}
+.mp-ca-modo-aprender-q__text{
+  font-size: 18px;
+  font-weight: 600;
+  color: #1F2937;
+}
+
+.mp-ca-modo-aprender-choices{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  align-items:stretch;
+}
+
+@media (max-width:640px){
+  .mp-ca-modo-aprender-choices{
+    grid-template-columns:1fr;
+  }
+}
+
+.mp-ca-choice-card{
+  display:flex;
+  gap: 16px;
+  align-items:flex-start;
+  margin:0;
+  min-height:100%;
+  padding: 24px;
+  border: 2px solid #D9D9D9;
+  border-radius:8px;
+  background:#fff;
+  cursor:pointer;
+  /* box-shadow:0 1px 2px rgba(0,0,0,.04); */
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  /* transition:border-color .15s ease, box-shadow .15s ease, background-color .15s ease; */
+}
+.mp-ca-choice-card:hover{
+  border-color:#cfcfcf;
+}
+/* Estado escolhido: deve permanecer visível sem foco (evitar “desselecionar” ao clicar em Continuar). */
+.mp-ca-choice-card.is-selected{
+  border: 2px solid #ffd300;
+  background-color: #ffd3001a;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+/* Foco no teclado / ao clicar no cartão — alinhado ao estado escolhido para não saltar o layout */
+.mp-ca-choice-card:focus-within{
+  outline: 2px solid #ffd300;
+  outline-offset: 2px;
+  border-color: #ffd300;
+  background-color: #ffd3001a;
+}
+
+.mp-ca-choice-card__icon{
+  width:48px;
+  height:48px;
+  border-radius:999px;
+  display:grid;
+  place-items:center;
+  font-size:18px;
+  flex-shrink:0;
+}
+.mp-ca-choice-card__icon-img{
+  display:block;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+}
+.mp-ca-choice-card__icon-img--nao{
+  width: 22px;
+  height: 22px;
+}
+.mp-ca-choice-card__icon--sim{
+  background: #DCFCE7;
+  color:#16a34a;
+}
+.mp-ca-choice-card__icon--nao{
+  background:#ffedd5;
+}
+
+.mp-ca-choice-card__content{
+  display:flex;
+  flex-direction:column;
+  gap: 7px;
+  min-width:0;
+}
+.mp-ca-choice-card__title{
+  font-size: 16px;
+  font-weight: 600;
+  color: #1F2937;
+}
+.mp-ca-modo-aprender-choices + .mp-ca-inline-field-msg--notice{
+  margin-top:18px;
+  padding-left:40px;
+  padding-right:40px;
+}
+
+.mp-ca-choice-card__desc{
+  font-size: 14px;
+  line-height:1.55;
+  color: #6B7280;
+}

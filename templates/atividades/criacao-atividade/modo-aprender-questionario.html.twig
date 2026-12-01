@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt">
+{% set caPrefix = criacaoAtividadePathPrefix|default('/dash/criacao-atividade') %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if criacaoAtividadeEditarId|default(0) %}Editar atividade{% else %}Criar atividade{% endif %} — Exercícios (Modo Aprender)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <link rel="stylesheet" href="/assets/css/criacao-atividade/shell.css">
+    {% include 'atividades/criacao-atividade/_mp_ca_dialog_css.html.twig' %}
+    <link rel="stylesheet" href="/assets/css/criacao-atividade/questionario-exercicios.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+</head>
+<body class="criacao-atividade-basico-page" data-mp-ex-mode="aprender" data-mp-ex-next="{{ (caPrefix ~ '/modo-praticar')|e('html_attr') }}" data-mp-ex-back="{{ (caPrefix ~ '/modo-aprender')|e('html_attr') }}"{% if apiBearerToken is defined and apiBearerToken %} data-session-api-token="{{ apiBearerToken|e('html_attr') }}"{% endif %}{% if apiBaseUrl is defined and apiBaseUrl %} data-api-base="{{ apiBaseUrl|e('html_attr') }}"{% endif %}{% if usuarioIdCriacaoAtividade is defined and usuarioIdCriacaoAtividade %} data-usuario-id="{{ usuarioIdCriacaoAtividade }}"{% endif %}{% include 'atividades/criacao-atividade/_wizard_edit_body_attrs.html.twig' %}>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <div class="main-content-wrapper">
+                <div class="main-miolo">
+                    <div class="mp-ca">
+                        {% include 'atividades/criacao-atividade/_header_steps.html.twig' with { criacaoAtividadeStep: 4 } %}
+
+                        <main class="mp-ca__main mp-ca__main--maq" aria-label="Passo 4: Criar perguntas — Modo Aprender">
+                            {% include 'atividades/criacao-atividade/_maq_questionnaire_workbench.html.twig' with {
+                                mq_palette_aria: 'Modelos de perguntas — Modo Aprender',
+                                mq_step_heading: 'Passo 4: Modo Aprender',
+                                mq_work_desc: 'Adicione perguntas para avaliar os conhecimentos dos alunos sobre o conteúdo da atividade.',
+                                mq_empty_desc: 'Arraste e solte os tipos de perguntas do painel esquerdo para criar o seu questionário. Pode reordenar as perguntas arrastando-as dentro desta área.',
+                                mq_dicas: [
+                                    'Pode editar ou eliminar perguntas depois de as adicionar',
+                                    'Arraste as perguntas para as reorganizar no seu questionário',
+                                    'Pode combinar vários tipos de pergunta no mesmo questionário.',
+                                ],
+                            } %}
+
+                            <div class="mp-ca__footer mp-ca__footer--triple">
+                                <div class="mp-ca__footer-start">
+                                    <a href="{{ caPrefix }}/modo-aprender" class="mp-ca-btn mp-ca-btn--outline mp-ca-btn--back">
+                                        <img src="/assets/img/seta_voltar.svg" alt="" class="mp-ca-btn__icon mp-ca-btn__icon--back" aria-hidden="true">
+                                        Voltar
+                                    </a>
+                                    <button type="button" class="mp-ca-btn mp-ca-btn--outline" id="btn_maq_save">Guardar</button>
+                                    <button type="button" class="mp-ca-btn mp-ca-btn--outline" data-mp-ca-cancel>Cancelar</button>
+                                    {% include 'atividades/criacao-atividade/_wizard_footer_btn_excluir_atividade.html.twig' %}
+                                </div>
+                                <button type="button" class="mp-ca-btn mp-ca-btn--primary" id="btn_maq_next">
+                                    Modo Praticar
+                                    <img src="/assets/img/seta.svg" alt="" class="mp-ca-btn__icon" aria-hidden="true">
+                                </button>
+                            </div>
+                        </main>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/mp-ca-dialog.js"></script>
+    <script src="/assets/js/criacao-atividade/mp-ca-api-url.js"></script>
+    <script src="/assets/js/criacao-atividade/mp-ca-rascunho-servidor.js"></script>
+    <script src="/assets/js/criacao-atividade/mp-ca-wizard-paths.js"></script>
+    <script src="/assets/js/criacao-atividade/mp-ca-hydrate-edicao.js"></script>
+    <script src="/assets/js/criacao-atividade/payload-preview.js"></script>
+    <script src="/assets/js/criacao-atividade/mp-ca-inline-validation.js"></script>
+    <script src="/assets/js/criacao-atividade/modo-aprender-questionario.js?v=20260527"></script>
+    {% include 'atividades/criacao-atividade/_wizard_excluir_atividade_script.html.twig' %}
+</body>
+</html>

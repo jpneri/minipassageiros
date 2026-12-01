@@ -1,0 +1,110 @@
+{#
+    Modal "Atribuir / Gerir atividades" — partial partilhado pelas 3 páginas:
+      · aluno-perfil.html.twig          (modalAtribuirAtividadeAluno)
+      · grupo-perfil.html.twig          (modalAtribuirAtividadeGrupo)
+      · meus-grupos.html.twig           (modalAtribuirAtividadeGrupoMeusGrupos)
+
+    Parâmetros esperados ao incluir:
+      - modal_id          string  ID do <div class="modal …"> (ex.: 'modalAtribuirAtividadeAluno')
+      - titulo            string  Título do header
+      - subtitulo         string  Texto secundário do header
+      - label_readonly    string  Label do campo readonly (ex.: 'Nome do Aluno')
+      - icone_readonly    string  Classe FontAwesome do ícone à esquerda do nome (ex.: 'fas fa-user')
+      - nome_readonly_html  string|raw  HTML do <span> com o nome (pode ser texto fixo já escapado ou um <span id="…">…</span> a preencher por JS)
+      - prefix            string  Prefixo dos IDs internos (ex.: 'prof-atribuir', 'prof-grupo-atribuir', 'prof-meus-grupos-atribuir')
+
+    Os IDs derivados são preservados para compatibilidade com o JS existente
+    em cada página. Não renomear sem actualizar simultaneamente o JS associado.
+#}
+<div class="modal fade prof-modal-atribuir" id="{{ modal_id }}" tabindex="-1" aria-labelledby="{{ modal_id }}Titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content prof-modal-atribuir__content">
+            <div class="modal-header prof-modal-atribuir__header">
+                <div class="prof-modal-atribuir__identidade">
+                    <div class="prof-modal-atribuir__icon" aria-hidden="true">
+                        <img src="/assets/img/abelha.svg" alt="" />
+                    </div>
+                    <div>
+                        <h5 class="modal-title" id="{{ modal_id }}Titulo">{{ titulo }}</h5>
+                        <p class="prof-modal-atribuir__sub">{{ subtitulo }}</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body prof-modal-atribuir__body">
+                <div class="prof-modal-atribuir__field">
+                    <label class="prof-modal-atribuir__label">{{ label_readonly }}</label>
+                    <div class="prof-modal-atribuir__readonly">
+                        <i class="{{ icone_readonly }}" aria-hidden="true"></i>
+                        {{ nome_readonly_html|raw }}
+                    </div>
+                </div>
+
+                <div class="prof-modal-atribuir__head">
+                    <div class="prof-modal-atribuir__head-left">
+                        <label class="prof-modal-atribuir__label">Selecione as atividades</label>
+                    </div>
+                    <div class="prof-modal-atribuir__count">
+                        <span id="{{ prefix }}-count">0</span> selecionadas
+                    </div>
+                </div>
+
+                <div class="prof-modal-atribuir__search">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input type="search" id="{{ prefix }}-busca" class="form-control" placeholder="Buscar atividade..." autocomplete="off" />
+                </div>
+
+                <div class="prof-modal-atribuir__filters">
+                    <div class="dropdown prof-modal-atribuir__dd">
+                        <button class="btn prof-modal-atribuir__dd-btn dropdown-toggle" type="button" id="{{ prefix }}-dd-disciplina-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-book" aria-hidden="true"></i>
+                            <span class="prof-modal-atribuir__dd-label">Disciplina</span>
+                        </button>
+                        <ul class="dropdown-menu prof-modal-atribuir__dd-menu" id="{{ prefix }}-dd-disciplina-menu" aria-labelledby="{{ prefix }}-dd-disciplina-btn"></ul>
+                    </div>
+
+                    <div class="dropdown prof-modal-atribuir__dd">
+                        <button class="btn prof-modal-atribuir__dd-btn dropdown-toggle" type="button" id="{{ prefix }}-dd-ano-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                            <span class="prof-modal-atribuir__dd-label">Ano</span>
+                        </button>
+                        <ul class="dropdown-menu prof-modal-atribuir__dd-menu" id="{{ prefix }}-dd-ano-menu" aria-labelledby="{{ prefix }}-dd-ano-btn"></ul>
+                    </div>
+
+                    <div class="dropdown prof-modal-atribuir__dd">
+                        <button class="btn prof-modal-atribuir__dd-btn dropdown-toggle" type="button" id="{{ prefix }}-dd-tema-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-tag" aria-hidden="true"></i>
+                            <span class="prof-modal-atribuir__dd-label">Tema</span>
+                        </button>
+                        <ul class="dropdown-menu prof-modal-atribuir__dd-menu" id="{{ prefix }}-dd-tema-menu" aria-labelledby="{{ prefix }}-dd-tema-btn"></ul>
+                    </div>
+
+                    <div class="dropdown prof-modal-atribuir__dd">
+                        <button class="btn prof-modal-atribuir__dd-btn dropdown-toggle" type="button" id="{{ prefix }}-dd-professor-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>
+                            <span class="prof-modal-atribuir__dd-label">Professor</span>
+                        </button>
+                        <ul class="dropdown-menu prof-modal-atribuir__dd-menu" id="{{ prefix }}-dd-professor-menu" aria-labelledby="{{ prefix }}-dd-professor-btn"></ul>
+                    </div>
+                </div>
+
+                <div class="prof-modal-atribuir__list" id="{{ prefix }}-list" role="list"></div>
+                {# Aviso discreto quando ha atividades em rascunho ocultas — Fase D.1
+                   do plano "Rascunho real end-to-end" (Jun 2026). O JS de cada pagina
+                   preenche o texto e remove a classe `d-none`. Mensagem clarifica que
+                   so e preciso publicar para poder atribuir. #}
+                <div class="prof-modal-atribuir__rascunho-hint d-none mt-2" id="{{ prefix }}-rascunho-hint" role="note" aria-live="polite">
+                    <i class="fas fa-eye-slash" aria-hidden="true"></i>
+                    <span id="{{ prefix }}-rascunho-hint-text"></span>
+                </div>
+                <div class="alert d-none mt-3 mb-0" id="{{ prefix }}-feedback" role="alert"></div>
+            </div>
+            <div class="modal-footer prof-modal-atribuir__footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn prof-modal-atribuir__confirm" id="{{ prefix }}-confirmar">
+                    Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

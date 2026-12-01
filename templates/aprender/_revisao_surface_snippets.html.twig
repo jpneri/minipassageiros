@@ -1,0 +1,124 @@
+{# Superfície com markup/classes iguais à revisão — só modo Aprender; preenchida via aprender.js #}
+{% macro surface_open(show) %}{% if show %}
+                <div class="aprender-live-layer aprender-revisao-surface">
+{% endif %}
+{% endmacro %}
+{# Após responder no Aprender: só abelha + balão (sem repetir pergunta, grelhas, mapa, etc.) #}
+{% macro surface_close_mc(show, exercicio) %}{% if show %}
+                </div>
+                <div class="aprender-revisao-surface aprender-revisao-surface--feedback-only" hidden data-aprender-paridade-surface="1">
+                    <div class="revisar-page-3-question-section aprender-revisao-feedback-wrap">
+                        <div class="revisar-page-3-feedback-container">
+                            <img src="/assets/img/abelha.png" alt="" class="revisar-page-3-feedback-bee">
+                            <div class="revisar-page-3-feedback-bubble">
+                                <span class="revisar-page-3-feedback-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+{% endif %}
+{% endmacro %}
+{% macro surface_close_tf(show, exercicio) %}{% if show %}
+                </div>
+                <div class="aprender-revisao-surface aprender-revisao-surface--feedback-only" hidden data-aprender-paridade-surface="1">
+                    <div class="revisar-page-4-question-section aprender-revisao-feedback-wrap">
+                        <div class="revisar-page-4-feedback-container">
+                            <img src="/assets/img/abelha.png" alt="" class="revisar-page-4-feedback-bee">
+                            <div class="revisar-page-4-feedback-bubble">
+                                <span class="revisar-page-4-feedback-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+{% endif %}
+{% endmacro %}
+{% macro surface_close_drag(show, exercicio) %}{% if show %}
+                </div>
+                <div class="aprender-revisao-surface aprender-revisao-surface--feedback-only" hidden data-aprender-paridade-surface="1">
+                    <div class="revisar-page-5-question-section aprender-revisao-feedback-wrap">
+                        <div class="revisar-page-5-feedback-container">
+                            <img src="/assets/img/abelha.png" alt="" class="revisar-page-5-feedback-bee">
+                            <div class="revisar-page-5-feedback-bubble">
+                                <span class="revisar-page-5-feedback-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+{% endif %}
+{% endmacro %}
+{# map_src / is_image_multi mantidos na assinatura para compatibilidade com index.html.twig #}
+{% macro surface_close_map(show, exercicio, map_src, is_image_multi) %}{% if show %}
+                </div>
+                <div class="aprender-revisao-surface aprender-revisao-surface--feedback-only" hidden data-aprender-paridade-surface="1">
+                    <div class="revisar-page-6-question-section aprender-revisao-feedback-wrap">
+                        <div class="revisar-page-6-feedback-container">
+                            <img src="/assets/img/abelha.png" alt="" class="revisar-page-6-feedback-bee">
+                            <div class="revisar-page-6-feedback-bubble">
+                                <span class="revisar-page-6-feedback-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+{% endif %}
+{% endmacro %}
+{% macro surface_close_match(show, exercicio) %}{% if show %}
+                </div>
+                <div class="aprender-revisao-surface aprender-revisao-surface--feedback-only" hidden data-aprender-paridade-surface="1">
+                    <div class="revisar-page-7-question-section aprender-revisao-feedback-wrap">
+                        <div class="revisar-page-7-feedback-container">
+                            <img src="/assets/img/abelha.png" alt="" class="revisar-page-7-feedback-bee">
+                            <div class="revisar-page-7-feedback-bubble">
+                                <span class="revisar-page-7-feedback-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+{% endif %}
+{% endmacro %}
+{% macro surface_close_text(show, exercicio) %}{% if show %}
+                </div>
+                <div class="aprender-revisao-surface aprender-revisao-surface--feedback-only" hidden data-aprender-paridade-surface="1">
+                    <div class="revisar-page-8-question-section aprender-revisao-feedback-wrap">
+                        <div class="revisar-page-8-feedback-container">
+                            <img src="/assets/img/abelha.png" alt="" class="revisar-page-8-feedback-bee">
+                            <div class="revisar-page-8-feedback-bubble">
+                                <span class="revisar-page-8-feedback-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+{% endif %}
+{% endmacro %}
+{% macro surface_close_fill(show, exercicio) %}{% if show %}
+                </div>
+                <div class="aprender-revisao-surface aprender-revisao-surface--feedback-only" hidden data-aprender-paridade-surface="1">
+                    <div class="revisar-page-9-question-section aprender-revisao-feedback-wrap">
+                        <div class="revisar-page-9-feedback-container">
+                            <img src="/assets/img/abelha.png" alt="" class="revisar-page-9-feedback-bee">
+                            <div class="revisar-page-9-feedback-bubble">
+                                <span class="revisar-page-9-feedback-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+{% endif %}
+{% endmacro %}
+
+{% macro mp_img_expand_btn() %}
+<span role="button" tabindex="0" class="mp-mc-opt-expand" data-mp-mc-img-expand aria-label="Ver imagem em tamanho grande" title="Ver imagem">
+    <svg class="mp-mc-opt-expand__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+</span>
+{% endmacro %}
+
+{% macro cm_image_option_content(imgUrl, caption, altDefault) %}
+    {% set cmCaption = (caption ?? '')|trim %}
+    <span class="page-7-answer-img-wrap revisar-page-7-answer-img-wrap">
+        <img class="page-7-answer-img revisar-page-7-answer-img" src="{{ imgUrl|e('html_attr') }}" alt="{{ cmCaption|default(altDefault)|e('html_attr') }}">
+        {{ _self.mp_img_expand_btn() }}
+        {% if cmCaption != '' %}
+            <span class="page-7-answer-img-meta revisar-page-7-answer-img-meta">
+                <span class="page-7-answer-img-caption revisar-page-7-answer-img-caption">{{ cmCaption }}</span>
+            </span>
+        {% endif %}
+    </span>
+{% endmacro %}

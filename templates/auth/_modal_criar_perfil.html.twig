@@ -1,0 +1,193 @@
+{# Modal "Criar perfil de estudante" — 2 passos (Informação Básica e Informação Escolar) #}
+<div class="modal-novo-perfil" id="modalNovoPerfil" hidden aria-hidden="true" role="dialog" aria-labelledby="modalNovoPerfilTitulo" aria-modal="true">
+    <div class="modal-novo-perfil__overlay" data-close></div>
+
+    <div class="modal-novo-perfil__panel" role="document">
+        <header class="modal-novo-perfil__header">
+            <h2 class="modal-novo-perfil__title" id="modalNovoPerfilTitulo">
+                <span class="modal-novo-perfil__title-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 10C12.2091 10 14 8.20914 14 6C14 3.79086 12.2091 2 10 2C7.79086 2 6 3.79086 6 6C6 8.20914 7.79086 10 10 10Z" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 18C2 14.6863 5.58172 12 10 12C14.4183 12 18 14.6863 18 18" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span data-modal-title="criar">Criar perfil de estudante</span>
+                <span data-modal-title="editar" hidden>Editar perfil de estudante</span>
+            </h2>
+            <button type="button" class="modal-novo-perfil__close" aria-label="Fechar" data-close>&times;</button>
+        </header>
+
+        <nav class="step-bar" aria-label="Passos">
+            <div class="step-bar__item is-active" data-step-indicator="1">
+                <span class="step-bar__num">1</span>
+                <span class="step-bar__label">Informação Básica</span>
+            </div>
+            <span class="step-bar__divider"></span>
+            <div class="step-bar__item" data-step-indicator="2">
+                <span class="step-bar__num">2</span>
+                <span class="step-bar__label">Informação Escolar</span>
+            </div>
+        </nav>
+
+        <form id="formNovoPerfil" class="modal-novo-perfil__form" novalidate>
+            <section class="step-panel" data-step-panel="1">
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <span class="input-leading-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="7.5" cy="7.5" r="5" stroke="#9CA3AF" stroke-width="1.5"/>
+                                <path d="M14 14L11.5 11.5" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <input type="text" class="form-input form-input--with-leading"
+                               id="novoPerfilNome" name="nome" placeholder="Nome do estudante" required>
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group input-group--half">
+                        <div class="input-wrapper input-wrapper--date" data-label="Data de Nascimento">
+                            <span class="input-leading-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="2" y="3" width="12" height="11" rx="1.5" stroke="#9CA3AF" stroke-width="1.5"/>
+                                    <path d="M5 1.5V4M11 1.5V4M2 7H14" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            <input type="text" class="form-input form-input--with-leading form-input--date"
+                                   id="novoPerfilDataNasc" name="data_nascimento"
+                                   autocomplete="off" readonly
+                                   aria-label="Data de Nascimento" required>
+                        </div>
+                        <p class="field-error-text" data-error-for="data_nascimento"></p>
+                    </div>
+                </div>
+
+                <div class="input-group" data-field-group="ciclo">
+                    <label class="input-label" id="novoPerfilCicloLabel">Ciclo escolar</label>
+                    <input type="hidden" id="novoPerfilCiclo" name="ciclo_escolar" value="">
+                    <div class="ciclo-grid" role="radiogroup" aria-labelledby="novoPerfilCicloLabel" data-required-group="ciclo">
+                        <button type="button" class="ciclo-option" role="radio" aria-checked="false" data-ciclo="1_ciclo">1º Ciclo</button>
+                        <button type="button" class="ciclo-option" role="radio" aria-checked="false" data-ciclo="2_ciclo">2º Ciclo</button>
+                        <button type="button" class="ciclo-option" role="radio" aria-checked="false" data-ciclo="ambos">Ambos</button>
+                    </div>
+                    <p class="field-error-text" data-error-for="ciclo">Escolha um ciclo escolar.</p>
+                </div>
+
+                <div class="input-group" data-field-group="avatar">
+                    <label class="input-label">Escolha o avatar</label>
+                    <div class="avatar-grid" role="radiogroup" aria-label="Avatar" data-required-group="avatar">
+                        <button type="button" class="avatar-option" role="radio" aria-checked="false" data-avatar="boy_1">
+                            <img src="/assets/img/auth/avatar_boy_1.png" alt="Avatar menino 1">
+                        </button>
+                        <button type="button" class="avatar-option" role="radio" aria-checked="false" data-avatar="boy_2">
+                            <img src="/assets/img/auth/avatar_boy_2.png" alt="Avatar menino 2">
+                        </button>
+                        <button type="button" class="avatar-option" role="radio" aria-checked="false" data-avatar="girl_1">
+                            <img src="/assets/img/auth/avatar_girl_1.png" alt="Avatar menina 1">
+                        </button>
+                        <button type="button" class="avatar-option" role="radio" aria-checked="false" data-avatar="girl_2">
+                            <img src="/assets/img/auth/avatar_girl_2.png" alt="Avatar menina 2">
+                        </button>
+                    </div>
+                    <p class="field-error-text" data-error-for="avatar">Escolha um avatar.</p>
+                </div>
+            </section>
+
+            <section class="step-panel" data-step-panel="2" hidden>
+                <div class="input-group">
+                    <label class="input-label" id="novoPerfilMunicipioLabel">Município <span class="input-label__hint">(opcional)</span></label>
+                    <div class="input-wrapper input-wrapper--select">
+                        <span class="input-leading-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8 14C11 11 13.5 8.5 13.5 6.2C13.5 3.3 11 1 8 1C5 1 2.5 3.3 2.5 6.2C2.5 8.5 5 11 8 14Z" stroke="#9CA3AF" stroke-width="1.5" stroke-linejoin="round"/>
+                                <circle cx="8" cy="6" r="2" stroke="#9CA3AF" stroke-width="1.5"/>
+                            </svg>
+                        </span>
+                        <div class="mp-perfil-select" data-perfil-select="novoPerfilMunicipio">
+                            <button type="button" class="mp-perfil-select__trigger form-input form-input--with-leading" id="novoPerfilMunicipioTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="novoPerfilMunicipioLabel" aria-controls="novoPerfilMunicipioMenu">
+                                <span class="mp-perfil-select__value is-placeholder" id="novoPerfilMunicipioDisplay">Selecionar município</span>
+                                <span class="mp-perfil-select__chev" aria-hidden="true">
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </span>
+                            </button>
+                            <ul class="mp-perfil-select__menu" id="novoPerfilMunicipioMenu" role="listbox" aria-labelledby="novoPerfilMunicipioLabel" hidden></ul>
+                        </div>
+                        <select id="novoPerfilMunicipio" name="municipio_id" class="mp-perfil-select__native" tabindex="-1" aria-hidden="true">
+                            <option value="" selected disabled>Selecionar município</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label" id="novoPerfilEscolaLabel">Escola <span class="input-label__hint">(opcional)</span></label>
+                    <div class="input-wrapper input-wrapper--select">
+                        <span class="input-leading-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M2 6L8 2L14 6V14H2V6Z" stroke="#9CA3AF" stroke-width="1.5" stroke-linejoin="round"/>
+                                <path d="M6 14V10H10V14" stroke="#9CA3AF" stroke-width="1.5" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <div class="mp-perfil-select" data-perfil-select="novoPerfilEscola">
+                            <button type="button" class="mp-perfil-select__trigger form-input form-input--with-leading" id="novoPerfilEscolaTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="novoPerfilEscolaLabel" aria-controls="novoPerfilEscolaMenu" disabled aria-disabled="true">
+                                <span class="mp-perfil-select__value is-placeholder" id="novoPerfilEscolaDisplay">Selecione primeiro o município</span>
+                                <span class="mp-perfil-select__chev" aria-hidden="true">
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </span>
+                            </button>
+                            <ul class="mp-perfil-select__menu" id="novoPerfilEscolaMenu" role="listbox" aria-labelledby="novoPerfilEscolaLabel" hidden></ul>
+                        </div>
+                        <select id="novoPerfilEscola" name="escola_id" class="mp-perfil-select__native" tabindex="-1" aria-hidden="true" disabled>
+                            <option value="" selected disabled>Selecione primeiro o município</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group" data-field-group="transporte">
+                    <label class="input-label">Qual meio de transporte utiliza para ir à escola? <span class="input-label__hint">(opcional)</span></label>
+                    <div class="transport-grid" role="radiogroup" aria-label="Meio de transporte" data-required-group="transporte">
+                        <button type="button" class="transport-option" role="radio" aria-checked="false" data-transport="autocarro">
+                            <img src="/assets/img/auth/transport_autocarro.svg" alt="">
+                            <span>Autocarro</span>
+                        </button>
+                        <button type="button" class="transport-option" role="radio" aria-checked="false" data-transport="metro">
+                            <img src="/assets/img/auth/transport_metro.svg" alt="">
+                            <span>Metro</span>
+                        </button>
+                        <button type="button" class="transport-option" role="radio" aria-checked="false" data-transport="bicicleta">
+                            <img src="/assets/img/auth/transport_bicicleta.svg" alt="">
+                            <span>Bicicleta</span>
+                        </button>
+                        <button type="button" class="transport-option" role="radio" aria-checked="false" data-transport="a_pe">
+                            <img src="/assets/img/auth/transport_a_pe.svg" alt="">
+                            <span>A pé</span>
+                        </button>
+                        <button type="button" class="transport-option" role="radio" aria-checked="false" data-transport="comboio">
+                            <img src="/assets/img/auth/transport_comboio.svg" alt="">
+                            <span>Comboio</span>
+                        </button>
+                        <button type="button" class="transport-option" role="radio" aria-checked="false" data-transport="particular">
+                            <img src="/assets/img/auth/transport_particular.svg" alt="">
+                            <span>Particular</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="modal-novo-perfil__footer">
+                <button type="button" class="modal-novo-perfil__btn-aux" data-action="cancel" data-step-show="1">
+                    Cancelar
+                </button>
+                <button type="button" class="modal-novo-perfil__btn-aux" data-action="back" data-step-show="2" hidden>
+                    &larr; Voltar
+                </button>
+                <button type="button" class="modal-novo-perfil__btn-primary" data-action="next" data-step-show="1">
+                    Próximo &rarr;
+                </button>
+                <button type="submit" class="modal-novo-perfil__btn-primary" data-action="submit" data-step-show="2" hidden>
+                    <span data-submit-label="criar">Criar &rarr;</span>
+                    <span data-submit-label="editar" hidden>Guardar</span>
+                </button>
+            </footer>
+        </form>
+    </div>
+</div>

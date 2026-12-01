@@ -1,0 +1,2249 @@
+﻿/* Minhas Atividades (/dash/respostas â€” professor) â€” Meus Alunos + duas colunas a altura total do miolo: centro branco | direita cinza */
+
+.portal-professor.professores-minhas-atividades-page .main-miolo {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 100vh;
+    min-width: 0;
+    overflow-x: hidden;
+    background-color: #f3f4f6;
+    position: relative;
+}
+
+/* Sem padding exterior: colunas branco | cinza do topo ao fundo do miolo (como a coluna de filtros) */
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-layout {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__page {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(300px, 30%);
+    align-items: stretch;
+    align-content: stretch;
+    gap: 0;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+/* Coluna central: faixa branca recta (sem â€œilhaâ€ â€” radius/sombra ficam no cartÃ£o da tabela) */
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__main {
+    align-self: stretch;
+    min-height: 100%;
+    height: 100%;
+    background: #ffffff;
+    padding: clamp(24px, 3.5vh, 44px) clamp(18px, 2.5vw, 32px) 32px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    box-sizing: border-box;
+    border: none;
+    border-right: 1px solid #e5e7eb;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__main .miolo-header {
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__main .prof-meus-alunos-card {
+    margin-top: 0;
+}
+
+/* Rail direito: faixa cinza recta atÃ© ao fundo */
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__aside {
+    align-self: stretch;
+    min-height: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    background: #eef1f4;
+    border: none;
+    border-radius: 0;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Modal: Criar percurso de aprendizagem                                      */
+/* -------------------------------------------------------------------------- */
+
+.prof-modal-percurso .modal-dialog {
+    max-width: 600px;
+    width: calc(100% - 1.5rem);
+}
+
+.prof-modal-percurso__content {
+    height: auto;
+    max-height: 96vh;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Passo 2: altura fixa para a lista de atividades com scroll interno */
+.prof-modal-percurso__content--step-2 {
+    height: min(820px, 96vh);
+}
+
+.prof-modal-percurso__header {
+    padding: 18px 22px;
+    border-bottom: 1px solid #eef0f3;
+}
+
+.prof-modal-percurso__identidade {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.prof-modal-percurso__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #fff7d6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.prof-modal-percurso__icon img {
+    width: 26px;
+    height: 26px;
+}
+
+.prof-modal-percurso__body {
+    padding: 18px 22px 20px;
+    flex: 1 1 auto;            /* preenche a altura disponÃ­vel entre header e footer */
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;          /* scroll interno do CONTEÃšDO (passo 1, etc.) */
+    overflow-x: hidden;
+}
+
+/* Passo 2: o scroll Ã© delegado Ã  lista interna (.prof-modal-percurso__list).
+   Manter `overflow: hidden` aqui evita duas scrollbars (uma no body, outra na lista). */
+.prof-modal-percurso__content--step-2 .prof-modal-percurso__body {
+    flex: 1 1 auto;
+    overflow: hidden;
+}
+
+.prof-modal-percurso__steps {
+    position: sticky;
+    /* Compensa o padding-top (18px) do `__body` para que a barra cole ao topo do scroll. */
+    top: -18px;
+    z-index: 5;
+    background: #fff;
+    /* Restaura o padding "vivo" da barra dentro do sticky (o gap do flex column trataria, mas no
+       sticky precisamos de um respiro prÃ³prio porque o top negativo come o padding do body). */
+    padding: 20px 0 12px;
+    margin: -18px 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.prof-modal-percurso__steps-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    transform: none;
+    height: 3px;
+    background: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.prof-modal-percurso__steps-bar-fill {
+    height: 100%;
+    width: 50%;
+    background: #ffd700;
+    border-radius: 999px;
+    transition: width 180ms ease;
+}
+
+.prof-modal-percurso-step {
+    border: 0;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 4px;
+    font-weight: 700;
+    color: #6b7280;
+    justify-content: flex-start;
+}
+
+.prof-modal-percurso-step:last-of-type {
+    justify-content: flex-end;
+}
+
+.prof-modal-percurso-step[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.prof-modal-percurso-step.is-active {
+    color: #111827;
+}
+
+.prof-modal-percurso-step__num {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #6b7280;
+}
+
+.prof-modal-percurso-step.is-active .prof-modal-percurso-step__num {
+    background: #ffd700;
+    color: #111827;
+}
+
+.prof-modal-percurso__panel {
+    display: none;
+    flex: 0 0 auto;
+    overflow: visible;
+    padding-top: 8px;
+    padding-bottom: 4px;
+}
+
+.prof-modal-percurso__panel.is-active {
+    display: block;
+}
+
+#percurso-step-2.prof-modal-percurso__panel.is-active {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.prof-modal-percurso__field {
+    margin-bottom: 14px;
+}
+
+.prof-modal-percurso__label {
+    display: block;
+    font-weight: 800;
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    color: #111827;
+    margin-bottom: 8px;
+}
+
+.prof-modal-percurso__input-group {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+}
+
+.prof-modal-percurso__input-addon {
+    border: 0;
+    background: transparent;
+    color: #6b7280;
+    padding-left: 12px;
+    padding-right: 10px;
+}
+
+.prof-modal-percurso__input-group .form-control {
+    border: 0;
+    box-shadow: none;
+}
+
+.prof-modal-percurso__input,
+.prof-modal-percurso__select {
+    border-radius: 12px;
+}
+
+.prof-modal-percurso__selects {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.prof-modal-percurso__select-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+    outline: none;
+}
+
+.prof-modal-percurso__select-wrap:focus-within {
+    border-color: #e5e7eb !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.prof-modal-percurso__select-wrap i {
+    color: #6b7280;
+    width: 18px;
+    display: inline-flex;
+    justify-content: center;
+}
+
+.prof-modal-percurso__select-wrap .form-select {
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+}
+
+.prof-modal-percurso__select-wrap .form-select:focus {
+    border-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.prof-modal-percurso__select-wrap .form-select:focus-visible {
+    outline: none !important;
+}
+
+/* Ano letivo: picker com lista scrollÃ¡vel (mÃ¡x. 3 itens visÃ­veis) */
+.prof-modal-percurso__select-wrap--pick {
+    align-items: center;
+    position: relative;
+    overflow: visible;
+    z-index: 1;
+}
+
+.prof-modal-percurso__select-wrap--pick:has(.dropdown.show) {
+    z-index: 40;
+    border-color: #fbbf24;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18);
+}
+
+.prof-modal-percurso__ano-pick {
+    flex: 1 1 auto;
+    min-width: 0;
+    position: relative;
+}
+
+.prof-modal-percurso__ano-pick-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border: 0;
+    background: #fff;
+    padding: 0;
+    min-height: 24px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #111827;
+    box-shadow: none !important;
+}
+
+.prof-modal-percurso__ano-pick-btn:hover,
+.prof-modal-percurso__ano-pick-btn:focus,
+.prof-modal-percurso__ano-pick-btn:active,
+.prof-modal-percurso__ano-pick-btn.show {
+    background: #fff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+}
+
+.prof-modal-percurso__ano-pick-btn.dropdown-toggle::after {
+    margin-left: auto;
+    flex-shrink: 0;
+    opacity: 0.55;
+}
+
+.prof-modal-percurso__ano-pick-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1 1 auto;
+    text-align: left;
+}
+
+.prof-modal-percurso__ano-pick-label.is-placeholder {
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.prof-modal-percurso__ano-pick-native {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.prof-modal-percurso__ano-pick-menu.dropdown-menu {
+    --bs-dropdown-bg: #ffffff;
+    --bs-dropdown-border-color: #e5e7eb;
+    --mp-ano-pick-row-h: 42px;
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 6px;
+    transform: none !important;
+    inset: auto !important;
+    float: none;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    opacity: 1 !important;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    max-height: calc(var(--mp-ano-pick-row-h) * 3 + 12px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 1060;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+.prof-modal-percurso__ano-pick-menu.dropdown-menu.show {
+    display: block;
+}
+
+.prof-modal-percurso__ano-pick-menu::-webkit-scrollbar {
+    width: 8px;
+}
+
+.prof-modal-percurso__ano-pick-menu::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 999px;
+    margin: 4px 2px;
+}
+
+.prof-modal-percurso__ano-pick-menu::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+    border: 2px solid #f1f5f9;
+}
+
+.prof-modal-percurso__ano-pick-menu li {
+    background: #fff;
+}
+
+.prof-modal-percurso__ano-pick-menu .dropdown-item {
+    min-height: var(--mp-ano-pick-row-h);
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #111827;
+    white-space: nowrap;
+    background-color: #fff;
+}
+
+.prof-modal-percurso__ano-pick-menu .dropdown-item:hover,
+.prof-modal-percurso__ano-pick-menu .dropdown-item:focus {
+    background-color: #f3f4f6;
+    color: #111827;
+}
+
+.prof-modal-percurso__ano-pick-menu .dropdown-item.active,
+.prof-modal-percurso__ano-pick-menu .dropdown-item:active {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.prof-modal-percurso-drop {
+    border: 1px dashed #d1d5db;
+    border-radius: 14px;
+    background: #fff;
+    padding: 16px;
+    position: relative;
+}
+
+.prof-modal-percurso-drop.is-dragover {
+    border-color: #fbbf24;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+}
+
+.prof-modal-percurso-drop__file {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.prof-modal-percurso-drop__inner {
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+}
+
+.prof-modal-percurso-drop__badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: #fff7d6;
+    color: #b45309;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.prof-modal-percurso-drop__title {
+    margin: 0;
+    font-weight: 800;
+    color: #111827;
+}
+
+.prof-modal-percurso-drop__sub {
+    margin: 0;
+    color: #6b7280;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+}
+
+.prof-modal-percurso-drop__preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+/* Com capa: esconder empty state e mostrar preview em destaque (largura total ~ proporÃ§Ã£o 2:1) */
+.prof-modal-percurso-drop--has-preview .prof-modal-percurso-drop__inner {
+    display: none;
+}
+
+/* O input cobre o drop com inset:0 â€” sem isto, os cliques vÃ£o para o file e o Â«RemoverÂ» nÃ£o dispara */
+.prof-modal-percurso-drop--has-preview .prof-modal-percurso-drop__file {
+    pointer-events: none;
+}
+
+.prof-modal-percurso-drop--has-preview .prof-modal-percurso-drop__preview {
+    position: relative;
+    z-index: 1;
+    margin-top: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+}
+
+.prof-modal-percurso-drop--has-preview .prof-modal-percurso-drop__img {
+    width: 100%;
+    max-width: none;
+    max-height: min(260px, 36vh);
+    min-height: 140px;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    object-fit: cover;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+.prof-modal-percurso-drop--has-preview .prof-modal-percurso-drop__remove {
+    align-self: flex-start;
+}
+
+.prof-modal-percurso-drop--has-preview .prof-modal-percurso-drop__noimg {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+    border-radius: 10px;
+}
+
+.prof-modal-percurso-drop__img {
+    max-width: 180px;
+    max-height: 90px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    object-fit: cover;
+}
+
+.prof-modal-percurso-drop__noimg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    color: #6b7280;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    font-weight: 600;
+}
+
+html[data-mp-theme="dark"] .prof-modal-percurso-drop__noimg {
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .prof-modal-percurso-drop--has-preview .prof-modal-percurso-drop__img {
+    border-color: #334155;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.prof-modal-percurso__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.prof-modal-percurso__count {
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    color: #6b7280;
+    background: #f3f4f6;
+    padding: 6px 10px;
+    border-radius: 999px;
+}
+
+.prof-modal-percurso__search {
+    position: relative;
+    margin-bottom: 12px;
+}
+
+.prof-modal-percurso__search i {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: #9ca3af;
+}
+
+.prof-modal-percurso__search .form-control {
+    padding-left: 36px;
+    border-radius: 12px;
+}
+
+.prof-modal-percurso__filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+    margin-bottom: 12px;
+}
+
+.prof-modal-percurso__dd-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: flex-start;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.prof-modal-percurso__dd-btn i {
+    color: #6b7280;
+    width: 18px;
+    display: inline-flex;
+    justify-content: center;
+}
+
+.prof-modal-percurso__dd-btn.dropdown-toggle::after {
+    margin-left: auto;
+    opacity: 0.7;
+}
+
+.prof-modal-percurso__dd-btn--active {
+    border-color: #fbbf24;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+}
+
+.prof-modal-percurso__dd-menu {
+    border-radius: 12px;
+    border: 1px solid #eef0f3;
+    padding: 6px;
+    min-width: 100%;
+}
+
+.prof-modal-percurso__dd-menu .dropdown-item {
+    border-radius: 10px;
+    padding: 10px 10px;
+    font-weight: 700;
+}
+
+.prof-modal-percurso__list {
+    border: 1px solid #eef0f3;
+    border-radius: 14px;
+    overflow: auto;
+    background: #fff;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.prof-modal-percurso__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 48px 12px 14px;
+    border-bottom: 1px solid #f3f4f6;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+.prof-modal-percurso__item:last-child {
+    border-bottom: none;
+}
+
+.prof-modal-percurso__check {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: #ffd700;
+}
+
+.prof-modal-percurso__item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.prof-modal-percurso__item-title {
+    font-weight: 800;
+    color: #111827;
+}
+
+.prof-modal-percurso__item-sub {
+    color: #6b7280;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+}
+
+.prof-modal-percurso__empty {
+    padding: 18px 14px;
+    color: #6b7280;
+    text-align: center;
+}
+
+.prof-modal-percurso__footer {
+    padding: 14px 18px;
+    border-top: 1px solid #eef0f3;
+    display: grid;
+    grid-template-columns: minmax(0, auto) 1fr minmax(0, auto);
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    background: #fff;
+    position: relative;
+    z-index: 3;
+}
+
+.prof-modal-percurso__footer-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.prof-modal-percurso__footer-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+}
+
+.prof-modal-percurso__footer-center--empty {
+    pointer-events: none;
+}
+
+/* Editar percurso (pÃ¡gina curso): duas colunas 50/50; botÃµes visÃ­veis em cada lado com a mesma largura */
+.prof-modal-percurso__footer--curso-edit {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.prof-modal-percurso__footer--curso-edit .prof-modal-percurso__footer-left,
+.prof-modal-percurso__footer--curso-edit .prof-modal-percurso__footer-right {
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.prof-modal-percurso__footer--curso-edit .prof-modal-percurso__footer-left {
+    justify-content: flex-start;
+}
+
+.prof-modal-percurso__footer--curso-edit .prof-modal-percurso__footer-right {
+    justify-content: flex-end;
+}
+
+.prof-modal-percurso__footer--curso-edit .prof-modal-percurso__footer-left > .prof-modal-percurso__footer-action:not(.d-none),
+.prof-modal-percurso__footer--curso-edit .prof-modal-percurso__footer-right > .prof-modal-percurso__footer-action:not(.d-none) {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100%;
+    justify-content: center;
+}
+
+.prof-modal-percurso__footer-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+/* Tamanho e alinhamento comuns a todos os botÃµes do rodapÃ© deste modal */
+.prof-modal-percurso__footer .btn.prof-modal-percurso__footer-action {
+    min-height: 2.75rem;
+    padding: 0.625rem 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.prof-modal-percurso__footer .btn.prof-modal-percurso__footer-action i {
+    font-size: 0.85em;
+    line-height: 1;
+}
+
+.prof-modal-percurso__btn-primary {
+    background: #ffd700;
+    border: 0;
+    color: #111827;
+    cursor: pointer;
+    transition: box-shadow 0.18s ease;
+}
+
+.prof-modal-percurso__btn-primary:hover {
+    background: #ffd700;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+}
+
+.prof-modal-percurso__btn-primary:focus-visible {
+    outline: 2px solid #ca8a04;
+    outline-offset: 3px;
+}
+
+.prof-modal-percurso__btn-primary:active {
+    background: #ffd700;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+html[data-mp-theme="dark"] .prof-modal-percurso__btn-primary:hover {
+    background: #ffd700;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+html[data-mp-theme="dark"] .prof-modal-percurso__btn-primary:active {
+    background: #ffd700;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
+}
+
+.prof-modal-percurso__btn-muted {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    color: #374151;
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.15s ease;
+}
+
+.prof-modal-percurso__btn-muted:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    transform: translateY(-1px);
+}
+
+.prof-modal-percurso__btn-muted:focus-visible {
+    outline: 2px solid #facc15;
+    outline-offset: 2px;
+}
+
+.prof-modal-percurso__btn-muted:active {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prof-modal-percurso__btn-muted,
+    .prof-modal-percurso__btn-primary {
+        transition: none;
+    }
+
+    .prof-modal-percurso__btn-muted:hover,
+    .prof-modal-percurso__btn-muted:active {
+        transform: none;
+    }
+}
+
+html[data-mp-theme="dark"] .prof-modal-percurso__btn-muted {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-mp-theme="dark"] .prof-modal-percurso__btn-muted:hover {
+    background: #334155;
+    border-color: #64748b;
+    color: #f8fafc;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+html[data-mp-theme="dark"] .prof-modal-percurso__btn-muted:active {
+    background: #475569;
+    border-color: #94a3b8;
+}
+
+/* Â«Eliminar percursoÂ»: estado normal = aspeto preenchido (antes sÃ³ no hover do outline-danger). */
+.prof-modal-percurso #percurso-btn-excluir.btn-outline-danger {
+    color: #fff;
+    background-color: var(--bs-danger, #dc3545);
+    border-color: var(--bs-danger, #dc3545);
+}
+
+.prof-modal-percurso #percurso-btn-excluir.btn-outline-danger:hover,
+.prof-modal-percurso #percurso-btn-excluir.btn-outline-danger:focus-visible {
+    color: #fff;
+    background-color: var(--bs-danger-hover, #bb2d3b);
+    border-color: var(--bs-danger-hover, #bb2d3b);
+}
+
+.prof-modal-percurso #percurso-btn-excluir.btn-outline-danger:active {
+    color: #fff;
+    background-color: var(--bs-danger-hover, #a52834);
+    border-color: var(--bs-danger-hover, #a52834);
+}
+
+html[data-mp-theme="dark"] .prof-modal-percurso #percurso-btn-excluir.btn-outline-danger {
+    color: #fff;
+    background-color: var(--bs-danger, #dc3545);
+    border-color: var(--bs-danger, #dc3545);
+}
+
+html[data-mp-theme="dark"] .prof-modal-percurso #percurso-btn-excluir.btn-outline-danger:hover,
+html[data-mp-theme="dark"] .prof-modal-percurso #percurso-btn-excluir.btn-outline-danger:focus-visible {
+    background-color: var(--bs-danger-hover, #bb2d3b);
+    border-color: var(--bs-danger-hover, #bb2d3b);
+}
+
+@media (max-width: 576px) {
+    .prof-modal-percurso__filters {
+        grid-template-columns: 1fr;
+    }
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__aside-inner {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 20px 16px 24px;
+    box-sizing: border-box;
+    min-height: 100%;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__aside-logo {
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__aside-logo .logo-img {
+    max-height: 48px;
+    width: auto;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: none;
+    background: #ffd700;
+    color: #111827;
+    font-size: calc(15px * var(--mp-font-scale, 1));
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__cta:hover {
+    filter: brightness(1.03);
+    color: #111827;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric {
+    background: #fff;
+    border: 1px solid #e8eaed;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+        "title icon"
+        "value value";
+    gap: 6px 10px;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__title {
+    grid-area: title;
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    color: #6b7280;
+    margin: 0;
+}
+
+/* O slot grid `icon` (canto superior direito) é agora ocupado pelo botão
+   `.stat-info-tip--metric` (ícone "i" amarelo clicável com popover). As
+   regras de posicionamento desse botão estão em assets/css/dash-a11y.css
+   (sob `.prof-minhas-atividades-metric .stat-info-tip--metric`). */
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__value {
+    grid-area: value;
+    font-size: calc(28px * var(--mp-font-scale, 1));
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.1;
+}
+
+/* Card "Aproveitamento" por disciplina: 3 colunas no header (titulo · badge ·
+   icone) em vez de 2, para padronizar a posicao do `.stat-info-tip--metric`
+   amarelo no canto superior direito — igual aos restantes cards (Total,
+   Engajamento). Antes, o slot `icon` estava ocupado pela `.disciplina-badge`
+   e o info-tip caia para `inline` cinza dentro do titulo, o que partia a
+   consistencia visual. Jun 2026 — afinacao apos comparacao visual com cards
+   irmaos da mesma faixa. */
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric--disc {
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas:
+        "title badge icon"
+        "value value value";
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric--disc .disciplina-badge {
+    grid-area: badge;
+    justify-self: end;
+    align-self: start;
+    font-size: calc(11px * var(--mp-font-scale, 1));
+}
+
+/* Variante de duas mÃ©tricas (Geral vs. Meus alunos) no card "Taxa de ConclusÃ£o"
+   â€” barras de progresso horizontais empilhadas. */
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric--dual {
+    grid-template-areas:
+        "title badge"
+        "bars bars";
+    row-gap: 12px;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bars {
+    grid-area: bars;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 2px;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-label {
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #6b7280;
+    line-height: 1.25;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+/* Ãcone "?" inline com o label que dispara o tooltip nativo (title=). MantÃ©m-se subtil
+ * para nÃ£o competir com o valor numÃ©rico â€” a presenÃ§a Ã© discreta, percepÃ§Ã£o via hover/foco. */
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-info {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #9ca3af;
+    font-size: calc(11px * var(--mp-font-scale, 1));
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-info > i {
+    font-size: inherit;
+    line-height: 1;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-info:hover,
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-info:focus-visible {
+    color: #4b5563;
+    outline: none;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-value {
+    font-size: calc(22px * var(--mp-font-scale, 1));
+    font-weight: 800;
+    color: #111827;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-track {
+    position: relative;
+    width: 100%;
+    height: 8px;
+    background: #f3f4f6;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: #d1d5db;
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+}
+
+/* Cores semÃ¢nticas para "Geral": vermelho (<30%), laranja (30-70%), verde (>=70%). */
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-fill.is-low { background: #ef4444; }
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-fill.is-mid { background: #f59e0b; }
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-fill.is-high { background: #10b981; }
+
+/* Linha "Meus alunos" usa o amarelo da marca quando hÃ¡ valor (mantÃ©m vermelho se <30%). */
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-row--mine .prof-minhas-atividades-metric__bar-fill {
+    background: #FFD300;
+}
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-row--mine .prof-minhas-atividades-metric__bar-fill.is-low {
+    background: #ef4444;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-empty {
+    margin: 6px 0 0;
+    font-size: calc(11px * var(--mp-font-scale, 1));
+    font-style: italic;
+    color: #9ca3af;
+    line-height: 1.35;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-fill {
+        transition: none;
+    }
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__empty-alert {
+    margin: 0 0 8px 0;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    color: #92400e;
+}
+
+/* /dash/atividades (professor) â€” cÃ©lula com vÃ¡rias disciplinas */
+.portal-professor.professor-percursos-page .prof-percurso-disciplinas-cell {
+    white-space: normal;
+    vertical-align: middle;
+}
+
+.portal-professor.professor-percursos-page .prof-percurso-disciplinas-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    max-width: min(360px, 100%);
+}
+
+/* Coluna Â«AtividadeÂ»: nÃ£o usar Bootstrap .text-dark â€” herda a cor da cÃ©lula (claro/escuro via respostas + dash-a11y). */
+.portal-professor.professor-percursos-page .prof-percurso-title-link {
+    color: inherit;
+}
+
+.portal-professor.professor-percursos-page .prof-percurso-title-link:hover {
+    color: inherit;
+    text-decoration: underline !important;
+}
+
+/* Percursos (/dash/percursos-aprendizagem) â€” skeleton sÃ³ na coluna main (aside visÃ­vel) */
+.portal-professor.professor-percursos-page .prof-minhas-atividades__main {
+    position: relative;
+}
+
+.portal-professor.professor-percursos-page .prof-minhas-atividades__main #percursos-main-skeleton.percursos-main-skel {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: #ffffff;
+    opacity: 1;
+    transition: opacity 0.48s cubic-bezier(0.33, 1, 0.68, 1);
+    will-change: opacity;
+    min-height: 100%;
+}
+
+.portal-professor.professor-percursos-page .prof-minhas-atividades__main #percursos-main-skeleton.percursos-main-skel.percursos-main-skel--exiting {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.portal-professor.professor-percursos-page .prof-minhas-atividades__main #percursos-main-skeleton.percursos-main-skel[hidden] {
+    display: none !important;
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__wrap {
+    width: 100%;
+    padding: clamp(24px, 3.5vh, 44px) clamp(18px, 2.5vw, 32px) 32px;
+    box-sizing: border-box;
+    display: grid;
+    gap: 22px;
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__header {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__header-text {
+    flex: 1;
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    flex-shrink: 0;
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__card {
+    background: #ffffff;
+    border: 1px solid #e8eaed;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 10px 24px -8px rgba(15, 23, 42, 0.08);
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: clamp(16px, 2.5vw, 22px) clamp(18px, 3vw, 28px);
+    border-bottom: 1px solid #eef0f3;
+    background: linear-gradient(to bottom, #fafafa 0%, #ffffff 100%);
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__tools {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__search {
+    width: min(260px, 36vw);
+    height: 40px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__rows {
+    display: grid;
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__row {
+    display: grid;
+    grid-template-columns: 2.2fr 1.1fr 1.2fr 0.8fr 0.9fr;
+    gap: 14px;
+    align-items: center;
+    padding: 14px clamp(18px, 3vw, 28px);
+    border-bottom: 1px solid #eef0f3;
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__row:last-child {
+    border-bottom: none;
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 4px;
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__pag-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.portal-professor.professor-percursos-page .percursos-main-skel__pag-num {
+    width: min(200px, 42vw);
+    height: 34px;
+    border-radius: 10px;
+}
+
+@media (max-width: 768px) {
+    .portal-professor.professor-percursos-page .percursos-main-skel__row {
+        grid-template-columns: 1.8fr 1fr 0.8fr;
+    }
+
+    .portal-professor.professor-percursos-page .percursos-main-skel__row .mp-dash-skel:nth-child(4),
+    .portal-professor.professor-percursos-page .percursos-main-skel__row .mp-dash-skel:nth-child(5) {
+        display: none;
+    }
+}
+
+html[data-mp-theme="dark"] .portal-professor.professor-percursos-page .prof-minhas-atividades__main #percursos-main-skeleton.percursos-main-skel {
+    background: #0f172a !important;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professor-percursos-page .percursos-main-skel__card {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professor-percursos-page .percursos-main-skel__card-top {
+    border-bottom-color: #334155;
+    background: linear-gradient(to bottom, #1e293b 0%, #0f172a 100%);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professor-percursos-page .percursos-main-skel__row {
+    border-bottom-color: #1e293b;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professor-percursos-page .prof-minhas-atividades__main #percursos-main-skeleton .mp-dash-skel {
+    background: linear-gradient(90deg, #334155 0%, #475569 42%, #334155 88%);
+    background-size: 220% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portal-professor.professor-percursos-page .prof-minhas-atividades__main #percursos-main-skeleton.percursos-main-skel {
+        transition: none;
+    }
+
+    .portal-professor.professor-percursos-page .prof-minhas-atividades__main #percursos-main-skeleton .mp-dash-skel {
+        animation: none;
+        background: #e5e7eb;
+    }
+
+    html[data-mp-theme="dark"] .portal-professor.professor-percursos-page .prof-minhas-atividades__main #percursos-main-skeleton .mp-dash-skel {
+        background: #334155;
+    }
+
+    .portal-professor.professor-percursos-page #prof-percursos-aside-metrics-skel.prof-percursos-aside-metrics-skel {
+        transition: none;
+    }
+
+    .portal-professor.professor-percursos-page #prof-percursos-aside-metrics-skel .mp-dash-skel {
+        animation: none;
+        background: #e5e7eb;
+    }
+
+    html[data-mp-theme="dark"] .portal-professor.professor-percursos-page #prof-percursos-aside-metrics-skel .mp-dash-skel {
+        background: #334155;
+    }
+
+    .portal-professor.professor-percursos-page #prof-percursos-aside-metrics.prof-percursos-aside-metrics--reveal.prof-percursos-aside-metrics--reveal-active {
+        transition: none;
+    }
+}
+
+/* Percursos â€” skeleton dos 3 cartÃµes de mÃ©tricas no aside */
+.portal-professor.professor-percursos-page .prof-percursos-aside-metrics-stack {
+    position: relative;
+    min-height: min(312px, 52vh);
+}
+
+/* Crossfade mÃ©tricas reais â†” skeleton (mesma curva/duraÃ§Ã£o que #percursos-main-skeleton) */
+.portal-professor.professor-percursos-page #prof-percursos-aside-metrics.prof-percursos-aside-metrics--reveal {
+    opacity: 0;
+}
+
+.portal-professor.professor-percursos-page #prof-percursos-aside-metrics.prof-percursos-aside-metrics--reveal.prof-percursos-aside-metrics--reveal-active {
+    opacity: 1;
+    transition: opacity 0.48s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.portal-professor.professor-percursos-page #prof-percursos-aside-metrics-skel.prof-percursos-aside-metrics-skel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    min-height: 100%;
+    background: #eef1f4;
+    opacity: 1;
+    transition: opacity 0.48s cubic-bezier(0.33, 1, 0.68, 1);
+    will-change: opacity;
+}
+
+.portal-professor.professor-percursos-page #prof-percursos-aside-metrics-skel.prof-percursos-aside-metrics-skel.prof-percursos-aside-metrics-skel--exiting {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel {
+    background: #fff;
+    border: 1px solid #e8eaed;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+        "title corner"
+        "value value";
+    gap: 6px 10px;
+    pointer-events: none;
+    box-sizing: border-box;
+}
+
+.portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel--disc {
+    grid-template-areas:
+        "title badge"
+        "value value";
+}
+
+.portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel__title {
+    grid-area: title;
+    height: 12px;
+    width: 72%;
+    max-width: 148px;
+    border-radius: 6px;
+    align-self: center;
+}
+
+.portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel__corner {
+    grid-area: corner;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    justify-self: end;
+    align-self: start;
+}
+
+.portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel--disc .prof-percursos-aside-metric-skel__badge {
+    grid-area: badge;
+    width: min(104px, 70%);
+    height: 22px;
+    justify-self: end;
+    align-self: start;
+}
+
+.portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel__value {
+    grid-area: value;
+    height: 28px;
+    width: 44%;
+    max-width: 80px;
+    border-radius: 8px;
+}
+
+/* Disc-skel: aproxima o layout dual (duas colunas de valor + separador), antes do fetch terminar. */
+.portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel--disc .prof-percursos-aside-metric-skel__value {
+    width: 100%;
+    max-width: none;
+    height: 38px;
+    background: transparent;
+    position: relative;
+    box-shadow: none;
+}
+
+.portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel--disc .prof-percursos-aside-metric-skel__value::before,
+.portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel--disc .prof-percursos-aside-metric-skel__value::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: calc(50% - 12px);
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #e5e7eb 0%, #f3f4f6 42%, #e5e7eb 88%);
+    background-size: 220% 100%;
+    animation: mp-dash-skel-shimmer 2.8s ease-in-out infinite;
+}
+
+.portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel--disc .prof-percursos-aside-metric-skel__value::before {
+    left: 0;
+}
+
+.portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel--disc .prof-percursos-aside-metric-skel__value::after {
+    right: 0;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel--disc .prof-percursos-aside-metric-skel__value::before,
+html[data-mp-theme="dark"] .portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel--disc .prof-percursos-aside-metric-skel__value::after {
+    background: linear-gradient(90deg, #334155 0%, #475569 42%, #334155 88%);
+    background-size: 220% 100%;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professor-percursos-page .prof-percursos-aside-metric-skel {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professor-percursos-page #prof-percursos-aside-metrics-skel.prof-percursos-aside-metrics-skel {
+    background: #0b1220;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professor-percursos-page #prof-percursos-aside-metrics-skel .mp-dash-skel {
+    background: linear-gradient(90deg, #334155 0%, #475569 42%, #334155 88%);
+    background-size: 220% 100%;
+}
+
+/* Minhas Atividades (/dash/minhas-atividades) â€” skeleton como Percursos; nÃ£o aplicar em professor-percursos-page */
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades__main {
+    position: relative;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades__main #minhas-atividades-main-skeleton.minhas-atividades-main-skel {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: #ffffff;
+    opacity: 1;
+    transition: opacity 0.48s cubic-bezier(0.33, 1, 0.68, 1);
+    will-change: opacity;
+    min-height: 100%;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades__main #minhas-atividades-main-skeleton.minhas-atividades-main-skel.minhas-atividades-main-skel--exiting {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades__main #minhas-atividades-main-skeleton.minhas-atividades-main-skel[hidden] {
+    display: none !important;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__wrap {
+    width: 100%;
+    padding: clamp(24px, 3.5vh, 44px) clamp(18px, 2.5vw, 32px) 32px;
+    box-sizing: border-box;
+    display: grid;
+    gap: 22px;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__header {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__header-text {
+    flex: 1;
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__card {
+    background: #ffffff;
+    border: 1px solid #e8eaed;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 10px 24px -8px rgba(15, 23, 42, 0.08);
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: clamp(16px, 2.5vw, 22px) clamp(18px, 3vw, 28px);
+    border-bottom: 1px solid #eef0f3;
+    background: linear-gradient(to bottom, #fafafa 0%, #ffffff 100%);
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__tools {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__search {
+    width: min(260px, 36vw);
+    height: 40px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__rows {
+    display: grid;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__row {
+    display: grid;
+    grid-template-columns: 2.2fr 1.1fr 1.2fr 0.8fr 0.9fr;
+    gap: 14px;
+    align-items: center;
+    padding: 14px clamp(18px, 3vw, 28px);
+    border-bottom: 1px solid #eef0f3;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__row:last-child {
+    border-bottom: none;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 4px;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__pag-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__pag-num {
+    width: min(200px, 42vw);
+    height: 34px;
+    border-radius: 10px;
+}
+
+@media (max-width: 768px) {
+    .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__row {
+        grid-template-columns: 1.8fr 1fr 0.8fr;
+    }
+
+    .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__row .mp-dash-skel:nth-child(4),
+    .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__row .mp-dash-skel:nth-child(5) {
+        display: none;
+    }
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades__main #minhas-atividades-main-skeleton.minhas-atividades-main-skel {
+    background: #0f172a !important;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__card {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__card-top {
+    border-bottom-color: #334155;
+    background: linear-gradient(to bottom, #1e293b 0%, #0f172a 100%);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .minhas-atividades-main-skel__row {
+    border-bottom-color: #1e293b;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades__main #minhas-atividades-main-skeleton .mp-dash-skel {
+    background: linear-gradient(90deg, #334155 0%, #475569 42%, #334155 88%);
+    background-size: 220% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades__main #minhas-atividades-main-skeleton.minhas-atividades-main-skel {
+        transition: none;
+    }
+
+    .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades__main #minhas-atividades-main-skeleton .mp-dash-skel {
+        animation: none;
+        background: #e5e7eb;
+    }
+
+    html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades__main #minhas-atividades-main-skeleton .mp-dash-skel {
+        background: #334155;
+    }
+
+    .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) #prof-minhas-atividades-aside-metrics-skel.prof-minhas-atividades-aside-metrics-skel {
+        transition: none;
+    }
+
+    .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) #prof-minhas-atividades-aside-metrics-skel .mp-dash-skel {
+        animation: none;
+        background: #e5e7eb;
+    }
+
+    html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) #prof-minhas-atividades-aside-metrics-skel .mp-dash-skel {
+        background: #334155;
+    }
+
+    .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) #prof-minhas-atividades-aside-metrics.prof-minhas-atividades-aside-metrics--reveal.prof-minhas-atividades-aside-metrics--reveal-active {
+        transition: none;
+    }
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades-aside-metrics-stack {
+    position: relative;
+    min-height: min(312px, 52vh);
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) #prof-minhas-atividades-aside-metrics.prof-minhas-atividades-aside-metrics--reveal {
+    opacity: 0;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) #prof-minhas-atividades-aside-metrics.prof-minhas-atividades-aside-metrics--reveal.prof-minhas-atividades-aside-metrics--reveal-active {
+    opacity: 1;
+    transition: opacity 0.48s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) #prof-minhas-atividades-aside-metrics-skel.prof-minhas-atividades-aside-metrics-skel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    min-height: 100%;
+    background: #eef1f4;
+    opacity: 1;
+    transition: opacity 0.48s cubic-bezier(0.33, 1, 0.68, 1);
+    will-change: opacity;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) #prof-minhas-atividades-aside-metrics-skel.prof-minhas-atividades-aside-metrics-skel.prof-minhas-atividades-aside-metrics-skel--exiting {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades-aside-metric-skel {
+    background: #fff;
+    border: 1px solid #e8eaed;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+        "title corner"
+        "value value";
+    gap: 6px 10px;
+    pointer-events: none;
+    box-sizing: border-box;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades-aside-metric-skel--disc {
+    grid-template-areas:
+        "title badge"
+        "value value";
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades-aside-metric-skel__title {
+    grid-area: title;
+    height: 12px;
+    width: 72%;
+    max-width: 148px;
+    border-radius: 6px;
+    align-self: center;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades-aside-metric-skel__corner {
+    grid-area: corner;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    justify-self: end;
+    align-self: start;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades-aside-metric-skel--disc .prof-minhas-atividades-aside-metric-skel__badge {
+    grid-area: badge;
+    width: min(104px, 70%);
+    height: 22px;
+    justify-self: end;
+    align-self: start;
+}
+
+.portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades-aside-metric-skel__value {
+    grid-area: value;
+    height: 28px;
+    width: 44%;
+    max-width: 80px;
+    border-radius: 8px;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) .prof-minhas-atividades-aside-metric-skel {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) #prof-minhas-atividades-aside-metrics-skel.prof-minhas-atividades-aside-metrics-skel {
+    background: #0b1220;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page:not(.professor-percursos-page) #prof-minhas-atividades-aside-metrics-skel .mp-dash-skel {
+    background: linear-gradient(90deg, #334155 0%, #475569 42%, #334155 88%);
+    background-size: 220% 100%;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-atividade-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    font-weight: 400;
+    border: 0;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-atividade-status--ok {
+    background: #dbeafe;
+    color: #1e40af;
+    border-color: rgba(59, 130, 246, 0.25);
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-atividade-status--ok-alt {
+    background: #dcfce7;
+    color: #166534;
+    border-color: rgba(34, 197, 94, 0.25);
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-atividade-status--rascunho {
+    background: #F5F5F5;
+    color: #111827;
+    border: 0;
+}
+
+/* Â«DisponÃ­velÂ» etc.: cores variÃ¡veis por disciplina (inline em professor-minhas-atividades.html.twig) */
+.portal-professor.professores-minhas-atividades-page .prof-atividade-status--discipline-tint {
+    border-style: solid;
+    border-width: 1px;
+}
+
+/* Coluna Â«AtividadeÂ»: sem .text-dark â€” herda cor da cÃ©lula (claro/escuro via respostas + dash-a11y). */
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-title-link {
+    color: inherit;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-title-link:hover {
+    color: inherit;
+    text-decoration: underline !important;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-meus-alunos-table .btn-editar-atividade {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #f3f4f6;
+    color: #374151;
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.portal-professor.professores-minhas-atividades-page .prof-meus-alunos-table .btn-editar-atividade:hover {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+@media (max-width: 991px) {
+    .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__page {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__main {
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+        min-height: 0;
+        height: auto;
+    }
+
+    .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__aside {
+        min-height: 0;
+        height: auto;
+    }
+
+    .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-layout {
+        padding: clamp(16px, 4vw, 24px) var(--layout-gutter, 33px) clamp(20px, 5vw, 32px);
+    }
+}
+
+/* Tema escuro (aplica tambÃ©m a /dash/percursos-aprendizagem pois reutiliza o layout) */
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .main-miolo {
+    background-color: #0b1220;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__main {
+    background: #0f172a;
+    border-right-color: #334155;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__aside {
+    background: #0b1220;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__title {
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__value {
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-label {
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-value {
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-track {
+    background: #334155;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-fill {
+    background: #475569;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-empty {
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-info {
+    color: #64748b;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-info:hover,
+html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades-metric__bar-info:focus-visible {
+    color: #cbd5e1;
+}
+
+@media (max-width: 991px) {
+    html[data-mp-theme="dark"] .portal-professor.professores-minhas-atividades-page .prof-minhas-atividades__main {
+        border-bottom-color: #334155;
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* PÃ¡gina curso (professor): skeleton sÃ³ no miolo â€” aside direito visÃ­vel      */
+/* -------------------------------------------------------------------------- */
+
+.portal-professor.curso-professor-page .regras-main-layout {
+    position: relative;
+}
+
+.portal-professor.curso-professor-page .regras-main-layout #curso-page-skeleton.curso-page-skel {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: #f3f4f6;
+    opacity: 1;
+    transition: opacity 0.42s cubic-bezier(0.33, 1, 0.68, 1);
+    will-change: opacity;
+    overflow: hidden;
+}
+
+.portal-professor.curso-professor-page .regras-main-layout #curso-page-skeleton.curso-page-skel.curso-page-skel--exiting {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.portal-professor.curso-professor-page .regras-main-layout #curso-page-skeleton.curso-page-skel[hidden] {
+    display: none !important;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__wrap {
+    width: 100%;
+    height: 100%;
+    min-height: min(100vh, 720px);
+    padding: 20px 20px 24px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: auto;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__back {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__header-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__progress {
+    display: grid;
+    gap: 8px;
+    max-width: 520px;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__progress-track {
+    display: block;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__split {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(240px, 38%) minmax(0, 1fr);
+    gap: 0;
+    border: 1px solid #e8eaed;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__col--list {
+    border-right: 1px solid #e5e7eb;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: #fafafa;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__activity-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 8px;
+    border-bottom: 1px solid #eef0f3;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__activity-row:last-child {
+    border-bottom: none;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__act-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__act-body {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__col--detail {
+    padding: 18px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__detail-top {
+    display: grid;
+    gap: 10px;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__banner {
+    display: block;
+    width: 100%;
+    height: min(200px, 22vh);
+    min-height: 120px;
+    border-radius: 14px;
+}
+
+.portal-professor.curso-professor-page .curso-page-skel__cta {
+    width: min(100%, 280px);
+    height: 48px;
+    border-radius: 12px;
+    margin-top: 4px;
+}
+
+@media (max-width: 991px) {
+    .portal-professor.curso-professor-page .curso-page-skel__split {
+        grid-template-columns: 1fr;
+    }
+
+    .portal-professor.curso-professor-page .curso-page-skel__col--list {
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+        max-height: 220px;
+        overflow: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portal-professor.curso-professor-page .regras-main-layout #curso-page-skeleton.curso-page-skel {
+        transition: none;
+    }
+
+    .portal-professor.curso-professor-page .regras-main-layout #curso-page-skeleton .mp-dash-skel {
+        animation: none;
+        background: #e5e7eb;
+    }
+}
+
+html[data-mp-theme="dark"] .portal-professor.curso-professor-page .regras-main-layout #curso-page-skeleton.curso-page-skel {
+    background: #1e293b !important;
+}
+
+html[data-mp-theme="dark"] .portal-professor.curso-professor-page .curso-page-skel__split {
+    border-color: #334155;
+    background: #0f172a;
+}
+
+html[data-mp-theme="dark"] .portal-professor.curso-professor-page .curso-page-skel__col--list {
+    background: #1e293b;
+    border-right-color: #334155;
+}
+
+html[data-mp-theme="dark"] .portal-professor.curso-professor-page .curso-page-skel__activity-row {
+    border-bottom-color: #334155;
+}
+
+/* ============================================================
+   Olho de pre-visualizacao + Modal de pre-visualizacao
+   ----------------------------------------------------------------
+   MOVIDO para `assets/css/atividade-preview.css` (componente
+   reutilizavel `window.MpAtividadePreview`). Inclui o link no
+   template alem deste CSS:
+       <link rel="stylesheet" href="/assets/css/atividade-preview.css">
+   ============================================================ */

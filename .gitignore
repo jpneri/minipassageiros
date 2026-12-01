@@ -1,0 +1,29 @@
+# Segredos
+.env
+.env.*
+!.env.example
+api/.env
+api/.env.*
+!api/.env.example
+
+# Dependências
+/vendor/
+/api/vendor/
+
+# Logs e storage
+storage/logs/*
+!storage/logs/.gitkeep
+api/storage/logs/*
+!api/storage/logs/.gitkeep
+storage/uploads/*
+!storage/uploads/.gitkeep
+api/storage/uploads/*
+!api/storage/uploads/.gitkeep
+
+# Dados locais e artefatos
+json/*.json
+*.log
+*.backup
+*.bak
+*.sql.gz
+.DS_Store

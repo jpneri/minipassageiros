@@ -1,0 +1,483 @@
+/**
+ * Opções imagem em MC/CM — Aprender + Revisão.
+ * Cartão alto (4:3), imagem a preencher sem margens (cover, alinhada ao topo) + vinheta na base.
+ */
+
+/* —— Múltipla escolha / seleção múltipla —— */
+.revisar-page-3-answer-btn--image,
+.page-3-answer-btn--image,
+.aprender-revisao-surface .revisar-page-3-answer-btn--image,
+.aprender-revisao-surface .page-3-answer-btn--image {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    min-height: 132px;
+    aspect-ratio: 4 / 3;
+    align-items: stretch;
+    justify-content: stretch;
+    background-color: #f5f5f5;
+}
+
+.revisar-page-3-answer-btn--image .revisar-page-3-answer-row,
+.page-3-answer-btn--image .page-3-answer-row,
+.page-3-answer-btn--image .revisar-page-3-answer-row,
+.aprender-revisao-surface .revisar-page-3-answer-btn--image .revisar-page-3-answer-row,
+.aprender-revisao-surface .page-3-answer-btn--image .page-3-answer-row {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    flex: 1 1 auto;
+}
+
+.revisar-page-3-answer-btn--image .revisar-page-3-answer-img-wrap,
+.page-3-answer-btn--image .page-3-answer-img-wrap,
+.page-3-answer-btn--image .revisar-page-3-answer-img-wrap,
+.aprender-revisao-surface .revisar-page-3-answer-btn--image .revisar-page-3-answer-img-wrap,
+.aprender-revisao-surface .page-3-answer-btn--image .page-3-answer-img-wrap {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.revisar-page-3-answer-btn--image .revisar-page-3-answer-img,
+.page-3-answer-btn--image .page-3-answer-img,
+.aprender-revisao-surface .revisar-page-3-answer-btn--image .revisar-page-3-answer-img,
+.aprender-revisao-surface .page-3-answer-btn--image .page-3-answer-img {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 0;
+    display: block;
+}
+
+/* Vinheta leve na base (contraste da letra) */
+.revisar-page-3-answer-btn--image .revisar-page-3-answer-img-wrap::after,
+.page-3-answer-btn--image .page-3-answer-img-wrap::after,
+.page-3-answer-btn--image .revisar-page-3-answer-img-wrap::after,
+.aprender-revisao-surface .revisar-page-3-answer-btn--image .revisar-page-3-answer-img-wrap::after,
+.aprender-revisao-surface .page-3-answer-btn--image .page-3-answer-img-wrap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 42%;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.12) 70%, transparent 100%);
+}
+
+.revisar-page-3-answer-btn--image:hover .revisar-page-3-answer-img-wrap::after,
+.page-3-answer-btn--image:hover .page-3-answer-img-wrap::after,
+.aprender-revisao-surface .revisar-page-3-answer-btn--image:hover .revisar-page-3-answer-img-wrap::after,
+.aprender-revisao-surface .page-3-answer-btn--image:hover .page-3-answer-img-wrap::after {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.16) 72%, transparent 100%);
+}
+
+.revisar-page-3-answer-img-meta,
+.page-3-answer-img-meta,
+.aprender-revisao-surface .revisar-page-3-answer-img-meta,
+.aprender-revisao-surface .page-3-answer-img-meta {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 10px 12px;
+    pointer-events: none;
+}
+
+.revisar-page-3-answer-btn--image .revisar-page-3-answer-letter,
+.page-3-answer-btn--image .page-3-answer-letter,
+.aprender-revisao-surface .revisar-page-3-answer-btn--image .revisar-page-3-answer-letter,
+.aprender-revisao-surface .page-3-answer-btn--image .page-3-answer-letter {
+    position: static;
+    flex-shrink: 0;
+    min-width: auto;
+    color: #fff;
+    font-weight: 800;
+    font-size: calc(15px * var(--mp-font-scale, 1));
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.9),
+        0 0 14px rgba(0, 0, 0, 0.55);
+}
+
+/* Selecionado: borda amarela + véu amarelo suave por cima da imagem */
+.revisar-page-3-answer-btn--image.selected,
+.page-3-answer-btn--image.selected,
+.aprender-revisao-surface .revisar-page-3-answer-btn--image.selected,
+.aprender-revisao-surface .page-3-answer-btn--image.selected {
+    background-color: #ffd3001a;
+    border: 2px solid #ffd700;
+}
+
+.revisar-page-3-answer-btn--image.selected .revisar-page-3-answer-img-wrap::before,
+.page-3-answer-btn--image.selected .page-3-answer-img-wrap::before,
+.page-3-answer-btn--image.selected .revisar-page-3-answer-img-wrap::before,
+.aprender-revisao-surface .revisar-page-3-answer-btn--image.selected .revisar-page-3-answer-img-wrap::before,
+.aprender-revisao-surface .page-3-answer-btn--image.selected .page-3-answer-img-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: rgba(255, 211, 0, 0.32);
+}
+
+/* Botão ampliar (canto superior direito) */
+.mp-mc-opt-expand {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #1a1a1a;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.mp-mc-opt-expand:hover,
+.mp-mc-opt-expand:focus-visible {
+    background: #fff;
+    transform: scale(1.04);
+    outline: 2px solid #ffd300;
+    outline-offset: 1px;
+}
+
+.mp-mc-opt-expand__icon {
+    display: block;
+}
+
+/* Mini descrição sobre a vinheta (dentro do cartão) */
+.revisar-page-3-answer-btn--image-caption .revisar-page-3-answer-img-wrap::after,
+.page-3-answer-btn--image-caption .page-3-answer-img-wrap::after,
+.page-3-answer-btn--image-caption .revisar-page-3-answer-img-wrap::after,
+.aprender-revisao-surface .revisar-page-3-answer-btn--image-caption .revisar-page-3-answer-img-wrap::after,
+.aprender-revisao-surface .page-3-answer-btn--image-caption .page-3-answer-img-wrap::after {
+    height: 56%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.42) 55%, transparent 100%);
+}
+
+.revisar-page-3-answer-btn--image-caption:hover .revisar-page-3-answer-img-wrap::after,
+.page-3-answer-btn--image-caption:hover .page-3-answer-img-wrap::after,
+.aprender-revisao-surface .revisar-page-3-answer-btn--image-caption:hover .revisar-page-3-answer-img-wrap::after,
+.aprender-revisao-surface .page-3-answer-btn--image-caption:hover .page-3-answer-img-wrap::after {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.48) 58%, transparent 100%);
+}
+
+.revisar-page-3-answer-img-caption,
+.page-3-answer-img-caption,
+.aprender-revisao-surface .revisar-page-3-answer-img-caption,
+.aprender-revisao-surface .page-3-answer-img-caption {
+    flex: 1;
+    min-width: 0;
+    color: #fff;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+    text-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.9),
+        0 0 10px rgba(0, 0, 0, 0.5);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+/* Lightbox imagem inteira */
+body.mp-mc-img-lightbox-open {
+    overflow: hidden;
+}
+
+.mp-mc-img-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.mp-mc-img-lightbox[hidden] {
+    display: none !important;
+}
+
+.mp-mc-img-lightbox__backdrop {
+    position: absolute;
+    inset: 0;
+    border: none;
+    padding: 0;
+    margin: 0;
+    background: rgba(0, 0, 0, 0.82);
+    cursor: pointer;
+}
+
+.mp-mc-img-lightbox__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #1a1a1a;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.mp-mc-img-lightbox__close:hover,
+.mp-mc-img-lightbox__close:focus-visible {
+    background: #fff;
+    outline: 2px solid #ffd300;
+    outline-offset: 2px;
+}
+
+.mp-mc-img-lightbox__stage {
+    position: relative;
+    z-index: 1;
+    max-width: min(96vw, 1100px);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.mp-mc-img-lightbox__img {
+    display: block;
+    max-width: 100%;
+    max-height: min(78vh, 900px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    background: #f5f5f5;
+}
+
+.mp-mc-img-lightbox__caption {
+    margin: 0;
+    max-width: min(96vw, 1100px);
+    color: #fff;
+    font-size: calc(15px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.mp-mc-img-lightbox__caption[hidden] {
+    display: none !important;
+}
+
+/* —— Correlacionar colunas (jogo + revisão) —— */
+.page-7-answer-btn-multi.page-7-answer-btn-multi--image,
+.page-7-answer-btn-multi.page-7-answer-btn-multi--image[data-column="left"],
+.page-7-answer-btn-multi.page-7-answer-btn-multi--image[data-column="right"],
+.revisar-page-7-answer-btn-vertical--image,
+.revisar-page-7-list-item--image {
+    position: relative;
+    padding: 0;
+    overflow: visible;
+    min-height: 0;
+    white-space: normal;
+    text-overflow: unset;
+    display: block;
+    align-items: stretch;
+    justify-content: stretch;
+    aspect-ratio: 4 / 3;
+    background-color: #f5f5f5;
+}
+
+.page-7-answer-btn-multi--image .page-7-answer-img-wrap,
+.revisar-page-7-answer-btn-vertical--image .page-7-answer-img-wrap,
+.revisar-page-7-list-item--image .page-7-answer-img-wrap,
+.revisar-page-7-answer-btn-vertical--image .revisar-page-7-answer-img-wrap,
+.revisar-page-7-list-item--image .revisar-page-7-answer-img-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+/* Bolinha de ligação: por cima da imagem (não cortada pelo overflow do cartão) */
+.page-7-answer-btn-multi.page-7-answer-btn-multi--image::before {
+    z-index: 6;
+}
+
+.page-7-answer-btn-multi--image .page-7-answer-img,
+.page-7-answer-btn-multi--image .revisar-page-7-answer-img,
+.revisar-page-7-answer-btn-vertical--image .page-7-answer-img,
+.revisar-page-7-answer-btn-vertical--image .revisar-page-7-answer-img,
+.revisar-page-7-list-item--image .page-7-answer-img,
+.revisar-page-7-list-item--image .revisar-page-7-answer-img {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+.page-7-answer-btn-multi--image .page-7-answer-img-wrap::after,
+.revisar-page-7-answer-btn-vertical--image .page-7-answer-img-wrap::after,
+.revisar-page-7-answer-btn-vertical--image .revisar-page-7-answer-img-wrap::after,
+.revisar-page-7-list-item--image .page-7-answer-img-wrap::after,
+.revisar-page-7-list-item--image .revisar-page-7-answer-img-wrap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 38%;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.12) 70%, transparent 100%);
+}
+
+.page-7-answer-btn-multi--image-caption .page-7-answer-img-wrap::after,
+.page-7-answer-btn-multi--image-caption .revisar-page-7-answer-img-wrap::after,
+.revisar-page-7-answer-btn-vertical--image-caption .page-7-answer-img-wrap::after,
+.revisar-page-7-answer-btn-vertical--image-caption .revisar-page-7-answer-img-wrap::after {
+    height: 56%;
+    background: linear-gradient(to top, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 27%) 55%, #00000000 100%);
+}
+
+.page-7-answer-btn-multi--image .page-7-answer-img-meta,
+.revisar-page-7-answer-btn-vertical--image .page-7-answer-img-meta,
+.revisar-page-7-answer-btn-vertical--image .revisar-page-7-answer-img-meta,
+.revisar-page-7-list-item--image .page-7-answer-img-meta,
+.revisar-page-7-list-item--image .revisar-page-7-answer-img-meta {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    padding: 8px 36px 8px 10px;
+    pointer-events: none;
+}
+
+.page-7-answer-btn-multi--image .page-7-answer-img-caption,
+.revisar-page-7-answer-btn-vertical--image .page-7-answer-img-caption,
+.revisar-page-7-answer-btn-vertical--image .revisar-page-7-answer-img-caption,
+.revisar-page-7-list-item--image .page-7-answer-img-caption,
+.revisar-page-7-list-item--image .revisar-page-7-answer-img-caption {
+    flex: 1;
+    min-width: 0;
+    color: #fff;
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+    /* text-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.9),
+        0 0 10px rgba(0, 0, 0, 0.5); */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.page-7-answer-btn-multi--image.selected .page-7-answer-img-wrap::before,
+.revisar-page-7-answer-btn-vertical--image.revisar-page-7-answer-correct .page-7-answer-img-wrap::before,
+.revisar-page-7-answer-btn-vertical--image.revisar-page-7-answer-incorrect .page-7-answer-img-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: rgba(255, 211, 0, 0.32);
+}
+
+.revisar-page-7-answer-btn-vertical--image::after {
+    display: none;
+}
+
+/* Correção / revisão CM — sem ampliar nem legenda sobre a imagem */
+.revisar-page-7-matching-container .mp-mc-opt-expand,
+.mp-aprender-column-match-review-wrap .mp-mc-opt-expand,
+.aprender-revisao-surface .revisar-page-7-matching-container .mp-mc-opt-expand {
+    display: none !important;
+    pointer-events: none;
+}
+
+.revisar-page-7-matching-container .page-7-answer-img-meta,
+.revisar-page-7-matching-container .revisar-page-7-answer-img-meta,
+.revisar-page-7-matching-container .page-7-answer-img-caption,
+.revisar-page-7-matching-container .revisar-page-7-answer-img-caption,
+.mp-aprender-column-match-review-wrap .page-7-answer-img-meta,
+.mp-aprender-column-match-review-wrap .revisar-page-7-answer-img-meta,
+.mp-aprender-column-match-review-wrap .page-7-answer-img-caption,
+.mp-aprender-column-match-review-wrap .revisar-page-7-answer-img-caption,
+.aprender-revisao-surface .revisar-page-7-matching-container .page-7-answer-img-meta,
+.aprender-revisao-surface .revisar-page-7-matching-container .revisar-page-7-answer-img-meta,
+.aprender-revisao-surface .revisar-page-7-matching-container .page-7-answer-img-caption,
+.aprender-revisao-surface .revisar-page-7-matching-container .revisar-page-7-answer-img-caption {
+    display: none !important;
+}
+
+.revisar-page-7-matching-container .revisar-page-7-answer-btn-vertical--image .page-7-answer-img-wrap::after,
+.revisar-page-7-matching-container .revisar-page-7-answer-btn-vertical--image .revisar-page-7-answer-img-wrap::after,
+.revisar-page-7-matching-container .revisar-page-7-list-item--image .page-7-answer-img-wrap::after,
+.revisar-page-7-matching-container .revisar-page-7-list-item--image .revisar-page-7-answer-img-wrap::after,
+.mp-aprender-column-match-review-wrap .revisar-page-7-answer-btn-vertical--image .page-7-answer-img-wrap::after,
+.mp-aprender-column-match-review-wrap .revisar-page-7-answer-btn-vertical--image .revisar-page-7-answer-img-wrap::after,
+.mp-aprender-column-match-review-wrap .revisar-page-7-list-item--image .page-7-answer-img-wrap::after,
+.mp-aprender-column-match-review-wrap .revisar-page-7-list-item--image .revisar-page-7-answer-img-wrap::after,
+.aprender-revisao-surface .revisar-page-7-matching-container .revisar-page-7-answer-btn-vertical--image .page-7-answer-img-wrap::after,
+.aprender-revisao-surface .revisar-page-7-matching-container .revisar-page-7-answer-btn-vertical--image .revisar-page-7-answer-img-wrap::after,
+.aprender-revisao-surface .revisar-page-7-matching-container .revisar-page-7-list-item--image .page-7-answer-img-wrap::after,
+.aprender-revisao-surface .revisar-page-7-matching-container .revisar-page-7-list-item--image .revisar-page-7-answer-img-wrap::after {
+    display: none;
+}

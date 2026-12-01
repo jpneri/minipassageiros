@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Mini Passageiros</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/dash-skeleton.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    {% include '_mp_ca_dialog_assets.html.twig' %}
+    <noscript><style>#atividades-dash-page-skeleton{display:none!important}</style></noscript>
+    <style>
+        /* Estilos do botão expansível */
+        .btn-lista {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background-color: #f5f5f5;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-size: 15px;
+            color: #333;
+            width: 48px;
+            height: 48px;
+            overflow: hidden;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .btn-lista .icon-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 19px;
+            position: relative;
+            flex-shrink: 0;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .btn-lista .icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .icon-heart {
+            width: 20px;
+            height: 19px;
+            opacity: 1;
+        }
+
+        .icon-checkmark {
+            width: 14px;
+            height: 16px;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+
+        .btn-lista .icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .btn-lista:hover {
+                background-color: var(--lista-btn-color, #10b981);
+                transition: all 0.3s ease;
+            }
+
+            .btn-lista:hover .icon-heart svg path {
+                stroke: white;
+                fill: white;
+                transition: stroke 0.3s ease, fill 0.3s ease;
+            }
+
+            .btn-lista.ativo:hover {
+                background-color: var(--lista-btn-color, #10b981);
+            }
+
+            .btn-lista.ativo:hover .icon-heart svg path {
+                stroke: transparent;
+                fill: transparent;
+            }
+        }
+
+        .btn-lista .icon-heart svg path {
+            stroke: #9CA3AF;
+            fill: transparent;
+            transition: stroke 0.3s ease, fill 0.3s ease;
+        }
+
+        .btn-lista .texto {
+            opacity: 0;
+            width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-weight: 500;
+            margin-left: 0;
+            font-size: 15px;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-lista.ativo {
+            background-color: var(--lista-btn-color, #10b981);
+            color: white;
+            width: 168px;
+            justify-content: flex-start;
+            padding: 12px 18px;
+            gap: 14px;
+        }
+
+        .btn-lista.ativo .icon-heart {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+
+        .btn-lista.ativo .icon-checkmark {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .btn-lista.ativo .texto {
+            opacity: 1;
+            width: auto;
+            margin-left: 0;
+        }
+
+        .btn-lista.ativo .icon-container {
+            width: 14px;
+        }
+    </style>
+</head>
+
+<body class="atividades-page">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <!-- Main Content Wrapper -->
+            <div class="main-content-wrapper">
+                <!-- Main Content (Sidebar de Filtros) -->
+                <div class="main-content" style="position: fixed; top: 0; left: 70px; height: 100vh; overflow-y: auto; z-index: 40;">
+                    <!-- Header -->
+                    <header class="main-header">
+                        <div class="header-logo">
+                            <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                        </div>
+                    </header>
+
+                    <!-- Content Area -->
+                    <div class="content-wrapper" id="painel-filtros-atividades">
+                        <h2 class="section-title">Pesquisar</h2>
+
+                        <!-- Search Input -->
+                        <div class="search-container">
+                            <div class="input-wrapper">
+                                <i class="fas fa-search search-icon"></i>
+                                <input type="text" class="search-input" id="filtro-lateral-atividades" placeholder="Pesquisar..." autocomplete="off">
+                            </div>
+                        </div>
+
+                        <!-- Active Filters -->
+                        <div class="filters-active" id="active-filters">
+                            <!-- Tags serão adicionadas dinamicamente via JavaScript -->
+                        </div>
+
+                        <!-- Refine Section -->
+                        <h2 class="section-title">Refinar</h2>
+
+                        <div class="refine-options">
+                            <!-- Professor(a) -->
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="professor">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="14" viewBox="0 0 18 14" fill="none">
+                                        <path d="M4.5 1.75C4.5 0.784766 5.30719 0 6.3 0H16.2C17.1928 0 18 0.784766 18 1.75V9.625C18 10.5902 17.1928 11.375 16.2 11.375H9.4725C9.14062 10.6777 8.63156 10.0762 7.99875 9.625H10.8V8.75C10.8 8.26602 11.2022 7.875 11.7 7.875H13.5C13.9978 7.875 14.4 8.26602 14.4 8.75V9.625H16.2V1.75H6.3V3.09258C5.77125 2.79453 5.15531 2.625 4.5 2.625V1.75ZM4.5 3.5C4.85457 3.5 5.20567 3.5679 5.53325 3.69982C5.86083 3.83174 6.15847 4.02509 6.40919 4.26884C6.65991 4.5126 6.85879 4.80198 6.99448 5.12046C7.13016 5.43894 7.2 5.78028 7.2 6.125C7.2 6.46972 7.13016 6.81106 6.99448 7.12954C6.85879 7.44802 6.65991 7.7374 6.40919 7.98116C6.15847 8.22491 5.86083 8.41827 5.53325 8.55018C5.20567 8.6821 4.85457 8.75 4.5 8.75C4.14543 8.75 3.79433 8.6821 3.46675 8.55018C3.13918 8.41827 2.84153 8.22491 2.59081 7.98116C2.34009 7.7374 2.14121 7.44802 2.00553 7.12954C1.86984 6.81106 1.8 6.46972 1.8 6.125C1.8 5.78028 1.86984 5.43894 2.00553 5.12046C2.14121 4.80198 2.34009 4.5126 2.59081 4.26884C2.84153 4.02509 3.13918 3.83174 3.46675 3.69982C3.79433 3.5679 4.14543 3.5 4.5 3.5ZM3.74906 9.625H5.24813C7.32094 9.625 9 11.2574 9 13.2699C9 13.6719 8.66531 14 8.24906 14H0.750938C0.334688 14 0 13.6746 0 13.2699C0 11.2574 1.67906 9.625 3.74906 9.625Z" fill="#6B7280"/>
+                                    </svg>
+                                    <span>Professor(a)</span>
+                                </div>
+                                <div class="refine-dropdown" style="display: none;">
+                                    <label class="filter-option">
+                                        <input type="radio" name="professor" value="meus" class="filter-radio">
+                                        <span>Meus professores</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="radio" name="professor" value="todos" class="filter-radio" checked>
+                                        <span>Todos</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Ano -->
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="ano">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M22 9L12 5L2 9L12 13L22 9ZM22 9V15M6 10.6V16C6 16.7956 6.63214 17.5587 7.75736 18.1213C8.88258 18.6839 10.4087 19 12 19C13.5913 19 15.1174 18.6839 16.2426 18.1213C17.3679 17.5587 18 16.7956 18 16V10.6" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Ano</span>
+                                </div>
+                                <div class="refine-dropdown" style="display: none;">
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="5º Ano" class="filter-checkbox" data-category="ano">
+                                        <span>5º Ano</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="6º Ano" class="filter-checkbox" data-category="ano">
+                                        <span>6º Ano</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="9º Ano" class="filter-checkbox" data-category="ano">
+                                        <span>9º Ano</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Tema -->
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="tema">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M6.5 7.5C6.5 7.76522 6.60536 8.01957 6.79289 8.20711C6.98043 8.39464 7.23478 8.5 7.5 8.5C7.76522 8.5 8.01957 8.39464 8.20711 8.20711C8.39464 8.01957 8.5 7.76522 8.5 7.5C8.5 7.23478 8.39464 6.98043 8.20711 6.79289C8.01957 6.60536 7.76522 6.5 7.5 6.5C7.23478 6.5 6.98043 6.60536 6.79289 6.79289C6.60536 6.98043 6.5 7.23478 6.5 7.5Z" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M3 6V11.172C3.00011 11.7024 3.2109 12.211 3.586 12.586L11.296 20.296C11.748 20.7479 12.3609 21.0017 13 21.0017C13.6391 21.0017 14.252 20.7479 14.704 20.296L20.296 14.704C20.7479 14.252 21.0017 13.6391 21.0017 13C21.0017 12.3609 20.7479 11.748 20.296 11.296L12.586 3.586C12.211 3.2109 11.7024 3.00011 11.172 3H6C5.20435 3 4.44129 3.31607 3.87868 3.87868C3.31607 4.44129 3 5.20435 3 6Z" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Tema</span>
+                                </div>
+                                <div class="refine-dropdown" style="display: none;">
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Transporte Público" class="filter-checkbox" data-category="tema">
+                                        <span>Transporte Público</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Sustentabilidade" class="filter-checkbox" data-category="tema">
+                                        <span>Sustentabilidade</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Cidadania" class="filter-checkbox" data-category="tema">
+                                        <span>Cidadania</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Futuro e Inovação" class="filter-checkbox" data-category="tema">
+                                        <span>Futuro e Inovação</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Disciplina -->
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="disciplina">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M5 18C5 18.5304 5.21071 19.0391 5.58579 19.4142C5.96086 19.7893 6.46957 20 7 20H19V4H7C6.46957 4 5.96086 4.21071 5.58579 4.58579C5.21071 4.96086 5 5.46957 5 6V18ZM5 18C5 17.4696 5.21071 16.9609 5.58579 16.5858C5.96086 16.2107 6.46957 16 7 16H19M9 8H15" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Disciplina</span>
+                                </div>
+                                <div class="refine-dropdown" style="display: none;">
+                                    {% for disciplina in disciplinas|default([]) %}
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="{{ disciplina.nome|default(disciplina.name)|e('html_attr') }}" class="filter-checkbox" data-category="disciplina">
+                                        <span>{{ disciplina.nome|default(disciplina.name)|e }}</span>
+                                    </label>
+                                    {% else %}
+                                    <span class="text-muted small">Nenhuma disciplina disponível</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-clear" id="btn-limpar-filtros-atividades">Limpar Filtros</button>
+                            <button type="button" class="btn btn-apply" id="btn-aplicar-filtros-atividades">Aplicar Filtros</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Miolo (Área Principal) — skeleton só cobre este miolo, não a sidebar nem o painel de filtros -->
+                <div class="main-miolo">
+                    <div id="atividades-dash-page-skeleton" class="atividades-dash-page-skel" aria-busy="true" aria-label="A carregar As Minhas Atividades">
+                        <div class="atividades-dash-page-skel__wrap" aria-hidden="true">
+                            <div class="atividades-dash-page-skel__header">
+                                <div class="atividades-dash-page-skel__header-text">
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                </div>
+                                <span class="mp-dash-skel atividades-dash-page-skel__logo"></span>
+                            </div>
+                            <div class="atividades-dash-page-skel__tabs" role="presentation">
+                                {% for t in 1..5 %}
+                                <span class="mp-dash-skel atividades-dash-page-skel__tab"></span>
+                                {% endfor %}
+                            </div>
+                            {% for sec in 1..2 %}
+                            <div class="atividades-dash-page-skel__section">
+                                <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short atividades-dash-page-skel__section-title"></span>
+                                <div class="atividades-dash-page-skel__cards">
+                                    {% for c in 1..4 %}
+                                    <span class="mp-dash-skel atividades-dash-page-skel__card"></span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <!-- Header Navigation -->
+                    <div class="miolo-header" style="border-bottom: none;">
+                        <div class="header-content">
+                            <h1 class="page-title">As Minhas Atividades</h1>
+                            <p class="page-subtitle">Aqui podes ver todas as atividades relacionadas a si</p>
+                        </div>
+                        <div class="welcome-logo">
+                            <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                        </div>
+                    </div>
+                    <!-- Tabs Navigation -->
+                    <div class="tabs-container" style="border-bottom: none; margin-bottom: 0;">
+                        <button class="tab-button active" data-tab="todas">Todas</button>
+                        <button class="tab-button" data-tab="recomendadas">Recomendadas</button>
+                        <button class="tab-button" data-tab="atribuidas">Atribuídas</button>
+                        <button class="tab-button" data-tab="favoritas">Favoritas</button>
+                        <button class="tab-button" data-tab="em-andamento">Em Andamento</button>
+                        {% if mostrarMeuAnoTab|default(false) %}
+                        <button class="tab-button" data-tab="meu-ano" type="button">Meu ano</button>
+                        {% endif %}
+                    </div>
+                    <!-- Conteúdo da aba Todas (mostra tudo) -->
+                    <div class="tab-content" id="tab-todas" style="padding: 0 32px;">
+                    <!-- Seção: Continua de onde parou (sempre presente para o filtro «Em andamento») -->
+                        <div class="continue-section section-em-andamento" id="section-continua">
+                            <h2 class="section-title" style="
+                                color: #1F2937;
+                                font-family: Inter;
+                                font-size: 24px;
+                                font-style: normal;
+                                margin-bottom: 24px;
+                                font-weight: 600;
+                                line-height: normal;
+                                margin-left: 0px;
+                            ">Continua de onde parou...</h2>
+                            {% if continuaOndeParou is defined and continuaOndeParou|length > 0 %}
+                            <div class="continue-cards-grid">
+                                {% for continua in continuaOndeParou %}
+                                <div class="continue-card" data-mp-filter-target="1" data-f-disciplina="{{ continua.disciplina|default('')|e('html_attr') }}" data-f-ano="{{ continua.ano|default('')|e('html_attr') }}" data-f-tema="{{ continua.tema|default('')|e('html_attr') }}" data-f-search="{{ continua.titulo|default('')|e('html_attr') }}" style="border-color: {{ continua.corBorda }}; --continue-rgb: {{ continua.continueRgb|default('119, 153, 234') }};{% if continua.cursoId is defined %} cursor: pointer;{% endif %}" {% if continua.cursoId is defined %}onclick="window.location.href='/dash/curso/{{ continua.cursoId }}'"{% endif %}>
+                                    <h3 class="continue-card-title">{{ continua.titulo }}</h3>
+                                    <div class="continue-card-footer">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M14.6666 5.99992L7.99992 3.33325L1.33325 5.99992L7.99992 8.66658L14.6666 5.99992ZM14.6666 5.99992V9.99992M3.99992 7.06657V10.6666C3.99992 11.197 4.42135 11.7057 5.17149 12.0808C5.92164 12.4559 6.93905 12.6666 7.99992 12.6666C9.06078 12.6666 10.0782 12.4559 10.8283 12.0808C11.5785 11.7057 11.9999 11.197 11.9999 10.6666V7.06657" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                        <span class="continue-grade">{{ continua.ano }}</span>
+                                        <div class="continue-card-tag" style="background-color: {{ continua.backgroundColor }}; color: {{ continua.corTag }}; margin-left: 0;">{{ continua.disciplina }}</div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="atividades-empty-state" role="status">
+                                <div class="atividades-empty-state__icon" aria-hidden="true">
+                                    <i class="fas fa-route"></i>
+                                </div>
+                                <h3 class="atividades-empty-state__title">Ainda sem itens em andamento</h3>
+                                <p class="atividades-empty-state__desc">Quando avançares numa atividade ou num percurso em <strong>Aprender</strong> ou <strong>Praticar</strong>, eles aparecem aqui para continuares de onde paraste.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                    {% if mostrarAtividadesAnoLetivo %}
+                    <div class="continue-section section-ano-letivo" id="section-ano-letivo">
+                        <h2 class="section-title" style="
+                                color: #1F2937;
+                                font-family: Inter;
+                                font-size: 24px;
+                                font-style: normal;
+                                margin-bottom: 24px;
+                                font-weight: 600;
+                                line-height: normal;
+                                margin-left: 0px;
+                            ">Atividades do teu ano letivo</h2>
+                        {% if atividadesAnoLetivo is defined and atividadesAnoLetivo|length > 0 %}
+                        <div class="continue-cards-grid">
+                            {% for atv in atividadesAnoLetivo %}
+                            <div class="continue-card" data-mp-filter-target="1" data-f-disciplina="{{ atv.disciplina|default('')|e('html_attr') }}" data-f-ano="{{ atv.anoLinha|default('')|e('html_attr') }}" data-f-tema="{{ atv.tema|default('')|e('html_attr') }}" data-f-search="{{ atv.titulo|default('')|e('html_attr') }}" style="border-color: {{ atv.corBorda }}; --continue-rgb: {{ atv.continueRgb|default('119, 153, 234') }}; cursor: pointer;" onclick="window.location.href='/dash/atividades/detalhes/{{ atv.disciplinaId }}/{{ atv.id }}'">
+                                <h3 class="continue-card-title">{{ atv.titulo|e }}</h3>
+                                <div class="continue-card-footer">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M14.6666 5.99992L7.99992 3.33325L1.33325 5.99992L7.99992 8.66658L14.6666 5.99992ZM14.6666 5.99992V9.99992M3.99992 7.06657V10.6666C3.99992 11.197 4.42135 11.7057 5.17149 12.0808C5.92164 12.4559 6.93905 12.6666 7.99992 12.6666C9.06078 12.6666 10.0782 12.4559 10.8283 12.0808C11.5785 11.7057 11.9999 11.197 11.9999 10.6666V7.06657" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span class="continue-grade">{% if atv.anoLinha %}{{ atv.anoLinha|e }}{% endif %}</span>
+                                    <div class="continue-card-tag" style="background-color: {{ atv.backgroundColor }}; color: {{ atv.corTag }}; margin-left: 0;">{{ atv.disciplina|e }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="atividades-empty-state" role="status">
+                            <div class="atividades-empty-state__icon" aria-hidden="true">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <h3 class="atividades-empty-state__title">Nada para o teu ano letivo</h3>
+                            <p class="atividades-empty-state__desc">Ainda não há atividades associadas ao teu ano por aqui. Quando existirem, vês-nas nesta secção logo que abres <strong>Meu ano</strong>.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if mostrarPercursosProfessores|default(false) %}
+                    <div class="continue-section section-percursos-professores" id="section-percursos-professores">
+                        <h2 class="section-title" style="
+                                color: #1F2937;
+                                font-family: Inter;
+                                font-size: 24px;
+                                font-style: normal;
+                                margin-bottom: 24px;
+                                font-weight: 600;
+                                line-height: normal;
+                                margin-left: 0px;
+                            ">Percursos dos teus professores</h2>
+                        <div class="continue-cards-grid">
+                            {% for pc in percursosProfessores %}
+                            <div class="continue-card" data-mp-filter-target="1" data-f-disciplina="{{ pc.disciplina|default('')|e('html_attr') }}" data-f-ano="{{ pc.ano|default('')|e('html_attr') }}" data-f-tema="{{ pc.tema|default('')|e('html_attr') }}" data-f-search="{{ pc.titulo|default('')|e('html_attr') }}" style="border-color: {{ pc.corBorda }}; --continue-rgb: {{ pc.continueRgb|default('119, 153, 234') }}; cursor: pointer;" onclick="window.location.href='/dash/curso/{{ pc.id }}'">
+                                <h3 class="continue-card-title">{{ pc.titulo|e }}</h3>
+                                <div class="continue-card-footer">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path d="M14.6666 5.99992L7.99992 3.33325L1.33325 5.99992L7.99992 8.66658L14.6666 5.99992ZM14.6666 5.99992V9.99992M3.99992 7.06657V10.6666C3.99992 11.197 4.42135 11.7057 5.17149 12.0808C5.92164 12.4559 6.93905 12.6666 7.99992 12.6666C9.06078 12.6666 10.0782 12.4559 10.8283 12.0808C11.5785 11.7057 11.9999 11.197 11.9999 10.6666V7.06657" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span class="continue-grade">{% if pc.anoLinha %}{{ pc.anoLinha|e }}{% elseif pc.ano %}{{ pc.ano|e }}{% endif %}</span>
+                                    <div class="continue-card-tag" style="background-color: {{ pc.backgroundColor }}; color: {{ pc.corTag }}; margin-left: 0;">{{ pc.disciplina|e }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if mostrarPercursosPlataforma|default(false) %}
+                    <div class="continue-section section-percursos-plataforma" id="section-percursos-plataforma">
+                        <h2 class="section-title" style="
+                                color: #1F2937;
+                                font-family: Inter;
+                                font-size: 24px;
+                                font-style: normal;
+                                margin-bottom: 24px;
+                                font-weight: 600;
+                                line-height: normal;
+                                margin-left: 0px;
+                            ">Explora percursos</h2>
+                        <div class="continue-cards-grid">
+                            {% for pc in percursosPlataforma %}
+                            <div class="continue-card" data-mp-filter-target="1" data-f-disciplina="{{ pc.disciplina|default('')|e('html_attr') }}" data-f-ano="{{ pc.ano|default('')|e('html_attr') }}" data-f-tema="{{ pc.tema|default('')|e('html_attr') }}" data-f-search="{{ pc.titulo|default('')|e('html_attr') }}" style="border-color: {{ pc.corBorda }}; --continue-rgb: {{ pc.continueRgb|default('119, 153, 234') }}; cursor: pointer;" onclick="window.location.href='/dash/curso/{{ pc.id }}'">
+                                <h3 class="continue-card-title">{{ pc.titulo|e }}</h3>
+                                <div class="continue-card-footer">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path d="M14.6666 5.99992L7.99992 3.33325L1.33325 5.99992L7.99992 8.66658L14.6666 5.99992ZM14.6666 5.99992V9.99992M3.99992 7.06657V10.6666C3.99992 11.197 4.42135 11.7057 5.17149 12.0808C5.92164 12.4559 6.93905 12.6666 7.99992 12.6666C9.06078 12.6666 10.0782 12.4559 10.8283 12.0808C11.5785 11.7057 11.9999 11.197 11.9999 10.6666V7.06657" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span class="continue-grade">{% if pc.anoLinha %}{{ pc.anoLinha|e }}{% elseif pc.ano %}{{ pc.ano|e }}{% endif %}</span>
+                                    <div class="continue-card-tag" style="background-color: {{ pc.backgroundColor }}; color: {{ pc.corTag }}; margin-left: 0;">{{ pc.disciplina|e }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Seção: Atribuídas pelo professor (por grupo, quando aplicável) -->
+                    <div class="continue-section section-atribuidas" id="section-atribuidas">
+                        <h2 class="section-title" style="
+                                color: #1F2937;
+                                font-family: Inter;
+                                font-size: 24px;
+                                font-style: normal;
+                                margin-bottom: 24px;
+                                font-weight: 600;
+                                line-height: normal;
+                                margin-left: 0px;
+                            ">Atribuídas pelo professor</h2>
+                        {% if atribuicoesPorGrupo is defined and atribuicoesPorGrupo|length > 0 %}
+                        {% for bloco in atribuicoesPorGrupo %}
+                        <div class="atividades-atrib-grupo mb-4" data-mp-atrib-grupo-id="{{ bloco.grupo_id }}">
+                            <div class="continue-cards-grid">
+                                {% for atrib in bloco.atribuicoes %}
+                                <div class="continue-card" data-mp-filter-target="1" data-f-disciplina="{{ atrib.disciplina|default('')|e('html_attr') }}" data-f-ano="{{ atrib.ano|default('')|e('html_attr') }}" data-f-tema="{{ atrib.tema|default('')|e('html_attr') }}" data-f-search="{{ atrib.titulo|default('')|e('html_attr') }}" style="border-color: {{ atrib.corBorda|default('#e5e7eb')|e('html_attr') }}; --continue-rgb: {{ atrib.continueRgb|default('119, 153, 234')|e('html_attr') }}; cursor: pointer;" onclick="window.location.href='{{ atrib.link|e('js') }}'">
+                                    <h3 class="continue-card-title">{{ atrib.titulo|e }}</h3>
+                                    <div class="continue-card-footer">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                            <path d="M14.6666 5.99992L7.99992 3.33325L1.33325 5.99992L7.99992 8.66658L14.6666 5.99992ZM14.6666 5.99992V9.99992M3.99992 7.06657V10.6666C3.99992 11.197 4.42135 11.7057 5.17149 12.0808C5.92164 12.4559 6.93905 12.6666 7.99992 12.6666C9.06078 12.6666 10.0782 12.4559 10.8283 12.0808C11.5785 11.7057 11.9999 11.197 11.9999 10.6666V7.06657" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                        <span class="continue-grade">{% if atrib.anoLinha %}{{ atrib.anoLinha|e }}{% endif %}</span>
+                                        <div class="continue-card-tag" style="background-color: {{ atrib.backgroundColor|default('#f3f4f6')|e('html_attr') }}; color: {{ atrib.corTag|default('#374151')|e('html_attr') }}; margin-left: 0;">{{ atrib.disciplina|default('Disciplina')|e }}</div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% elseif atribuicoesRecebidas is defined and atribuicoesRecebidas|length > 0 %}
+                        <div class="continue-cards-grid">
+                            {% for atrib in atribuicoesRecebidas %}
+                            <div class="continue-card" data-mp-filter-target="1" data-f-disciplina="{{ atrib.disciplina|default('')|e('html_attr') }}" data-f-ano="{{ atrib.ano|default('')|e('html_attr') }}" data-f-tema="{{ atrib.tema|default('')|e('html_attr') }}" data-f-search="{{ atrib.titulo|default('')|e('html_attr') }}" style="border-color: {{ atrib.corBorda|default('#e5e7eb')|e('html_attr') }}; --continue-rgb: {{ atrib.continueRgb|default('119, 153, 234')|e('html_attr') }}; cursor: pointer;" onclick="window.location.href='{{ atrib.link|e('js') }}'">
+                                <h3 class="continue-card-title">{{ atrib.titulo|e }}</h3>
+                                <div class="continue-card-footer">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path d="M14.6666 5.99992L7.99992 3.33325L1.33325 5.99992L7.99992 8.66658L14.6666 5.99992ZM14.6666 5.99992V9.99992M3.99992 7.06657V10.6666C3.99992 11.197 4.42135 11.7057 5.17149 12.0808C5.92164 12.4559 6.93905 12.6666 7.99992 12.6666C9.06078 12.6666 10.0782 12.4559 10.8283 12.0808C11.5785 11.7057 11.9999 11.197 11.9999 10.6666V7.06657" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span class="continue-grade">{% if atrib.anoLinha %}{{ atrib.anoLinha|e }}{% endif %}</span>
+                                    <div class="continue-card-tag" style="background-color: {{ atrib.backgroundColor|default('#f3f4f6')|e('html_attr') }}; color: {{ atrib.corTag|default('#374151')|e('html_attr') }}; margin-left: 0;">{{ atrib.disciplina|default('Disciplina')|e }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="atividades-empty-state" role="status">
+                            <div class="atividades-empty-state__icon" aria-hidden="true">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <h3 class="atividades-empty-state__title">Sem atividades atribuídas por agora</h3>
+                            <p class="atividades-empty-state__desc">Quando um professor te atribuir uma tarefa, ela aparece aqui. Explora a aba <strong>Todas</strong> ou <strong>Recomendadas</strong> enquanto isso.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Seção: Recomendados por Professores -->
+                    <div class="teacher-section section-recomendadas" id="section-recomendadas">
+                        <h2 class="section-title" style="
+                                color: #1F2937;
+                                font-family: Inter;
+                                font-size: 24px;
+                                font-style: normal;
+                                margin-bottom: 24px;
+                                font-weight: 600;
+                                line-height: normal;
+                                margin-left: 0px;
+                            ">Recomendados por Professores</h2>
+                        {% if recomendacoes|length > 0 %}
+                        <div class="teacher-layout">
+                            <!-- Lista lateral (dados da API) -->
+                            <div class="teacher-list">
+                                {% for recomendacao in recomendacoes %}
+                                <div class="teacher-list-item {% if loop.first %}active{% endif %}" data-mp-filter-target="1" data-f-disciplina="{{ recomendacao.disciplina_nome|default(recomendacao.disciplina)|default('')|e('html_attr') }}" data-f-ano="{{ recomendacao.ano_display|default('')|e('html_attr') }}" data-f-tema="{{ recomendacao.tema|default('')|e('html_attr') }}" data-f-search="{{ recomendacao.titulo|default('')|e('html_attr') }}" data-atividade-id="{{ recomendacao.id_atividade }}" data-disciplina-id="{{ recomendacao.disciplina_id }}" style="cursor: pointer;">
+                                    <h3 class="teacher-list-title"><a href="{{ recomendacao.link }}" style="color: inherit; text-decoration: none; cursor: pointer;">{{ recomendacao.titulo }}</a></h3>
+                                    <p class="teacher-list-subtitle">{{ recomendacao.descricao|default('') }}</p>
+                                </div>
+                                {% endfor %}
+                                <div class="teacher-list-footer">
+                                    chegou ao fim da lista
+                                </div>
+                            </div>
+
+                            <!-- Card principal (dados da API: primeira recomendação ou vazio) -->
+                            <div class="teacher-card"{% if recomendacoes[0].disciplina_cor %} style="--lista-btn-color: {{ recomendacoes[0].disciplina_cor }};"{% endif %}>
+                                <div class="teacher-card-header">
+                                    <div class="teacher-card-title-group">
+                                        {% set rec = recomendacoes[0] %}
+                                        <h3 class="teacher-card-title"><a href="{{ rec.link }}" style="color: inherit; text-decoration: none; cursor: pointer;">{{ rec.titulo }}</a></h3>
+                                        <div class="teacher-card-meta">
+                                            {% if rec.ano_display %}<span class="teacher-meta-item">
+                                                <svg style="margin-right: 6px;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M14.3385 5.99998L7.67179 3.33331L1.00513 5.99998L7.67179 8.66665L14.3385 5.99998ZM14.3385 5.99998V9.99998M3.67179 7.06663V10.6666C3.67179 11.1971 4.09322 11.7058 4.84337 12.0808C5.59351 12.4559 6.61093 12.6666 7.67179 12.6666C8.73266 12.6666 9.75008 12.4559 10.5002 12.0808C11.2504 11.7058 11.6718 11.1971 11.6718 10.6666V7.06663" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                {{ rec.ano_display }}
+                                            </span>{% endif %}
+                                            {% if rec.tema %}<span class="teacher-meta-item">
+                                                <svg style="margin-right: 6px;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                {{ rec.tema }}
+                                            </span>{% endif %}
+                                            {% if rec.professor_nome %}<span class="teacher-meta-item">
+                                                <svg style="margin-right: 6px;" width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M5.75 5.375C5.75 4.6166 6.42266 4 7.25 4H15.5C16.3273 4 17 4.6166 17 5.375V11.5625C17 12.3209 16.3273 12.9375 15.5 12.9375H9.89375C9.61719 12.3896 9.19297 11.917 8.66562 11.5625H11V10.875C11 10.4947 11.3352 10.1875 11.75 10.1875H13.25C13.6648 10.1875 14 10.4947 14 10.875V11.5625H15.5V5.375H7.25V6.42988C6.80937 6.1957 6.29609 6.0625 5.75 6.0625V5.375ZM5.75 6.75C6.04547 6.75 6.33806 6.80335 6.61104 6.907C6.88402 7.01065 7.13206 7.16257 7.34099 7.35409C7.54992 7.54561 7.71566 7.77298 7.82873 8.02322C7.9418 8.27345 8 8.54165 8 8.8125C8 9.08335 7.9418 9.35155 7.82873 9.60178C7.71566 9.85202 7.54992 10.0794 7.34099 10.2709C7.13206 10.4624 6.88402 10.6144 6.61104 10.718C6.33806 10.8217 6.04547 10.875 5.75 10.875C5.45453 10.875 5.16194 10.8217 4.88896 10.718C4.61598 10.6144 4.36794 10.4624 4.15901 10.2709C3.95008 10.0794 3.78434 9.85202 3.67127 9.60178C3.5582 9.35155 3.5 9.08335 3.5 8.8125C3.5 8.54165 3.5582 8.27345 3.67127 8.02322C3.78434 7.77298 3.95008 7.54561 4.15901 7.35409C4.36794 7.16257 4.61598 7.01065 4.88896 6.907C5.16194 6.80335 5.45453 6.75 5.75 6.75ZM5.12422 11.5625H6.37344C8.10078 11.5625 9.5 12.8451 9.5 14.4264C9.5 14.7422 9.22109 15 8.87422 15H2.62578C2.27891 15 2 14.7443 2 14.4264C2 12.8451 3.39922 11.5625 5.12422 11.5625Z" fill="#6B7280"/>
+                                                </svg>
+                                                {{ rec.professor_nome }}
+                                            </span>{% endif %}
+                                            {% if rec.disciplina_nome or rec.disciplina %}<span class="teacher-tag-subject" style="{% if rec.disciplina_cor %}--mp-tag-materia-cor: {{ rec.disciplina_cor|e('html_attr') }}; color: {{ rec.disciplina_cor|e('html_attr') }};{% endif %}{% if rec.disciplina_cor_background %}--mp-tag-materia-bg: {{ rec.disciplina_cor_background|e('html_attr') }}; background-color: {{ rec.disciplina_cor_background|e('html_attr') }};{% endif %}">{{ rec.disciplina_nome|default(rec.disciplina)|e }}</span>{% endif %}
+                                        </div>
+                                    </div>
+                                    {% set recFavInit = recomendacoes[0] %}
+                                    <button class="btn-lista" id="botao-lista"
+                                            data-atividade-id="{{ recFavInit.id_atividade|default('') }}"
+                                            data-disciplina-id="{{ recFavInit.disciplina_id|default('') }}">
+                                        <div class="icon-container">
+                                            <div class="icon icon-heart">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 19" fill="none">
+                                                    <path d="M17.513 9.58341L10.013 17.0114L2.513 9.58341C2.0183 9.10202 1.62864 8.52342 1.36854 7.88404C1.10845 7.24466 0.983558 6.55836 1.00173 5.86834C1.01991 5.17832 1.18076 4.49954 1.47415 3.87474C1.76755 3.24994 2.18713 2.69266 2.70648 2.23799C3.22583 1.78331 3.8337 1.4411 4.49181 1.23289C5.14991 1.02468 5.844 0.954991 6.53036 1.02821C7.21673 1.10143 7.8805 1.31596 8.47987 1.65831C9.07925 2.00066 9.60124 2.46341 10.013 3.01741C10.4265 2.46743 10.9491 2.00873 11.5481 1.67001C12.1471 1.3313 12.8095 1.11986 13.4939 1.04893C14.1784 0.977998 14.8701 1.04911 15.5258 1.2578C16.1815 1.46649 16.787 1.80828 17.3045 2.26177C17.8221 2.71526 18.2404 3.27069 18.5334 3.8933C18.8264 4.51591 18.9877 5.19229 19.0073 5.88012C19.0269 6.56794 18.9043 7.2524 18.6471 7.89066C18.39 8.52891 18.0039 9.10723 17.513 9.58941" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                            </div>
+                                            <div class="icon icon-checkmark">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 16" fill="none">
+                                                    <path d="M13.7063 3.2937C14.0969 3.68433 14.0969 4.3187 13.7063 4.70933L5.70627 12.7093C5.31565 13.1 4.68127 13.1 4.29065 12.7093L0.290649 8.70933C-0.0999756 8.3187 -0.0999756 7.68433 0.290649 7.2937C0.681274 6.90308 1.31565 6.90308 1.70627 7.2937L5.00002 10.5843L12.2938 3.2937C12.6844 2.90308 13.3188 2.90308 13.7094 3.2937H13.7063Z" fill="white"/>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <span class="texto">Na minha lista</span>
+                                    </button>
+                                </div>
+
+                                <!-- Banner: imagem da atividade (banco) ou placeholder -->
+                                {% if recomendacoes[0].imagem_url ?? null %}
+                                    {% set heroRecBannerUrl = (recomendacoes[0].imagem_url starts with '/') ? recomendacoes[0].imagem_url : '/' ~ recomendacoes[0].imagem_url %}
+                                    {% set heroRecBannerPlaceholder = false %}
+                                {% else %}
+                                    {% set heroRecBannerUrl = '/assets/img/atividade_detalhe/imagem_conteudo/default.png' %}
+                                    {% set heroRecBannerPlaceholder = true %}
+                                {% endif %}
+                                {% set recHeroBanner = recomendacoes[0] %}
+                                {% set heroBannerCor = '#166534' %}
+                                {% set heroBannerCorClara = '#DCFCE1' %}
+                                {% if recHeroBanner %}
+                                    {% set heroBannerCor = recHeroBanner.disciplina_cor|default(recHeroBanner.cor|default('#166534')) %}
+                                    {% set heroBannerCorClara = recHeroBanner.disciplina_cor_background|default(recHeroBanner.cor_clara|default('')) %}
+                                    {% if heroBannerCorClara is empty and heroBannerCor|length == 7 and heroBannerCor starts with '#' %}
+                                        {% set heroBannerCorClara = heroBannerCor ~ '1A' %}
+                                    {% endif %}
+                                    {% if heroBannerCorClara is empty %}
+                                        {% set heroBannerCorClara = '#DCFCE1' %}
+                                    {% endif %}
+                                {% endif %}
+                                <div class="teacher-hero teacher-hero-dynamic{% if heroRecBannerPlaceholder %} teacher-hero--placeholder teacher-hero--destaque-placeholder{% endif %}" id="teacher-hero-banner" style='background-image: url({{ heroRecBannerUrl|json_encode|raw }});'>
+                                    {% if heroRecBannerPlaceholder %}
+                                        <div class="disciplina-hero-miniatura-placeholder" role="img" aria-label="Destaque atividade" style="background-color: {{ heroBannerCorClara|e('html_attr') }}; --atividade-materia-cor: {{ heroBannerCor|e('html_attr') }};">
+                                            <span class="disciplina-hero-miniatura-placeholder__line">Destaque</span>
+                                            <span class="disciplina-hero-miniatura-placeholder__line">atividade</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Descrição (dados da API) -->
+                                <p class="teacher-card-description">
+                                    {{ recomendacoes[0].descricao|default('') }}
+                                </p>
+
+                                <!-- Botões de ação -->
+                                <div class="teacher-card-actions">
+                                    {% set recInicial = recomendacoes[0] %}
+                                    {% set recModoAprender = (recInicial.modo_aprender|default(1)) == 1 %}
+                                    {% set recModoPraticar = (recInicial.modo_praticar|default(1)) == 1 %}
+                                    {% set recPossuiPdf = (recInicial.possui_pdf|default(0)) == 1 %}
+                                    {% set recPdfId = recInicial.pdf_anexo_id|default(null) %}
+                                    <a href="{{ recInicial.link }}" class="teacher-btn teacher-btn-primary mp-teacher-modo-btn" id="btn-aprender-inicial" data-enabled="{{ recModoAprender ? '1' : '0' }}" aria-disabled="{{ recModoAprender ? 'false' : 'true' }}" style="text-decoration: none;{% if not recModoAprender %}display:none;{% endif %}">
+                                        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <g clip-path="url(#clip0_282_5702)">
+                                            <path d="M5 2C5 0.896875 5.89687 0 7 0H18C19.1031 0 20 0.896875 20 2V11C20 12.1031 19.1031 13 18 13H10.525C10.1562 12.2031 9.59062 11.5156 8.8875 11H12V10C12 9.44687 12.4469 9 13 9H15C15.5531 9 16 9.44687 16 10V11H18V2H7V3.53437C6.4125 3.19375 5.72813 3 5 3V2ZM5 4C5.39397 4 5.78407 4.0776 6.14805 4.22836C6.51203 4.37913 6.84274 4.6001 7.12132 4.87868C7.3999 5.15726 7.62087 5.48797 7.77164 5.85195C7.9224 6.21593 8 6.60603 8 7C8 7.39397 7.9224 7.78407 7.77164 8.14805C7.62087 8.51203 7.3999 8.84274 7.12132 9.12132C6.84274 9.3999 6.51203 9.62087 6.14805 9.77164C5.78407 9.9224 5.39397 10 5 10C4.60603 10 4.21593 9.9224 3.85195 9.77164C3.48797 9.62087 3.15726 9.3999 2.87868 9.12132C2.6001 8.84274 2.37913 8.51203 2.22836 8.14805C2.0776 7.78407 2 7.39397 2 7C2 6.60603 2.0776 6.21593 2.22836 5.85195C2.37913 5.48797 2.6001 5.15726 2.87868 4.87868C3.15726 4.6001 3.48797 4.37913 3.85195 4.22836C4.21593 4.0776 4.60603 4 5 4ZM4.16563 11H5.83125C8.13437 11 10 12.8656 10 15.1656C10 15.625 9.62812 16 9.16562 16H0.834375C0.371875 16 0 15.6281 0 15.1656C0 12.8656 1.86563 11 4.16563 11Z" fill="#1F2937"/>
+                                            </g>
+                                            <defs>
+                                            <clipPath id="clip0_282_5702_1">
+                                            <path d="M0 0H20V16H0V0Z" fill="white"/>
+                                            </clipPath>
+                                            </defs>
+                                            </svg>
+                                        <span>Aprender</span>
+                                    </a>
+                                    <a href="{{ recInicial.link }}" class="teacher-btn teacher-btn-secondary mp-teacher-modo-btn" id="btn-praticar-inicial" data-enabled="{{ recModoPraticar ? '1' : '0' }}" aria-disabled="{{ recModoPraticar ? 'false' : 'true' }}" style="text-decoration: none;{% if not recModoPraticar %}display:none;{% endif %}">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M14 15L18.07 19.284C18.4128 19.6447 18.8632 19.8844 19.3538 19.9674C19.8444 20.0503 20.3487 19.9719 20.7909 19.744C21.2332 19.516 21.5896 19.1508 21.8067 18.7031C22.0238 18.2554 22.0899 17.7494 21.995 17.261L20.395 9.02899M8 9V11M7 10H9M14 10H16M15.5 5C16.8261 5 18.0978 5.52678 19.0355 6.46447C19.9732 7.40215 20.5 8.67392 20.5 10C20.5 11.3261 19.9732 12.5979 19.0355 13.5355C18.0978 14.4732 16.8261 15 15.5 15H10L5.985 19.227C5.64156 19.5886 5.1899 19.8288 4.69808 19.9113C4.20626 19.9939 3.70094 19.9143 3.25826 19.6847C2.81558 19.4551 2.45952 19.0878 2.24376 18.6382C2.02799 18.1886 1.9642 17.681 2.062 17.192L3.696 9.019C3.92281 7.88546 4.53539 6.86553 5.42949 6.13278C6.3236 5.40003 7.44399 4.99973 8.6 5H15.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        <span>Praticar</span>
+                                    </a>
+                                    <a href="{% if recPossuiPdf and recPdfId %}/dash/anexos/arquivo/{{ recPdfId }}{% else %}#{% endif %}" class="teacher-btn teacher-btn-outline" id="btn-pdf-inicial" data-enabled="{{ recPossuiPdf ? '1' : '0' }}" aria-disabled="{{ recPossuiPdf ? 'false' : 'true' }}" style="text-decoration: none;{% if not recPossuiPdf %}display:none;{% endif %}">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M4 17V19C4 19.5304 4.21071 20.0391 4.58579 20.4142C4.96086 20.7893 5.46957 21 6 21H18C18.5304 21 19.0391 20.7893 19.4142 20.4142C19.7893 20.0391 20 19.5304 20 19V17M7 11L12 16M12 16L17 11M12 16V4" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        <span>Descarregar PDF</span>
+                                    </a>
+                                </div>
+                            </div>
+
+               
+
+
+                        </div>
+                        {% else %}
+                        <div class="atividades-empty-state" role="status">
+                            <div class="atividades-empty-state__icon" aria-hidden="true">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <h3 class="atividades-empty-state__title">Sem recomendações por agora</h3>
+                            <p class="atividades-empty-state__desc">Os teus professores ainda não deixaram sugestões neste espaço. Explora a aba <strong>Todas</strong> ou volta mais tarde.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Seção: Favoritos -->
+                    <div class="highlights-section section-favoritas" id="section-favoritos">
+                        <h2 class="section-title" style="
+                                color: #1F2937;
+                                font-family: Inter;
+                                font-size: 24px;
+                                font-style: normal;
+                                margin-bottom: 24px;
+                                font-weight: 600;
+                                line-height: normal;
+                                margin-left: 0px;
+                            ">Favoritos</h2>
+                        {% if atividadesFavoritas|length > 0 or cursosFavoritos|length > 0 %}
+                        <div class="row g-3 highlights-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;">
+                            <!-- Card Atividades -->
+                            <div class="col-12" id="card-atividades-favoritas" style="width: 100%; max-width: 100%; display: {% if atividadesFavoritas|length > 0 %}block{% else %}none{% endif %};">
+                                <div class="card highlight-card" style="display: flex; flex-direction: column; height: 400px;">
+                                    <div class="card-header bg-transparent border-0 pb-0 highlight-card-header">
+                                        <div class="d-flex align-items-start gap-3">
+                                            <div class="highlight-icon-container">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M13.5 6.5L17.5 10.5M19 16L17 19H21L19 22M4 20H8L18.5 9.5C18.7626 9.23735 18.971 8.92555 19.1131 8.58239C19.2553 8.23923 19.3284 7.87143 19.3284 7.5C19.3284 7.12856 19.2553 6.76077 19.1131 6.4176C18.971 6.07444 18.7626 5.76264 18.5 5.5C18.2374 5.23735 17.9256 5.02901 17.5824 4.88687C17.2392 4.74473 16.8714 4.67157 16.5 4.67157C16.1286 4.67157 15.7608 4.74473 15.4176 4.88687C15.0744 5.02901 14.7626 5.23735 14.5 5.5L4 16V20Z" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                            </div>
+                                            <div class="highlight-card-title-group">
+                                                <h3 class="card-title mb-1 highlight-card-title">Atividades</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-body pt-3" style="flex: 1; overflow-y: auto; min-height: 0;">
+                                        <ul class="list-unstyled mb-0 highlight-list">
+                                            {% for atividade in atividadesFavoritas %}
+                                            <li class="highlight-list-item {% if not loop.last %}mb-2{% endif %}" data-mp-filter-target="1" data-f-disciplina="{{ atividade.disciplina|default('')|e('html_attr') }}" data-f-ano="{{ atividade.ano|default('')|e('html_attr') }}" data-f-tema="{{ atividade.tema|default('')|e('html_attr') }}" data-f-search="{{ atividade.titulo|default('')|e('html_attr') }}">
+                                                <div class="d-flex gap-2 align-items-start">
+                                                    <div class="highlight-item-icon-wrapper">
+                                                        <i class="fas fa-heart highlight-item-icon"></i>
+                                                    </div>
+                                                    <div class="highlight-item-content">
+                                                        <strong class="d-block highlight-item-title">
+                                                            {% if atividade.disciplinaId and atividade.id %}
+                                                            <a href="/dash/atividades/detalhes/{{ atividade.disciplinaId }}/{{ atividade.id }}" style="color: inherit; text-decoration: none; cursor: pointer;">{{ atividade.titulo|e }}</a>
+                                                            {% else %}
+                                                            {{ atividade.titulo|e }}
+                                                            {% endif %}
+                                                        </strong>
+                                                        {% if atividade.descricao %}<span class="d-block text-muted small highlight-item-desc">{{ atividade.descricao|e }}</span>{% endif %}
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card Percursos de Aprendizagem -->
+                            <div class="col-12" id="card-percursos-favoritos" style="width: 100%; max-width: 100%; display: {% if cursosFavoritos|length > 0 %}block{% else %}none{% endif %};">
+                                <div class="card highlight-card" style="display: flex; flex-direction: column; height: 400px;">
+                                    <div class="card-header bg-transparent border-0 pb-0 highlight-card-header">
+                                        <div class="d-flex align-items-start gap-3">
+                                            <div class="highlight-icon-container">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M11 19H16.5C17.4283 19 18.3185 18.6313 18.9749 17.9749C19.6313 17.3185 20 16.4283 20 15.5C20 14.5717 19.6313 13.6815 18.9749 13.0251C18.3185 12.3687 17.4283 12 16.5 12H8.5C7.57174 12 6.6815 11.6313 6.02513 10.9749C5.36875 10.3185 5 9.42826 5 8.5C5 7.57174 5.36875 6.6815 6.02513 6.02513C6.6815 5.36875 7.57174 5 8.5 5H13M3 19C3 19.5304 3.21071 20.0391 3.58579 20.4142C3.96086 20.7893 4.46957 21 5 21C5.53043 21 6.03914 20.7893 6.41421 20.4142C6.78929 20.0391 7 19.5304 7 19C7 18.4696 6.78929 17.9609 6.41421 17.5858C6.03914 17.2107 5.53043 17 5 17C4.46957 17 3.96086 17.2107 3.58579 17.5858C3.21071 17.9609 3 18.4696 3 19ZM19 7C19.5304 7 20.0391 6.78929 20.4142 6.41421C20.7893 6.03914 21 5.53043 21 5C21 4.46957 20.7893 3.96086 20.4142 3.58579C20.0391 3.21071 19.5304 3 19 3C18.4696 3 17.9609 3.21071 17.5858 3.58579C17.2107 3.96086 17 4.46957 17 5C17 5.53043 17.2107 6.03914 17.5858 6.41421C17.9609 6.78929 18.4696 7 19 7Z" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                            </div>
+                                            <div class="highlight-card-title-group">
+                                                <h3 class="card-title mb-1 highlight-card-title">Percursos de Aprendizagem</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-body pt-3" style="flex: 1; overflow-y: auto; min-height: 0;">
+                                        <ul class="list-unstyled mb-0 highlight-list" id="lista-percursos-favoritos">
+                                            {% for curso in cursosFavoritos %}
+                                            <li class="highlight-list-item {% if not loop.last %}mb-2{% endif %}" data-mp-filter-target="1" data-f-skip-disciplina="1" data-f-disciplina="" data-f-ano="" data-f-tema="" data-f-search="{{ curso.titulo|default('')|e('html_attr') }}">
+                                                <div class="d-flex gap-2 align-items-start">
+                                                    <div class="highlight-item-icon-wrapper">
+                                                        <i class="fas fa-heart highlight-item-icon"></i>
+                                                    </div>
+                                                    <div class="highlight-item-content">
+                                                        <strong class="d-block highlight-item-title">
+                                                            {% if curso.cursoId is not null %}
+                                                            <a href="/dash/curso/{{ curso.cursoId }}" style="color: inherit; text-decoration: none; cursor: pointer;">{{ curso.titulo|e }}</a>
+                                                            {% else %}
+                                                            {{ curso.titulo|e }}
+                                                            {% endif %}
+                                                        </strong>
+                                                        {% if curso.descricao %}<span class="d-block text-muted small highlight-item-desc">{{ curso.descricao|e }}</span>{% endif %}
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="atividades-empty-state" role="status">
+                            <div class="atividades-empty-state__icon" aria-hidden="true">
+                                <i class="far fa-heart"></i>
+                            </div>
+                            <h3 class="atividades-empty-state__title">Lista de favoritos vazia</h3>
+                            <p class="atividades-empty-state__desc">Toca no coração nas atividades e nos percursos para os guardares aqui e acederes mais depressa.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Conteúdo da aba Favoritas -->
+                    <div class="tab-content" id="tab-favoritas" style="display: none; padding: 0 32px;">
+                        <!-- Conteúdo será filtrado da aba Todas -->
+                    </div>
+
+                    <!-- Conteúdo da aba Recomendadas -->
+                    <div class="tab-content" id="tab-recomendadas" style="display: none; padding: 0 32px;">
+                        <!-- Conteúdo será filtrado da aba Todas -->
+                    </div>
+
+                    <!-- Conteúdo da aba Em Andamento -->
+                    <div class="tab-content" id="tab-em-andamento" style="display: none; padding: 0 32px;">
+                        <!-- Conteúdo será filtrado da aba Todas -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/teacher-list-item.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <script src="/assets/js/dash-refine-sidebar.js"></script>
+    <script src="/assets/js/mp-content-placeholders.js"></script>
+    <script src="/assets/js/disciplina_miniatura_slug.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/assets/js/home.js"></script>
+    <script src="/assets/js/atividade.js"></script>
+    <script>
+        // Dados das recomendações (API) para atualizar o card ao clicar na lista
+        (function() {
+            const recomendacoesData = {{ recomendacoes|json_encode|raw }};
+            if (recomendacoesData.length === 0) return;
+
+            const section = document.getElementById('section-recomendadas');
+            if (!section) return;
+            const token = sessionStorage.getItem('mini_passageiros_api_key')
+                || localStorage.getItem('mini_passageiros_api_key')
+                || localStorage.getItem('token')
+                || sessionStorage.getItem('token')
+                || '';
+            const favoritosSet = new Set();
+            let favoritosCarregados = false;
+
+            const favKey = function(discId, atvId) {
+                return String(discId || 0) + ':' + String(atvId || 0);
+            };
+            const carregarFavoritos = async function() {
+                if (favoritosCarregados) return;
+                if (!token) { favoritosCarregados = true; return; }
+                try {
+                    const resp = await fetch('/api/v1/favoritos/atividades', {
+                        headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' }
+                    });
+                    if (!resp.ok) { favoritosCarregados = true; return; }
+                    const json = await resp.json();
+                    const arr = (json && json.success && json.data && Array.isArray(json.data.atividades)) ? json.data.atividades : [];
+                    arr.forEach(function(x) {
+                        favoritosSet.add(favKey(x.disciplina_id, x.atividade_id));
+                    });
+                } catch (_) {
+                    // ignora
+                } finally {
+                    favoritosCarregados = true;
+                }
+            };
+            const syncBotaoFavorito = function(rec) {
+                const btn = document.getElementById('botao-lista');
+                if (!btn) return;
+                const discId = Number(rec && rec.disciplina_id || btn.getAttribute('data-disciplina-id') || 0);
+                const atvId = Number(rec && rec.id_atividade || btn.getAttribute('data-atividade-id') || 0);
+                if (discId > 0) btn.setAttribute('data-disciplina-id', String(discId));
+                if (atvId > 0) btn.setAttribute('data-atividade-id', String(atvId));
+                const isFav = favoritosSet.has(favKey(discId, atvId));
+                btn.classList.toggle('ativo', !!isFav);
+            };
+
+            (function bindBotaoFavorito() {
+                const btn = document.getElementById('botao-lista');
+                if (!btn || btn.dataset.boundFavorito === '1') return;
+                btn.dataset.boundFavorito = '1';
+                btn.addEventListener('click', async function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const discId = Number(btn.getAttribute('data-disciplina-id') || 0);
+                    const atvId = Number(btn.getAttribute('data-atividade-id') || 0);
+                    if (!discId || !atvId) {
+                        btn.classList.toggle('ativo');
+                        return;
+                    }
+                    if (!token) {
+                        await window.mpCaDialog.alert('Sessão expirada. Inicie sessão novamente para favoritar.');
+                        return;
+                    }
+                    const key = favKey(discId, atvId);
+                    const wasFav = favoritosSet.has(key);
+                    // Optimistic UI
+                    btn.classList.toggle('ativo', !wasFav);
+                    try {
+                        if (wasFav) {
+                            const r = await fetch('/api/v1/favoritos/atividades/' + discId + '/' + atvId, {
+                                method: 'DELETE',
+                                headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' }
+                            });
+                            const j = await r.json().catch(() => null);
+                            if (!r.ok || !(j && j.success)) throw new Error((j && (j.message || j.error?.message)) || 'Falha ao remover favorito');
+                            favoritosSet.delete(key);
+                        } else {
+                            const r = await fetch('/api/v1/favoritos/atividades', {
+                                method: 'POST',
+                                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                                body: JSON.stringify({ atividade_id: atvId, disciplina_id: discId })
+                            });
+                            const j = await r.json().catch(() => null);
+                            if (!r.ok || !(j && j.success)) throw new Error((j && (j.message || j.error?.message)) || 'Falha ao adicionar favorito');
+                            favoritosSet.add(key);
+                        }
+                    } catch (err) {
+                        // Reverte UI
+                        btn.classList.toggle('ativo', wasFav);
+                        await window.mpCaDialog.alert(err && err.message ? err.message : 'Erro ao atualizar favorito.');
+                    }
+                });
+            })();
+            const miniaturaDefault = '/assets/img/atividade_detalhe/atividades_miniaturas/default.png';
+            const detalhesCache = {};
+            const normalizarUrlImagem = function(valor) {
+                const raw = String(valor || '').trim();
+                if (!raw) return '';
+                if (/^https?:\/\//i.test(raw) || raw.startsWith('/')) return raw;
+                return '/' + raw.replace(/^\//, '');
+            };
+            const obterPlaceholderMiniatura = function(rec) {
+                const raw = rec?.disciplinaSlug || rec?.disciplina_slug || rec?.disciplina_nome || rec?.disciplina || '';
+                if (typeof window.mpCaminhoMiniaturaDisciplina === 'function') {
+                    return window.mpCaminhoMiniaturaDisciplina(raw);
+                }
+                const texto = String(raw || '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '') || 'default';
+                return '/assets/img/atividade_detalhe/atividades_miniaturas/' + texto + '.svg';
+            };
+            const obterImagemBannerRec = function(rec) {
+                const imagem = normalizarUrlImagem(rec?.miniatura_atividade || rec?.imagem_principal || rec?.imagem_url || '');
+                return imagem || obterPlaceholderMiniatura(rec);
+            };
+            const obterCoresDisciplinaRec = function(rec) {
+                const rawCor = String(rec?.disciplina_cor || rec?.cor || '').trim();
+                let rawClara = String(rec?.disciplina_cor_background || rec?.cor_clara || '').trim();
+                const hex6 = /^#[0-9A-Fa-f]{6}$/;
+                const cor = hex6.test(rawCor) ? rawCor : '#166534';
+                if (!rawClara && hex6.test(cor)) {
+                    rawClara = cor + '1A';
+                }
+                const corClara = rawClara || '#DCFCE1';
+                return { cor: cor, corClara: corClara };
+            };
+            const atualizarBannerHero = function(rec) {
+                const teacherHero = section.querySelector('#teacher-hero-banner');
+                if (!teacherHero) return;
+                const imgUrl = obterImagemBannerRec(rec);
+                const cores = obterCoresDisciplinaRec(rec || {});
+                if (window.mpMediaPlaceholder) {
+                    window.mpMediaPlaceholder.syncTeacherHeroDisciplina(teacherHero, imgUrl, cores.corClara, cores.cor);
+                } else {
+                    teacherHero.style.backgroundImage = 'url(' + imgUrl + ')';
+                }
+
+                const tester = new Image();
+                tester.onerror = function() {
+                    if (window.mpMediaPlaceholder) {
+                        window.mpMediaPlaceholder.syncTeacherHeroDisciplina(teacherHero, miniaturaDefault, cores.corClara, cores.cor);
+                    } else {
+                        teacherHero.style.backgroundImage = 'url(' + miniaturaDefault + ')';
+                    }
+                };
+                tester.src = imgUrl;
+            };
+            const setButtonState = function(buttonEl, enabled, href) {
+                if (!buttonEl) return;
+                buttonEl.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+                buttonEl.dataset.enabled = enabled ? '1' : '0';
+                buttonEl.style.display = enabled ? '' : 'none';
+                if (typeof href === 'string' && href.length > 0) {
+                    buttonEl.setAttribute('href', enabled ? href : '#');
+                }
+            };
+            const isCampoDefinido = function(v) {
+                return !(v === undefined || v === null || v === '');
+            };
+            const textoExibivel = function(valor) {
+                if (valor === undefined || valor === null) {
+                    return null;
+                }
+                const s = String(valor).trim();
+                if (s === '' || s === 'undefined' || s === 'null') {
+                    return null;
+                }
+                return s;
+            };
+            const extrairEstadoAcoes = function(rec, detalhes) {
+                const fromDetalhes = detalhes && typeof detalhes === 'object' ? detalhes : {};
+                const modoAprender = isCampoDefinido(rec && rec.modo_aprender)
+                    ? Number(rec.modo_aprender) === 1
+                    : Number(fromDetalhes.modo_aprender ?? 1) === 1;
+                const modoPraticar = isCampoDefinido(rec && rec.modo_praticar)
+                    ? Number(rec.modo_praticar) === 1
+                    : Number(fromDetalhes.modo_praticar ?? 1) === 1;
+                const pdfAnexoId = Number((rec && rec.pdf_anexo_id) || fromDetalhes.pdf_principal_anexo_id || 0);
+                const possuiPdf = isCampoDefinido(rec && rec.possui_pdf)
+                    ? Number(rec.possui_pdf) === 1
+                    : !!(pdfAnexoId > 0 || fromDetalhes.pdf_principal_url);
+                return {
+                    modoAprender: modoAprender,
+                    modoPraticar: modoPraticar,
+                    possuiPdf: possuiPdf,
+                    pdfAnexoId: pdfAnexoId
+                };
+            };
+            const carregarDetalhesAtividade = async function(rec) {
+                const atividadeId = Number(rec && rec.id_atividade || 0);
+                const disciplinaId = Number(rec && rec.disciplina_id || 0);
+                const cacheKey = String(disciplinaId) + ':' + String(atividadeId);
+                if (!atividadeId || !disciplinaId) return null;
+                if (detalhesCache[cacheKey]) return detalhesCache[cacheKey];
+                try {
+                    const resp = await fetch('/api/v1/atividades/por-disciplina', {
+                        method: 'POST',
+                        headers: Object.assign(
+                            { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                            token ? { 'Authorization': 'Bearer ' + token } : {}
+                        ),
+                        body: JSON.stringify({
+                            disciplina_id: disciplinaId,
+                            atividade_id: atividadeId
+                        })
+                    });
+                    if (!resp.ok) return null;
+                    const json = await resp.json();
+                    const lista = (((json || {}).data || {}).atividades || []);
+                    const detalhes = Array.isArray(lista) && lista.length ? (lista[0] || null) : null;
+                    detalhesCache[cacheKey] = detalhes;
+                    return detalhes;
+                } catch (_) {
+                    return null;
+                }
+            };
+            const aplicarEstadoAcoes = async function(rec) {
+                const btnAprender = section.querySelector('#btn-aprender-inicial');
+                const btnPraticar = section.querySelector('#btn-praticar-inicial');
+                const btnPdf = section.querySelector('#btn-pdf-inicial');
+                const precisaDetalhes = !isCampoDefinido(rec && rec.modo_aprender)
+                    || !isCampoDefinido(rec && rec.modo_praticar)
+                    || (!isCampoDefinido(rec && rec.possui_pdf) && !isCampoDefinido(rec && rec.pdf_anexo_id));
+                const detalhes = precisaDetalhes ? await carregarDetalhesAtividade(rec) : null;
+                const estado = extrairEstadoAcoes(rec, detalhes);
+                setButtonState(btnAprender, estado.modoAprender, rec.link || '#');
+                setButtonState(btnPraticar, estado.modoPraticar, rec.link || '#');
+                setButtonState(btnPdf, estado.possuiPdf && estado.pdfAnexoId > 0, (estado.pdfAnexoId > 0 ? '/dash/anexos/arquivo/' + estado.pdfAnexoId : '#'));
+                if (btnAprender) { btnAprender.style.textDecoration = 'none'; btnAprender.style.color = 'inherit'; }
+                if (btnPraticar) { btnPraticar.style.textDecoration = 'none'; btnPraticar.style.color = 'inherit'; }
+                if (btnPdf) { btnPdf.style.textDecoration = 'none'; btnPdf.style.color = 'inherit'; }
+            };
+            section.addEventListener('click', function(e) {
+                const btn = e.target && e.target.closest ? e.target.closest('.teacher-card-actions .teacher-btn') : null;
+                if (!btn) return;
+                if (btn.dataset.enabled === '0') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            });
+
+            function aplicarPainelRecomendacao(rec, itemRow) {
+                if (!rec) return;
+                section.querySelectorAll('.teacher-list-item').forEach(function(i) { i.classList.remove('active'); });
+                if (itemRow) itemRow.classList.add('active');
+
+                var cardTitle = section.querySelector('.teacher-card-title');
+                var cardMeta = section.querySelector('.teacher-card-meta');
+                var cardDescription = section.querySelector('.teacher-card-description');
+
+                if (cardTitle) {
+                    var titRec = textoExibivel(rec.titulo);
+                    cardTitle.innerHTML = titRec
+                        ? '<a href="' + (rec.link || '#') + '" style="color: inherit; text-decoration: none; cursor: pointer;">' + titRec + '</a>'
+                        : '';
+                }
+                if (cardMeta) {
+                    var meta = '';
+                    var anoTxt = textoExibivel(rec.ano_display);
+                    var temaTxt = textoExibivel(rec.tema);
+                    var profTxt = textoExibivel(rec.professor_nome);
+                    var discTxt = textoExibivel(rec.disciplina_nome || rec.disciplina);
+                    var tagStyle = '';
+                    if (rec.disciplina_cor) tagStyle += '--mp-tag-materia-cor: ' + rec.disciplina_cor + '; color: ' + rec.disciplina_cor + ';';
+                    if (rec.disciplina_cor_background) {
+                        tagStyle += '--mp-tag-materia-bg: ' + rec.disciplina_cor_background + '; background-color: ' + rec.disciplina_cor_background + ';';
+                    }
+                    if (anoTxt) meta += '<span class="teacher-meta-item"><svg style="margin-right: 6px;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.3385 5.99998L7.67179 3.33331L1.00513 5.99998L7.67179 8.66665L14.3385 5.99998ZM14.3385 5.99998V9.99998M3.67179 7.06663V10.6666C3.67179 11.1971 4.09322 11.7058 4.84337 12.0808C5.59351 12.4559 6.61093 12.6666 7.67179 12.6666C8.73266 12.6666 9.75008 12.4559 10.5002 12.0808C11.2504 11.7058 11.6718 11.1971 11.6718 10.6666V7.06663" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' + anoTxt + '</span>';
+                    if (temaTxt) meta += '<span class="teacher-meta-item"><svg style="margin-right: 6px;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' + temaTxt + '</span>';
+                    if (profTxt) meta += '<span class="teacher-meta-item"><svg style="margin-right: 6px;" width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.75 5.375C5.75 4.6166 6.42266 4 7.25 4H15.5C16.3273 4 17 4.6166 17 5.375V11.5625C17 12.3209 16.3273 12.9375 15.5 12.9375H9.89375C9.61719 12.3896 9.19297 11.917 8.66562 11.5625H11V10.875C11 10.4947 11.3352 10.1875 11.75 10.1875H13.25C13.6648 10.1875 14 10.4947 14 10.875V11.5625H15.5V5.375H7.25V6.42988C6.80937 6.1957 6.29609 6.0625 5.75 6.0625V5.375ZM5.75 6.75C6.04547 6.75 6.33806 6.80335 6.61104 6.907C6.88402 7.01065 7.13206 7.16257 7.34099 7.35409C7.54992 7.54561 7.71566 7.77298 7.82873 8.02322C7.9418 8.27345 8 8.54165 8 8.8125C8 9.08335 7.9418 9.35155 7.82873 9.60178C7.71566 9.85202 7.54992 10.0794 7.34099 10.2709C7.13206 10.4624 6.88402 10.6144 6.61104 10.718C6.33806 10.8217 6.04547 10.875 5.75 10.875C5.45453 10.875 5.16194 10.8217 4.88896 10.718C4.61598 10.6144 4.36794 10.4624 4.15901 10.2709C3.95008 10.0794 3.78434 9.85202 3.67127 9.60178C3.5582 9.35155 3.5 9.08335 3.5 8.8125C3.5 8.54165 3.5582 8.27345 3.67127 8.02322C3.78434 7.77298 3.95008 7.54561 4.15901 7.35409C4.36794 7.16257 4.61598 7.01065 4.88896 6.907C5.16194 6.80335 5.45453 6.75 5.75 6.75ZM5.12422 11.5625H6.37344C8.10078 11.5625 9.5 12.8451 9.5 14.4264C9.5 14.7422 9.22109 15 8.87422 15H2.62578C2.27891 15 2 14.7443 2 14.4264C2 12.8451 3.39922 11.5625 5.12422 11.5625Z" fill="#6B7280"/></svg>' + profTxt + '</span>';
+                    if (discTxt) meta += '<span class="teacher-tag-subject"' + (tagStyle ? ' style="' + tagStyle + '"' : '') + '>' + discTxt + '</span>';
+                    cardMeta.innerHTML = meta;
+                }
+                if (cardDescription) {
+                    var desc = textoExibivel(rec.descricao);
+                    if (desc && desc.length > 280) desc = desc.slice(0, 277) + '...';
+                    cardDescription.textContent = desc || '';
+                }
+                aplicarEstadoAcoes(rec);
+                var teacherCard = section.querySelector('.teacher-card');
+                if (teacherCard) teacherCard.style.setProperty('--lista-btn-color', rec.disciplina_cor || '');
+                atualizarBannerHero(rec);
+                carregarFavoritos().then(function() {
+                    syncBotaoFavorito(rec);
+                });
+            }
+
+            section.querySelectorAll('.teacher-list-item').forEach(function(item, index) {
+                var rec = recomendacoesData[index];
+                if (!rec) return;
+                if (window.MiniPassageirosTeacherList && typeof window.MiniPassageirosTeacherList.bindItem === 'function') {
+                    window.MiniPassageirosTeacherList.bindItem(item, {
+                        getNavigateUrl: function () {
+                            return (rec.link || '').trim();
+                        },
+                        onSelect: function () {
+                            aplicarPainelRecomendacao(rec, item);
+                        }
+                    });
+                } else {
+                    item.addEventListener('click', function(e) {
+                        if (e.target.closest('a')) return;
+                        aplicarPainelRecomendacao(rec, item);
+                    });
+                }
+            });
+            carregarFavoritos().then(function() {
+                syncBotaoFavorito(recomendacoesData[0]);
+            });
+            aplicarEstadoAcoes(recomendacoesData[0]);
+            atualizarBannerHero(recomendacoesData[0]);
+        })();
+    </script>
+    <script>
+    (function () {
+        if (!document.body.classList.contains('atividades-page') || !window.MpDashRefine) {
+            return;
+        }
+        var painel = document.getElementById('painel-filtros-atividades');
+        if (!painel) {
+            return;
+        }
+        window.MpDashRefine.initToggles();
+        window.MpDashRefine.initCloseOnOutsideClick();
+
+        function norm(s) {
+            return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        function getAtividadesSidebarFilters() {
+            var dis = [];
+            painel.querySelectorAll('.filter-checkbox[data-category="disciplina"]:checked').forEach(function (c) {
+                dis.push(norm(c.value));
+            });
+            var anos = [];
+            painel.querySelectorAll('.filter-checkbox[data-category="ano"]:checked').forEach(function (c) {
+                anos.push(norm(c.value));
+            });
+            var temas = [];
+            painel.querySelectorAll('.filter-checkbox[data-category="tema"]:checked').forEach(function (c) {
+                temas.push(norm(c.value));
+            });
+            var profRadio = painel.querySelector('input.filter-radio[name="professor"]:checked');
+            var prof = profRadio ? String(profRadio.value || 'todos') : 'todos';
+            var searchEl = document.getElementById('filtro-lateral-atividades');
+            var q = norm(searchEl ? searchEl.value : '');
+            return { dis: dis, anos: anos, temas: temas, prof: prof, q: q };
+        }
+
+        function atividadeCardMatches(el, f) {
+            if (f.q) {
+                var tit = norm(el.getAttribute('data-f-search') || '');
+                if (!tit || tit.indexOf(f.q) === -1) {
+                    return false;
+                }
+            }
+            if (f.dis.length) {
+                if (el.getAttribute('data-f-skip-disciplina') === '1') {
+                    return true;
+                }
+                var d = norm(el.getAttribute('data-f-disciplina') || '');
+                if (f.dis.indexOf(d) === -1) {
+                    return false;
+                }
+            }
+            if (f.anos.length) {
+                var a = norm(el.getAttribute('data-f-ano') || '');
+                var okA = f.anos.some(function (x) {
+                    return x === a || (a && (a.indexOf(x) !== -1 || x.indexOf(a) !== -1));
+                });
+                if (!okA) {
+                    return false;
+                }
+            }
+            if (f.temas.length) {
+                var t = norm(el.getAttribute('data-f-tema') || '');
+                if (f.temas.indexOf(t) === -1) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function applyAtividadesSidebarFilters() {
+            var f = getAtividadesSidebarFilters();
+            document.querySelectorAll('[data-mp-filter-target="1"]').forEach(function (el) {
+                el.style.display = atividadeCardMatches(el, f) ? '' : 'none';
+            });
+        }
+
+        function updateAtividadesFilterTags() {
+            var c = document.getElementById('active-filters');
+            if (!c) {
+                return;
+            }
+            window.MpDashRefine.renderFilterTags(c, painel, { onAfterRemove: applyAtividadesSidebarFilters });
+        }
+
+        painel.querySelectorAll('.filter-checkbox, .filter-radio').forEach(function (inp) {
+            inp.addEventListener('change', function () {
+                updateAtividadesFilterTags();
+            });
+        });
+
+        var searchInp = document.getElementById('filtro-lateral-atividades');
+        var debouncedApplyAtividades = window.MpDashRefine.debounce(applyAtividadesSidebarFilters, 300);
+        if (searchInp) {
+            searchInp.addEventListener('input', debouncedApplyAtividades);
+        }
+
+        var btnLimpar = document.getElementById('btn-limpar-filtros-atividades');
+        var btnAplicar = document.getElementById('btn-aplicar-filtros-atividades');
+        if (btnLimpar) {
+            btnLimpar.addEventListener('click', function () {
+                painel.querySelectorAll('.filter-checkbox').forEach(function (c) {
+                    c.checked = false;
+                });
+                var todos = painel.querySelector('input.filter-radio[value="todos"]');
+                if (todos) {
+                    todos.checked = true;
+                }
+                if (searchInp) {
+                    searchInp.value = '';
+                }
+                updateAtividadesFilterTags();
+                applyAtividadesSidebarFilters();
+            });
+        }
+        if (btnAplicar) {
+            btnAplicar.addEventListener('click', applyAtividadesSidebarFilters);
+        }
+
+        updateAtividadesFilterTags();
+    })();
+    </script>
+</body>
+
+</html>

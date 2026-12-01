@@ -1,0 +1,24 @@
+{#
+    Botão "i" de informação para cards de estatística.
+
+    Renderiza o ícone tabler-icon-alert-square-rounded em SVG inline,
+    actuando como trigger do popover gerido por assets/js/stat-info-tip.js
+    (via atributo data-stat-info).
+
+    Par Twig do helper JS MpStatInfoTip.tipHtml() em assets/js/stat-info-tip.js
+    — usar este partial em markup estático; usar o helper JS em renderizações
+    dinâmicas. Ambos partilham a mesma fonte do SVG.
+
+    Parâmetros:
+      - text      string  texto do tooltip/popover (obrigatório)
+      - variant   string  variante visual: '' (default cinza inline) ou 'metric'
+                          ('metric' = amarelo 24×24, posicionado pelo CSS no
+                          slot grid-area `icon` ou canto absoluto do card)
+      - size      int     tamanho do SVG em px (default 24)
+      - className string  classes extra a anexar ao botão
+#}
+<button type="button" class="stat-info-tip{% if variant %} stat-info-tip--{{ variant }}{% endif %}{% if className %} {{ className }}{% endif %}" data-stat-info="{{ text|e('html_attr') }}" aria-label="{{ text|e('html_attr') }}">
+    <svg width="{{ size|default(24) }}" height="{{ size|default(24) }}" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+        <path d="M12 8V12M12 16H12.01M12 3C19.2 3 21 4.8 21 12C21 19.2 19.2 21 12 21C4.8 21 3 19.2 3 12C3 4.8 4.8 3 12 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+</button>

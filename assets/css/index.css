@@ -1,0 +1,541 @@
+@import url('login.css');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    background-color: #ffffff;
+    color: #000;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* Reset do display:flex herdado de login.css para preservar o layout das colunas */
+    display: block;
+    align-items: initial;
+    justify-content: initial;
+    padding: 0;
+}
+
+/* Landing (/): sem scroll da pÃ¡gina */
+html.landing-index-page,
+body.landing-index-page {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+body.landing-index-page {
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+}
+
+body.landing-index-page .landing-page {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+}
+
+body.landing-index-page .landing-row {
+    height: 100%;
+    max-height: 100dvh;
+    overflow: hidden;
+}
+
+@media (min-width: 992px) {
+    body.landing-index-page .landing-row {
+        align-items: stretch;
+    }
+
+    body.landing-index-page .left-column {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    body.landing-index-page .landing-page .cards-grid {
+        flex: 1;
+        min-height: 0;
+        margin-bottom: clamp(16px, 2vw, 40px);
+        margin-top: clamp(16px, 2vw, 40px);
+        max-height: calc(100dvh - 2rem);
+    }
+
+    body.landing-index-page .right-column {
+        min-height: 0;
+        overflow: hidden;
+        justify-content: center;
+        padding-top: clamp(20px, 3vw, 48px);
+        padding-left: 40px;
+        padding-right: 31px;
+        padding-bottom: clamp(20px, 3vw, 48px);
+    }
+}
+
+@media (max-width: 991px) {
+    body.landing-index-page .left-column {
+        display: none;
+    }
+
+    body.landing-index-page .right-column {
+        min-height: 100dvh;
+        justify-content: center;
+        padding-top: clamp(24px, 6vw, 40px);
+        padding-bottom: clamp(24px, 6vw, 40px);
+    }
+}
+
+.container-fluid {
+    padding: 0 40px 40px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Layout landing: escala proporcional (referÃªncia 1440px) */
+.landing-page {
+    width: 100%;
+    max-width: 100%;
+    --lp-card-width: clamp(300px, 35vw, 500px);
+    --lp-col-width: clamp(320px, 38vw, 540px);
+    --lp-logo-width: clamp(180px, 18.75vw, 270px);
+    --lp-logo-height: calc(var(--lp-logo-width) * 91 / 270);
+    --lp-pad-left: clamp(16px, 4.17vw, 60px);
+    --lp-pad-right: clamp(12px, 1.67vw, 24px);
+    --lp-pad-section-y: clamp(32px, 10.42vw, 150px);
+    --lp-gap-cards: clamp(16px, 4.24vw, 61px);
+    --lp-grid-pad: clamp(20px, 2.78vw, 40px);
+    --lp-feature-h: clamp(200px, 18.33vw, 264px);
+    --lp-icon-h: clamp(90px, 10.42vw, 150px);
+    --lp-radius: clamp(8px, 0.83vw, 12px);
+    --lp-radius-lg: clamp(12px, 1.39vw, 20px);
+    --lp-role-icon: clamp(40px, 3.89vw, 56px);
+    --lp-card-inner-pad: clamp(24px, 2.5vw, 36px);
+    --lp-fs-title: clamp(20px, 1.67vw, 24px);
+    --lp-fs-subtitle: clamp(14px, 1.11vw, 16px);
+    --lp-fs-role: clamp(15px, 1.25vw, 18px);
+    --lp-fs-small: clamp(12px, 0.97vw, 14px);
+    --lp-footer-mt: clamp(24px, 3.54vw, 51px);
+    --lp-header-mb: clamp(20px, 2.29vw, 33px);
+    --lp-btn-pad: clamp(12px, 1.11vw, 16px);
+    --lp-btn-gap: clamp(12px, 1.11vw, 16px);
+}
+
+.landing-row {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    --bs-gutter-x: 0;
+}
+
+.left-column,
+.right-column {
+    position: relative;
+    width: 100%;
+    padding-left: 12px;
+}
+
+.landing-page .left-column {
+    padding-left: 32px;
+    /* padding-right: 12px; */
+}
+
+.landing-page .right-column {
+    padding-right: var(--lp-pad-right);
+}
+
+@media (min-width: 992px) {
+    .landing-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) var(--lp-col-width);
+        align-items: start;
+    }
+
+    .landing-row > .left-column,
+    .landing-row > .right-column {
+        width: 100%;
+        max-width: 100%;
+        flex: none;
+        margin: 0;
+    }
+}
+
+@media (max-width: 991px) {
+    .right-column {
+        padding-top: 40px;
+    }
+}
+
+/* Header */
+.landing-page .header-section {
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--lp-header-mb);
+    width: 100%;
+    padding-top: 0;
+    padding-right: 0;
+    padding-left: 0;
+    align-items: flex-start;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.landing-page .logo-img {
+    width: var(--lp-logo-width);
+    height: var(--lp-logo-height);
+    max-width: none;
+}
+
+
+/* Cards Grid */
+.landing-page .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--lp-gap-cards);
+    background-color: #F5F5F5;
+    padding: var(--lp-grid-pad);
+    border-radius: var(--lp-radius);
+    margin-top: clamp(24px, 3.47vw, 50px);
+    max-height: calc(100vh - var(--lp-logo-height) - 2rem);
+    overflow: hidden;
+    position: relative;
+    margin-left: 0;
+    width: 100%;
+}
+
+/* Colunas de cards para animaÃƒÂ§ÃƒÂ£o marquee */
+.landing-page .cards-column-left,
+.landing-page .cards-column-right {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.67vw, 24px);
+    animation-duration: 30s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+.landing-page .cards-column-left {
+    animation-name: scrollDown;
+}
+
+.landing-page .cards-column-right {
+    animation-name: scrollUp;
+    padding: clamp(10px, 1.39vw, 20px);
+}
+
+/* AnimaÃƒÂ§ÃƒÂ£o para rolar para baixo (coluna esquerda) */
+@keyframes scrollDown {
+    0% {
+        transform: translateY(0);
+    }
+    100% {
+        transform: translateY(-50%);
+    }
+}
+
+/* AnimaÃƒÂ§ÃƒÂ£o para rolar para cima (coluna direita) */
+@keyframes scrollUp {
+    0% {
+        transform: translateY(-50%);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
+.landing-page .feature-card {
+    height: var(--lp-feature-h);
+    width: 100%;
+    max-width: 100%;
+    background-color: #ffffff;
+    border-radius: var(--lp-radius);
+    box-shadow: 0 4px 6px 0 rgba(0, 0, 0, 0.10), 0 10px 15px 0 rgba(0, 0, 0, 0.10);
+    padding: clamp(16px, 1.74vw, 25px);
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.landing-page .card-icon-container {
+    height: var(--lp-icon-h);
+    background-color: #FFD700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0;
+    -webkit-border-radius: var(--lp-radius-lg);
+    -moz-border-radius: var(--lp-radius-lg);
+    border-radius: var(--lp-radius-lg);
+    /* margin: 20px; */
+    margin-bottom: 0px;
+}
+
+.landing-page .card-icon-container svg {
+    color: #000;
+    width: clamp(24px, 2.08vw, 30px);
+    height: clamp(24px, 2.08vw, 30px);
+}
+
+.card-content {
+    padding-top: 12px;
+}
+
+.landing-page .card-title {
+    font-size: clamp(15px, 1.25vw, 18px);
+    font-weight: 500;
+    color: #000;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+.landing-page .card-description {
+    font-size: var(--lp-fs-small);
+    font-weight: 400;
+    color: #4B5563;
+    line-height: 1.5;
+    margin: 0;
+    text-align: left;
+}
+
+/* Content Section */
+.landing-page .right-column {
+    padding: var(--lp-pad-section-y) var(--lp-pad-right) var(--lp-pad-section-y) clamp(12px, 1.39vw, 20px);
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.content-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: 0;
+    text-align: center;
+    max-width: 100%;
+    align-items: flex-end;
+    width: 100%;
+}
+
+.main-title {
+    font-size: 30px;
+    font-weight: 500;
+    color: #000;
+    line-height: 1.2;
+    margin-bottom: 24px;
+    margin-top: 0;
+    text-align: center;
+    width: 80%;
+}
+
+.main-description {
+    font-size: 16px;
+    color: #333;
+    line-height: 1.6;
+    margin-bottom: 40px;
+    text-align: center;
+    width: 100%;
+}
+
+/* Button */
+.btn-start-journey {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 32px;
+    background-color: #FFD700;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #000;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+    width: fit-content;
+    text-align: center;
+}
+
+.btn-start-journey:hover {
+    background-color: #FFC700;
+    transform: scale(1.02);
+}
+
+.btn-start-journey:active {
+    transform: scale(0.98);
+}
+
+.btn-start-journey svg {
+    flex-shrink: 0;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .landing-page .cards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .landing-page .right-column .header-section,
+    .landing-page .right-column .content-section,
+    .landing-page .right-column .landing-footer {
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+/* =====================================================================
+   Landing â€” card "Quem Ã©s tu?" (reaproveita .login-card de login.css)
+   ===================================================================== */
+.landing-card {
+    width: 100%;
+    max-width: var(--lp-card-width);
+    padding: var(--lp-card-inner-pad);
+    border-radius: var(--lp-radius);
+    border: 1px solid rgba(217, 217, 217, 0.20);
+    box-shadow: 0 25px 50px 0 rgba(0, 0, 0, 0.25);
+    /* box-shadow: 0 14px 40px rgba(0, 0, 0, 0.10); */
+    background-color: #ffffff;
+}
+
+.landing-card .welcome-title {
+    font-size: var(--lp-fs-title);
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: clamp(6px, 0.56vw, 8px);
+}
+
+.landing-card .welcome-subtitle {
+    font-size: var(--lp-fs-subtitle);
+    font-weight: 500;
+    color: #4B5563;
+    text-align: center;
+    margin-bottom: clamp(16px, 1.53vw, 22px);
+}
+
+.landing-card .separator {
+    margin: clamp(16px, 1.53vw, 22px) 0;
+}
+
+.landing-card .separator-line {
+    background-color: #E5E7EB;
+}
+
+.landing-card .separator-text {
+    color: #6B7280;
+    font-size: var(--lp-fs-small);
+}
+
+.landing-card .btn-role-choice + .btn-role-choice {
+    margin-top: clamp(8px, 0.83vw, 12px);
+}
+
+.landing-card .btn-role-choice {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    padding: var(--lp-btn-pad);
+    gap: var(--lp-btn-gap);
+    text-decoration: none;
+    color: #000;
+    background-color: #F5F5F5;
+    border: none;
+    border: 1px solid rgba(0, 0, 0, 0.00);
+    border-radius: var(--lp-radius);
+    font-weight: 600;
+}
+
+.landing-card .btn-role-choice:hover {
+    background-color: #EEEEEE;
+}
+
+.landing-card .btn-role-choice .role-icon {
+    width: var(--lp-role-icon);
+    height: var(--lp-role-icon);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    background: #FFFFFF;
+    border-radius: 50%;
+}
+
+.landing-card .btn-role-choice .role-icon-img {
+    display: block;
+    width: auto;
+    height: clamp(18px, 1.67vw, 24px);
+    max-width: clamp(22px, 2.08vw, 30px);
+}
+
+.landing-card .btn-role-choice .role-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    gap: 2px;
+}
+
+.landing-card .btn-role-choice .role-title {
+    font-weight: 700;
+    color: #000;
+    font-size: var(--lp-fs-role);
+}
+
+.landing-card .btn-role-choice .role-sub {
+    font-weight: 400;
+    color: #6B7280;
+    font-size: var(--lp-fs-small);
+}
+
+.landing-card .landing-btn-create {
+    text-decoration: none;
+    color: #000;
+    background-color: #F5F5F5;
+    border: 1px solid #D9D9D9;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.landing-card .landing-btn-create:hover {
+    background-color: #EEEEEE;
+}
+
+.landing-footer {
+    margin-top: var(--lp-footer-mt);
+    text-align: center;
+    width: 100%;
+    max-width: var(--lp-card-width);
+}
+
+.landing-page .footer-text {
+    font-size: var(--lp-fs-small);
+}
+
+/* Coluna direita: conteÃºdo proporcional Ã  borda direita */
+.landing-page .right-column .header-section,
+.landing-page .right-column .content-section,
+.landing-page .right-column .landing-footer {
+    width: 100%;
+    max-width: var(--lp-card-width);
+    margin-left: auto;
+}
+
+.right-column .content-section {
+    align-items: stretch;
+}
+
+ 

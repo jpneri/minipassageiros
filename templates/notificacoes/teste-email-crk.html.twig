@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste de E-mail - Mini Passageiros</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #ececec;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 24px rgba(0, 0, 0, 0.1);
+      padding: 24px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.1;
+    }
+    p {
+      margin: 0 0 14px;
+      color: #374151;
+      line-height: 1.55;
+    }
+    .email-row {
+      font-size: 13px;
+      color: #374151;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+    }
+    .email-row strong {
+      color: #111827;
+    }
+    .muted {
+      color: #9ca3af;
+      font-weight: 600;
+    }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      background: linear-gradient(180deg, #ffe01a 0%, #ffd700 35%, #f5cc00 100%);
+      color: #0a0a0a;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-weight: 800;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .btn:hover { filter: brightness(0.98); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn.secondary {
+      font-weight: 700;
+      text-align: center;
+    }
+    .btn.secondary.btn-email-design-ok {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+    }
+    .btn.secondary.btn-email-design-ok:hover {
+      background: #d1fae5;
+      filter: none;
+    }
+    .btn.secondary.btn-email-design-pendente {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+    }
+    .btn.secondary.btn-email-design-pendente:hover {
+      background: #fef3c7;
+      filter: none;
+    }
+    .legenda-email-design {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      margin: 0 0 14px;
+      font-size: 12px;
+      color: #4b5563;
+      align-items: center;
+    }
+    .legenda-email-design span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legenda-sw {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid;
+      flex-shrink: 0;
+    }
+    .legenda-sw.ok { background: #ecfdf5; border-color: #6ee7b7; }
+    .legenda-sw.pend { background: #fffbeb; border-color: #fcd34d; }
+    .result {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+    }
+    .result.ok { border-color: #86efac; background: #f0fdf4; color: #14532d; }
+    .result.err { border-color: #fca5a5; background: #fef2f2; color: #7f1d1d; }
+    .help {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 6px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 12px;
+    }
+    .tabs label {
+      cursor: pointer;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #4b5563;
+      background: #f3f4f6;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+    .tabs label:hover {
+      background: #e5e7eb;
+    }
+    .tabs input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #tab-geral:checked ~ .tabs label[for="tab-geral"],
+    #tab-aluno:checked ~ .tabs label[for="tab-aluno"],
+    #tab-professor:checked ~ .tabs label[for="tab-professor"] {
+      background: #fff9e6;
+      border-color: #f5cc00;
+      color: #111827;
+    }
+    .panel {
+      display: none;
+      margin-top: 12px;
+    }
+    #tab-geral:checked ~ .panels .panel-geral,
+    #tab-aluno:checked ~ .panels .panel-aluno,
+    #tab-professor:checked ~ .panels .panel-professor {
+      display: block;
+    }
+    .panel h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #111827;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Teste de envio de e-mail</h1>
+    <p>Esta página é temporária para testar o disparo manual de e-mail por tipo de notificação e público.</p>
+
+    <div class="email-row"><strong>Destino de todos os testes:</strong> {{ emailDestinoFixo }}</div>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:10px;">As secções Geral / Aluno / Professor organizam apenas o tipo de notificação. O envio vai sempre para <strong>{{ emailDestinoFixo }}</strong> (não é necessário existir conta com este e-mail na base de dados).</p>
+    <div class="legenda-email-design">
+      <span><i class="legenda-sw ok" role="img" aria-label="Layout dedicado"></i> E-mail com layout dedicado no template</span>
+      <span><i class="legenda-sw pend" role="img" aria-label="Layout genérico"></i> E-mail ainda genérico (texto / bloco padrão)</span>
+    </div>
+
+    <p>
+      <a class="btn" href="{{ urlDisparo }}?tipo=resultado_atividade&amp;secao=aluno">Enviar exemplo (resultado da atividade)</a>
+    </p>
+
+    <input type="radio" name="tab" id="tab-geral"{% if (secaoAtiva|default('geral')) == 'geral' %} checked{% endif %}>
+    <input type="radio" name="tab" id="tab-aluno"{% if (secaoAtiva|default('geral')) == 'aluno' %} checked{% endif %}>
+    <input type="radio" name="tab" id="tab-professor"{% if (secaoAtiva|default('geral')) == 'professor' %} checked{% endif %}>
+
+    <div class="tabs">
+      <label for="tab-geral">Geral</label>
+      <label for="tab-aluno">Aluno</label>
+      <label for="tab-professor">Professor</label>
+    </div>
+
+    <div class="panels">
+      <div class="panel panel-geral">
+        <h2>Notificações gerais</h2>
+        <p style="font-size:13px;color:#6b7280;margin-bottom:10px;">Apenas novidades do sistema (envio para {{ emailDestinoFixo }}).</p>
+        <div class="grid">
+          {% for tipo in tiposGeral %}
+            <a class="btn secondary {{ tipo.emailDesignCompleto ? 'btn-email-design-ok' : 'btn-email-design-pendente' }}" href="{{ urlDisparo }}?tipo={{ tipo.id }}&amp;secao=geral">Teste: {{ tipo.label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="panel panel-aluno">
+        <h2>Notificações para alunos</h2>
+        <p style="font-size:13px;color:#6b7280;margin-bottom:10px;">Tipos pensados para alunos (envio para {{ emailDestinoFixo }}).</p>
+        <div class="grid">
+          {% for tipo in tiposAluno %}
+            <a class="btn secondary {{ tipo.emailDesignCompleto ? 'btn-email-design-ok' : 'btn-email-design-pendente' }}" href="{{ urlDisparo }}?tipo={{ tipo.id }}&amp;secao=aluno{% if tipo.email_audience is defined %}&amp;email_audience={{ tipo.email_audience }}{% endif %}">Teste: {{ tipo.label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="panel panel-professor">
+        <h2>Notificações para professores</h2>
+        <p style="font-size:13px;color:#6b7280;margin-bottom:10px;">Vínculos, respostas e conclusões de grupo (envio para {{ emailDestinoFixo }}).</p>
+        <div class="grid">
+          {% for tipo in tiposProfessor %}
+            <a class="btn secondary {{ tipo.emailDesignCompleto ? 'btn-email-design-ok' : 'btn-email-design-pendente' }}" href="{{ urlDisparo }}?tipo={{ tipo.id }}&amp;secao=professor{% if tipo.email_audience is defined %}&amp;email_audience={{ tipo.email_audience }}{% endif %}">Teste: {{ tipo.label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    {% if resultado %}
+      <div class="result {{ resultado.status == 'enviado' ? 'ok' : 'err' }}">
+        <strong>Status:</strong> {{ resultado.status }}<br>
+        <strong>Tipo:</strong> {{ resultado.tipo|default('n/d') }}<br>
+        <strong>Mensagem:</strong> {{ resultado.message|default('') }}
+      </div>
+    {% endif %}
+    <p class="help">Após testar, removemos esta rota para manter o projeto limpo e seguro.</p>
+  </div>
+</body>
+</html>

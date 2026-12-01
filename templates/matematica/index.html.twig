@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matemática - Mini Passageiros</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/matematica_resultados.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    <style>
+        /* Estilos do botão expansível */
+        .btn-lista {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background-color: #f5f5f5;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-size: 15px;
+            color: #333;
+            width: 48px;
+            height: 48px;
+            overflow: hidden;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .btn-lista .icon-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 19px;
+            position: relative;
+            flex-shrink: 0;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .btn-lista .icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .icon-heart {
+            width: 20px;
+            height: 19px;
+            opacity: 1;
+        }
+
+        .icon-checkmark {
+            width: 14px;
+            height: 16px;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+
+        .btn-lista .icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .btn-lista:hover {
+                background-color: var(--lista-btn-color, #10b981);
+                transition: all 0.3s ease;
+            }
+
+            .btn-lista:hover .icon-heart svg path {
+                stroke: white;
+                fill: white;
+                transition: stroke 0.3s ease, fill 0.3s ease;
+            }
+
+            .btn-lista.ativo:hover {
+                background-color: var(--lista-btn-color, #10b981);
+            }
+
+            .btn-lista.ativo:hover .icon-heart svg path {
+                stroke: transparent;
+                fill: transparent;
+            }
+        }
+
+        .btn-lista .icon-heart svg path {
+            stroke: #9CA3AF;
+            fill: transparent;
+            transition: stroke 0.3s ease, fill 0.3s ease;
+        }
+
+        .btn-lista .texto {
+            opacity: 0;
+            width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-weight: 500;
+            margin-left: 0;
+            font-size: 15px;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-lista.ativo {
+            background-color: var(--lista-btn-color, #10b981);
+            color: white;
+            width: 168px;
+            justify-content: flex-start;
+            padding: 12px 18px;
+            gap: 14px;
+        }
+
+        .btn-lista.ativo .icon-heart {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+
+        .btn-lista.ativo .icon-checkmark {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .btn-lista.ativo .texto {
+            opacity: 1;
+            width: auto;
+            margin-left: 0;
+        }
+
+        .btn-lista.ativo .icon-container {
+            width: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <!-- Main Content Wrapper -->
+            <div class="main-content-wrapper">
+                <!-- Main Content (Sidebar de Filtros) -->
+                <div class="disciplina-filters-sidebar">
+                    <!-- Header -->
+                    <header class="disciplina-filters-header">
+                        <div class="disciplina-filters-logo">
+                            <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                        </div>
+                    </header>
+
+                    <!-- Content Area -->
+                    <div class="disciplina-filters-content">
+                        <h2 class="disciplina-filters-title">Pesquisar</h2>
+
+                        <!-- Search Input -->
+                        <div class="disciplina-search-container">
+                            <div class="disciplina-input-wrapper">
+                                <i class="fas fa-search disciplina-search-icon"></i>
+                                <input type="text" class="disciplina-search-input" placeholder="Pesquisar...">
+                            </div>
+                        </div>
+
+                        <!-- Active Filters -->
+                        <div class="disciplina-filters-active">
+                            <div class="disciplina-filter-tag">
+                                <span>Matemática</span>
+                                <button class="disciplina-filter-remove"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="disciplina-filter-tag">
+                                <span>5º Ano</span>
+                                <button class="disciplina-filter-remove"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Refine Section -->
+                        <h2 class="disciplina-filters-title">Refinar</h2>
+
+                        <div class="disciplina-refine-options">
+                            <div class="disciplina-refine-item">
+                                <i class="fas fa-user-tie disciplina-refine-icon"></i>
+                                <span>Professor(a)</span>
+                            </div>
+                            <div class="disciplina-refine-item">
+                                <i class="fas fa-graduation-cap disciplina-refine-icon"></i>
+                                <span>Ano</span>
+                            </div>
+                            <div class="disciplina-refine-item">
+                                <i class="fas fa-tag disciplina-refine-icon"></i>
+                                <span>Tema</span>
+                            </div>
+                            <div class="disciplina-refine-item">
+                                <i class="fas fa-book-open disciplina-refine-icon"></i>
+                                <span>Disciplina</span>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="disciplina-action-buttons">
+                            <button class="disciplina-btn disciplina-btn-clear">Limpar Filtros</button>
+                            <button class="disciplina-btn disciplina-btn-apply">Aplicar Filtros</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Miolo (Área Principal) -->
+                <div class="main-miolo" style="padding-left: 200px;">
+                    <!-- Header Navigation -->
+                    <div class="miolo-header" style="border-bottom: none;">
+                        <div class="header-content">
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <a href="/dash/home" style="text-decoration: none; color: inherit;">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </a>
+                                <h1 class="page-title">Matemática</h1>
+                            </div>
+                            <p class="page-subtitle">Encontrados 68 resultados</p>
+                        </div>
+                        <div class="welcome-logo">
+                            <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                        </div>
+                    </div>
+
+                    <!-- Tabs Navigation -->
+                    <div class="tabs-container" style="border-bottom: none; margin-bottom: 0;">
+                        <button class="tab-button active" data-tab="todas">Todas</button>
+                        <button class="tab-button" data-tab="atividades">Atividades</button>
+                        <button class="tab-button" data-tab="recursos">Recursos</button>
+                    </div>
+                    
+                    <!-- Conteúdo da aba Todas -->
+                    <div class="tab-content" id="tab-todas" style="padding: 0 32px;">
+                        <!-- Seção: Atividades -->
+                        <div class="disciplina-resultados-section">
+                            <h2 class="section-title"style="
+                            color: #1F2937;
+                            font-family: Inter;
+                            font-size: 24px;
+                            font-style: normal;
+                            margin-bottom: 16px;
+                            font-weight: 700;
+                            line-height: normal;
+                            margin-left: 0px;
+                        ">Atividades</h2>
+                            <div class="disciplina-resultados-layout">
+                                <!-- Lista lateral -->
+                                <div class="disciplina-resultados-list">
+                                    <div class="disciplina-resultados-list-item active">
+                                        <h3 class="disciplina-resultados-list-title"><a href="/dash/atividades/detalhes/1" style="color: inherit; text-decoration: none; cursor: pointer;">Equipamentos de Proteção</a></h3>
+                                        <p class="disciplina-resultados-list-subtitle">Encontre a rota mais eficiente e ecológica...</p>
+                                    </div>
+                                    <div class="disciplina-resultados-list-item">
+                                        <h3 class="disciplina-resultados-list-title">Questionário de sinais de trânsito</h3>
+                                        <p class="disciplina-resultados-list-subtitle">Teste os seus conhecimentos sobre os sinais...</p>
+                                    </div>
+                                    <div class="disciplina-resultados-list-item">
+                                        <h3 class="disciplina-resultados-list-title">Simulação de Segurança de Autocarros</h3>
+                                        <p class="disciplina-resultados-list-subtitle">Navegue por cenários interativos para aprender...</p>
+                                    </div>
+                                    <div class="disciplina-resultados-list-item">
+                                        <h3 class="disciplina-resultados-list-title">Calculadora de pegada de carbono</h3>
+                                        <p class="disciplina-resultados-list-subtitle">Veja como as suas escolhas de viagem impactam...</p>
+                                    </div>
+                                    <div class="disciplina-resultados-list-footer">
+                                        chegou ao fim da lista
+                                    </div>
+                                </div>
+
+                                <!-- Card principal -->
+                                <div class="disciplina-resultados-card">
+                                    <div class="disciplina-resultados-card-header">
+                                        <div class="disciplina-resultados-card-title-group">
+                                            <h3 class="disciplina-resultados-card-title"><a href="/dash/atividades/detalhes/1" style="color: inherit; text-decoration: none; cursor: pointer;">Equipamentos de Proteção</a></h3>
+                                            <div class="disciplina-resultados-card-meta">
+                                                <span class="disciplina-resultados-meta-item">
+                                                    <svg style="margin-right: 6px;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M14.3385 5.99998L7.67179 3.33331L1.00513 5.99998L7.67179 8.66665L14.3385 5.99998ZM14.3385 5.99998V9.99998M3.67179 7.06663V10.6666C3.67179 11.1971 4.09322 11.7058 4.84337 12.0808C5.59351 12.4559 6.61093 12.6666 7.67179 12.6666C8.73266 12.6666 9.75008 12.4559 10.5002 12.0808C11.2504 11.7058 11.6718 11.1971 11.6718 10.6666V7.06663" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    </svg>
+                                                    5º Ano
+                                                </span>
+                                                <span class="disciplina-resultados-meta-item">
+                                                    <svg style="margin-right: 6px;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    </svg>
+                                                    Cidadania
+                                                </span>
+                                                <span class="disciplina-resultados-meta-item">
+                                                    <svg style="margin-right: 6px;" width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M5.75 5.375C5.75 4.6166 6.42266 4 7.25 4H15.5C16.3273 4 17 4.6166 17 5.375V11.5625C17 12.3209 16.3273 12.9375 15.5 12.9375H9.89375C9.61719 12.3896 9.19297 11.917 8.66562 11.5625H11V10.875C11 10.4947 11.3352 10.1875 11.75 10.1875H13.25C13.6648 10.1875 14 10.4947 14 10.875V11.5625H15.5V5.375H7.25V6.42988C6.80937 6.1957 6.29609 6.0625 5.75 6.0625V5.375ZM5.75 6.75C6.04547 6.75 6.33806 6.80335 6.61104 6.907C6.88402 7.01065 7.13206 7.16257 7.34099 7.35409C7.54992 7.54561 7.71566 7.77298 7.82873 8.02322C7.9418 8.27345 8 8.54165 8 8.8125C8 9.08335 7.9418 9.35155 7.82873 9.60178C7.71566 9.85202 7.54992 10.0794 7.34099 10.2709C7.13206 10.4624 6.88402 10.6144 6.61104 10.718C6.33806 10.8217 6.04547 10.875 5.75 10.875C5.45453 10.875 5.16194 10.8217 4.88896 10.718C4.61598 10.6144 4.36794 10.4624 4.15901 10.2709C3.95008 10.0794 3.78434 9.85202 3.67127 9.60178C3.5582 9.35155 3.5 9.08335 3.5 8.8125C3.5 8.54165 3.5582 8.27345 3.67127 8.02322C3.78434 7.77298 3.95008 7.54561 4.15901 7.35409C4.36794 7.16257 4.61598 7.01065 4.88896 6.907C5.16194 6.80335 5.45453 6.75 5.75 6.75ZM5.12422 11.5625H6.37344C8.10078 11.5625 9.5 12.8451 9.5 14.4264C9.5 14.7422 9.22109 15 8.87422 15H2.62578C2.27891 15 2 14.7443 2 14.4264C2 12.8451 3.39922 11.5625 5.12422 11.5625Z" fill="#6B7280"/>
+                                                    </svg>
+                                                    Profª Ana Paula
+                                                </span>
+                                                <span class="disciplina-resultados-tag-subject">Matemática</span>
+                                            </div>
+                                        </div>
+                                        <button class="btn-lista" id="botao-lista">
+                                            <div class="icon-container">
+                                                <div class="icon icon-heart">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 19" fill="none">
+                                                        <path d="M17.513 9.58341L10.013 17.0114L2.513 9.58341C2.0183 9.10202 1.62864 8.52342 1.36854 7.88404C1.10845 7.24466 0.983558 6.55836 1.00173 5.86834C1.01991 5.17832 1.18076 4.49954 1.47415 3.87474C1.76755 3.24994 2.18713 2.69266 2.70648 2.23799C3.22583 1.78331 3.8337 1.4411 4.49181 1.23289C5.14991 1.02468 5.844 0.954991 6.53036 1.02821C7.21673 1.10143 7.8805 1.31596 8.47987 1.65831C9.07925 2.00066 9.60124 2.46341 10.013 3.01741C10.4265 2.46743 10.9491 2.00873 11.5481 1.67001C12.1471 1.3313 12.8095 1.11986 13.4939 1.04893C14.1784 0.977998 14.8701 1.04911 15.5258 1.2578C16.1815 1.46649 16.787 1.80828 17.3045 2.26177C17.8221 2.71526 18.2404 3.27069 18.5334 3.8933C18.8264 4.51591 18.9877 5.19229 19.0073 5.88012C19.0269 6.56794 18.9043 7.2524 18.6471 7.89066C18.39 8.52891 18.0039 9.10723 17.513 9.58941" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    </svg>
+                                                </div>
+                                                <div class="icon icon-checkmark">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 16" fill="none">
+                                                        <path d="M13.7063 3.2937C14.0969 3.68433 14.0969 4.3187 13.7063 4.70933L5.70627 12.7093C5.31565 13.1 4.68127 13.1 4.29065 12.7093L0.290649 8.70933C-0.0999756 8.3187 -0.0999756 7.68433 0.290649 7.2937C0.681274 6.90308 1.31565 6.90308 1.70627 7.2937L5.00002 10.5843L12.2938 3.2937C12.6844 2.90308 13.3188 2.90308 13.7094 3.2937H13.7063Z" fill="white"/>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                            <span class="texto">Na minha lista</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Área colorida no lugar da imagem -->
+                                    <div class="disciplina-resultados-hero"></div>
+
+                                    <!-- Descrição -->
+                                    <p class="disciplina-resultados-card-description">
+                                        Este jogo interativo desafia-o a encontrar a rota mais eficiente e ecológica entre
+                                        dois pontos da cidade.
+                                        Considere o tempo, o custo e o impacto ambiental para obter a pontuação mais
+                                        elevada!
+                                    </p>
+
+                                    <!-- Botões de ação -->
+                                    <div class="disciplina-resultados-card-actions">
+                                        <button class="disciplina-resultados-btn disciplina-resultados-btn-primary" onclick="window.open('aprender.html', '_blank')">
+                                            <svg width="20" height="16" viewBox="0 0 20 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <g clip-path="url(#clip0_282_5702)">
+                                                <path d="M5 2C5 0.896875 5.89687 0 7 0H18C19.1031 0 20 0.896875 20 2V11C20 12.1031 19.1031 13 18 13H10.525C10.1562 12.2031 9.59062 11.5156 8.8875 11H12V10C12 9.44687 12.4469 9 13 9H15C15.5531 9 16 9.44687 16 10V11H18V2H7V3.53437C6.4125 3.19375 5.72813 3 5 3V2ZM5 4C5.39397 4 5.78407 4.0776 6.14805 4.22836C6.51203 4.37913 6.84274 4.6001 7.12132 4.87868C7.3999 5.15726 7.62087 5.48797 7.77164 5.85195C7.9224 6.21593 8 6.60603 8 7C8 7.39397 7.9224 7.78407 7.77164 8.14805C7.62087 8.51203 7.3999 8.84274 7.12132 9.12132C6.84274 9.3999 6.51203 9.62087 6.14805 9.77164C5.78407 9.9224 5.39397 10 5 10C4.60603 10 4.21593 9.9224 3.85195 9.77164C3.48797 9.62087 3.15726 9.3999 2.87868 9.12132C2.6001 8.84274 2.37913 8.51203 2.22836 8.14805C2.0776 7.78407 2 7.39397 2 7C2 6.60603 2.0776 6.21593 2.22836 5.85195C2.37913 5.48797 2.6001 5.15726 2.87868 4.87868C3.15726 4.6001 3.48797 4.37913 3.85195 4.22836C4.21593 4.0776 4.60603 4 5 4ZM4.16563 11H5.83125C8.13437 11 10 12.8656 10 15.1656C10 15.625 9.62812 16 9.16562 16H0.834375C0.371875 16 0 15.6281 0 15.1656C0 12.8656 1.86563 11 4.16563 11Z" fill="#1F2937"/>
+                                                </g>
+                                                <defs>
+                                                <clipPath id="clip0_282_5702_1">
+                                                <path d="M0 0H20V16H0V0Z" fill="white"/>
+                                                </clipPath>
+                                                </defs>
+                                                </svg>
+                                            <span>Aprender</span>
+                                        </button>
+                                        <button class="disciplina-resultados-btn disciplina-resultados-btn-secondary" onclick="window.open('aprender.html', '_blank')">
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M14 15L18.07 19.284C18.4128 19.6447 18.8632 19.8844 19.3538 19.9674C19.8444 20.0503 20.3487 19.9719 20.7909 19.744C21.2332 19.516 21.5896 19.1508 21.8067 18.7031C22.0238 18.2554 22.0899 17.7494 21.995 17.261L20.395 9.02899M8 9V11M7 10H9M14 10H16M15.5 5C16.8261 5 18.0978 5.52678 19.0355 6.46447C19.9732 7.40215 20.5 8.67392 20.5 10C20.5 11.3261 19.9732 12.5979 19.0355 13.5355C18.0978 14.4732 16.8261 15 15.5 15H10L5.985 19.227C5.64156 19.5886 5.1899 19.8288 4.69808 19.9113C4.20626 19.9939 3.70094 19.9143 3.25826 19.6847C2.81558 19.4551 2.45952 19.0878 2.24376 18.6382C2.02799 18.1886 1.9642 17.681 2.062 17.192L3.696 9.019C3.92281 7.88546 4.53539 6.86553 5.42949 6.13278C6.3236 5.40003 7.44399 4.99973 8.6 5H15.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                            <span>Praticar</span>
+                                        </button>
+                                        <button class="disciplina-resultados-btn disciplina-resultados-btn-outline">
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M4 17V19C4 19.5304 4.21071 20.0391 4.58579 20.4142C4.96086 20.7893 5.46957 21 6 21H18C18.5304 21 19.0391 20.7893 19.4142 20.4142C19.7893 20.0391 20 19.5304 20 19V17M7 11L12 16M12 16L17 11M12 16V4" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                            <span>Descarregar PDF</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Conteúdo da aba Atividades -->
+                    <div class="tab-content" id="tab-atividades" style="display: none; padding: 0 32px;">
+                        <!-- Mesmo conteúdo que Todas, mas filtrado -->
+                    </div>
+
+                    <!-- Conteúdo da aba Recursos -->
+                    <div class="tab-content" id="tab-recursos" style="display: none; padding: 0 32px;">
+                        <!-- Conteúdo de recursos -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/assets/js/home.js"></script>
+    <script src="/assets/js/matematica_resultados.js"></script>
+    <script>
+        // Funcionalidade do botão "Na minha lista"
+        document.addEventListener('DOMContentLoaded', function() {
+            const listButton = document.getElementById('botao-lista');
+            if (listButton) {
+                listButton.addEventListener('click', function() {
+                    // Toggle da classe ativo (o CSS cuida da animação)
+                    this.classList.toggle('ativo');
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
+

@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Percursos de Aprendizagem - Mini Passageiros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/dash-skeleton.css">
+    <link rel="stylesheet" href="/assets/css/respostas.css">
+    <link rel="stylesheet" href="/assets/css/professores-meus-alunos.css">
+    <link rel="stylesheet" href="/assets/css/professores-minhas-atividades.css">
+    <link rel="stylesheet" href="/assets/css/atividade-preview.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    <noscript><style>#percursos-main-skeleton,#prof-percursos-aside-metrics-skel{display:none!important}</style></noscript>
+</head>
+<body class="portal-professor professores-meus-alunos-page professores-minhas-atividades-page professor-percursos-page"{% if apiBearerToken is defined and apiBearerToken %} data-session-api-token="{{ apiBearerToken|e('html_attr') }}"{% endif %}{% if nomeProfessorSessao is defined and nomeProfessorSessao %} data-professor-nome="{{ nomeProfessorSessao|e('html_attr') }}"{% endif %}>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <div class="main-content-wrapper">
+                <div class="main-miolo">
+                    <div class="prof-minhas-atividades-layout">
+                        <div class="prof-minhas-atividades__page">
+                            <div class="prof-minhas-atividades__main">
+                                <div id="percursos-main-skeleton" class="percursos-main-skel" aria-busy="true" aria-label="A carregar percursos de aprendizagem">
+                                    <div class="percursos-main-skel__wrap" aria-hidden="true">
+                                        <div class="percursos-main-skel__header">
+                                            <div class="percursos-main-skel__header-text">
+                                                <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                                <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                            </div>
+                                            <span class="mp-dash-skel percursos-main-skel__logo"></span>
+                                        </div>
+                                        <div class="percursos-main-skel__card">
+                                            <div class="percursos-main-skel__card-top">
+                                                <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short"></span>
+                                                <div class="percursos-main-skel__tools">
+                                                    <span class="mp-dash-skel percursos-main-skel__search"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                                </div>
+                                            </div>
+                                            <div class="percursos-main-skel__rows">
+                                                {% for sk in 1..8 %}
+                                                <div class="percursos-main-skel__row">
+                                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--status"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short"></span>
+                                                    <span class="mp-dash-skel mp-dash-skel--btn"></span>
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <div class="percursos-main-skel__pagination">
+                                            <span class="mp-dash-skel percursos-main-skel__pag-btn"></span>
+                                            <span class="mp-dash-skel percursos-main-skel__pag-num"></span>
+                                            <span class="mp-dash-skel percursos-main-skel__pag-btn"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="miolo-header">
+                                    <div class="header-content">
+                                        <h1 class="page-title">Meus Percursos de Aprendizagem</h1>
+                                        <p class="page-subtitle">Percursos que incluem as suas atividades ou que pode acompanhar na plataforma. Utilize a pesquisa na tabela para localizar um percurso.</p>
+                                    </div>
+                                    <div class="welcome-logo">
+                                        <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                                    </div>
+                                </div>
+
+                                <div class="prof-meus-alunos-card prof-percursos-card" id="prof-percursos-card">
+                                    <div class="prof-meus-alunos-card__toolbar">
+                                        <h2 class="prof-meus-alunos-card__title">Percursos de Aprendizagem</h2>
+                                        <div class="prof-meus-alunos-card__tools">
+                                            <label class="prof-meus-alunos-search-wrap">
+                                                <span class="visually-hidden">Procurar percurso</span>
+                                                <i class="fas fa-search" aria-hidden="true"></i>
+                                                <input type="search" id="table-search-percursos" class="prof-meus-alunos-search-input" placeholder="Procurar percurso..." autocomplete="off">
+                                            </label>
+                                            <button type="button" class="prof-meus-alunos-tool-btn" id="btn-ordenar-titulo-percursos" title="Ordenar por título">
+                                                <i class="fas fa-arrow-down-a-z"></i> Ordenar
+                                            </button>
+                                            <button type="button" class="prof-meus-alunos-tool-btn" id="btn-filtrar-percursos" title="Aplicar pesquisa na tabela">
+                                                <i class="fas fa-filter" aria-hidden="true"></i> Filtrar
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="prof-meus-alunos-table-wrap">
+                                        <table class="respostas-table prof-meus-alunos-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Atividade</th>
+                                                    <th>Status</th>
+                                                    <th>Disciplinas</th>
+                                                    <th>Anos</th>
+                                                    <th>Ação</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tbody-prof-percursos"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="pagination-container prof-meus-alunos-pagination" id="pagination-percursos" hidden>
+                                    <button type="button" class="pagination-btn pagination-arrow" id="page-prev-percursos" aria-label="Página anterior"><i class="fas fa-chevron-left"></i></button>
+                                    <div class="pagination-numbers" id="pagination-numbers-percursos"></div>
+                                    <button type="button" class="pagination-btn pagination-arrow" id="page-next-percursos" aria-label="Próxima página"><i class="fas fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+
+                            <aside class="prof-minhas-atividades__aside" aria-label="Resumo e ações">
+                                <div class="prof-minhas-atividades__aside-inner">
+                                    <div class="prof-minhas-atividades__aside-logo">
+                                        <img src="/assets/img/logo.svg" alt="Mini Passageiros" class="logo-img">
+                                    </div>
+                                    <button type="button" class="prof-minhas-atividades__cta prof-percursos__cta-criar" data-bs-toggle="modal" data-bs-target="#modalCriarPercursoAprendizagem">
+                                        Criar percurso <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                    </button>
+                                    <div class="prof-percursos-aside-metrics-stack">
+                                        <div id="prof-percursos-aside-metrics" class="d-flex flex-column gap-2"></div>
+                                        <div id="prof-percursos-aside-metrics-skel" class="prof-percursos-aside-metrics-skel" aria-hidden="true">
+                                            <div class="prof-percursos-aside-metric-skel">
+                                                <span class="mp-dash-skel prof-percursos-aside-metric-skel__title"></span>
+                                                <span class="mp-dash-skel prof-percursos-aside-metric-skel__corner"></span>
+                                                <span class="mp-dash-skel prof-percursos-aside-metric-skel__value"></span>
+                                            </div>
+                                            <div class="prof-percursos-aside-metric-skel">
+                                                <span class="mp-dash-skel prof-percursos-aside-metric-skel__title"></span>
+                                                <span class="mp-dash-skel prof-percursos-aside-metric-skel__corner"></span>
+                                                <span class="mp-dash-skel prof-percursos-aside-metric-skel__value"></span>
+                                            </div>
+                                            <div class="prof-percursos-aside-metric-skel prof-percursos-aside-metric-skel--disc">
+                                                <span class="mp-dash-skel prof-percursos-aside-metric-skel__title"></span>
+                                                <span class="mp-dash-skel mp-dash-skel--pill prof-percursos-aside-metric-skel__badge"></span>
+                                                <span class="mp-dash-skel prof-percursos-aside-metric-skel__value"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </aside>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Criar percurso de aprendizagem (2 passos) -->
+    <div class="modal fade prof-modal-percurso" id="modalCriarPercursoAprendizagem" tabindex="-1" aria-labelledby="modalCriarPercursoAprendizagemTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content prof-modal-percurso__content">
+                <div class="modal-header prof-modal-percurso__header">
+                    <div class="prof-modal-percurso__identidade">
+                        <div class="prof-modal-percurso__icon" aria-hidden="true">
+                            <img src="/assets/img/abelha.svg" alt="" />
+                        </div>
+                        <div>
+                            <h5 class="modal-title" id="modalCriarPercursoAprendizagemTitulo">Criar percurso de aprendizagem</h5>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+
+                <div class="modal-body prof-modal-percurso__body">
+                    <div class="prof-modal-percurso__steps" role="tablist" aria-label="Passos do percurso">
+                        <div class="prof-modal-percurso__steps-bar" aria-hidden="true">
+                            <div class="prof-modal-percurso__steps-bar-fill" id="percurso-steps-bar-fill"></div>
+                        </div>
+                        <button type="button" class="prof-modal-percurso-step is-active" id="percurso-step-1-btn" data-step="1" aria-controls="percurso-step-1" aria-selected="true">
+                            <span class="prof-modal-percurso-step__num">1</span>
+                            <span class="prof-modal-percurso-step__label">Dados do percurso</span>
+                        </button>
+                        <button type="button" class="prof-modal-percurso-step" id="percurso-step-2-btn" data-step="2" aria-controls="percurso-step-2" aria-selected="false" disabled>
+                            <span class="prof-modal-percurso-step__num">2</span>
+                            <span class="prof-modal-percurso-step__label">Atividades</span>
+                        </button>
+                    </div>
+
+                    <!-- Step 1 -->
+                    <section id="percurso-step-1" class="prof-modal-percurso__panel is-active" role="tabpanel" aria-labelledby="percurso-step-1-btn">
+                        <div class="prof-modal-percurso__field">
+                            <label for="percurso-nome" class="prof-modal-percurso__label">Nome do percurso de aprendizagem</label>
+                            <div class="input-group prof-modal-percurso__input-group">
+                                <span class="input-group-text prof-modal-percurso__input-addon" aria-hidden="true"><i class="fas fa-link"></i></span>
+                                <input type="text" class="form-control prof-modal-percurso__input" id="percurso-nome" maxlength="48" placeholder="Digite aqui..." autocomplete="off">
+                            </div>
+                            <p class="prof-modal-percurso__erro text-danger small mb-0 d-none" id="percurso-nome-erro"></p>
+                        </div>
+
+                        <div class="prof-modal-percurso__field">
+                            <label class="prof-modal-percurso__label">Imagem de capa</label>
+                            <div class="prof-modal-percurso-drop" id="percurso-drop">
+                                <input type="file" id="percurso-imagem" class="prof-modal-percurso-drop__file" accept="image/*" required>
+                                <div class="prof-modal-percurso-drop__inner">
+                                    <div class="prof-modal-percurso-drop__badge" aria-hidden="true"><i class="fas fa-cloud-upload-alt"></i></div>
+                                    <p class="prof-modal-percurso-drop__title">Clique para carregar ou arraste e solte</p>
+                                    <p class="prof-modal-percurso-drop__sub">SVG, PNG, JPG ou GIF (max. 800×400px)</p>
+                                </div>
+                                <div class="prof-modal-percurso-drop__preview d-none" id="percurso-imagem-preview" aria-live="polite"></div>
+                            </div>
+                            <p class="prof-modal-percurso__erro text-danger small mb-0 d-none" id="percurso-imagem-erro"></p>
+                        </div>
+
+                        <div class="prof-modal-percurso__field">
+                            <label class="prof-modal-percurso__label">Classificação do percurso de aprendizagem</label>
+                            <div class="prof-modal-percurso__selects">
+                                <div class="prof-modal-percurso__select-wrap">
+                                    <i class="fas fa-book" aria-hidden="true"></i>
+                                    <select class="form-select prof-modal-percurso__select" id="percurso-disciplina" required>
+                                        <option value="">Disciplina</option>
+                                    </select>
+                                </div>
+                                <p class="prof-modal-percurso__erro text-danger small mb-0 d-none" id="percurso-disciplina-erro"></p>
+                                <div class="prof-modal-percurso__select-wrap prof-modal-percurso__select-wrap--pick">
+                                    <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                                    <div class="dropdown prof-modal-percurso__ano-pick">
+                                        <button type="button" class="btn prof-modal-percurso__ano-pick-btn dropdown-toggle" id="percurso-ano-btn" data-bs-toggle="dropdown" data-bs-auto-close="true" data-bs-display="static" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="percurso-ano-label">
+                                            <span class="prof-modal-percurso__ano-pick-label is-placeholder" id="percurso-ano-label">Ano</span>
+                                        </button>
+                                        <ul class="dropdown-menu prof-modal-percurso__ano-pick-menu w-100" id="percurso-ano-menu" role="listbox" aria-labelledby="percurso-ano-label"></ul>
+                                    </div>
+                                    <select class="prof-modal-percurso__ano-pick-native" id="percurso-ano" required tabindex="-1" aria-hidden="true">
+                                        <option value=""></option>
+                                    </select>
+                                </div>
+                                <p class="prof-modal-percurso__erro text-danger small mb-0 d-none" id="percurso-ano-erro"></p>
+                                <div class="prof-modal-percurso__select-wrap">
+                                    <i class="fas fa-tag" aria-hidden="true"></i>
+                                    <select class="form-select prof-modal-percurso__select" id="percurso-tema" required>
+                                        <option value="">Tema</option>
+                                    </select>
+                                </div>
+                                <p class="prof-modal-percurso__erro text-danger small mb-0 d-none" id="percurso-tema-erro"></p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Step 2 -->
+                    <section id="percurso-step-2" class="prof-modal-percurso__panel" role="tabpanel" aria-labelledby="percurso-step-2-btn">
+                        <div class="prof-modal-percurso__head">
+                            <div class="prof-modal-percurso__head-left">
+                                <label class="prof-modal-percurso__label mb-0">Selecione as atividades</label>
+                            </div>
+                            <div class="prof-modal-percurso__count">
+                                <span id="percurso-count">0</span> selecionadas
+                            </div>
+                        </div>
+
+                        <div class="prof-modal-percurso__search">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="percurso-busca" class="form-control" placeholder="Buscar atividade..." autocomplete="off" />
+                        </div>
+
+                        <div class="prof-modal-percurso__filters" role="group" aria-label="Filtros da lista de atividades">
+                            <div class="dropdown prof-modal-percurso__dd">
+                                <button class="btn prof-modal-percurso__dd-btn dropdown-toggle" type="button" id="percurso-dd-disciplina-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-book" aria-hidden="true"></i>
+                                    <span class="prof-modal-percurso__dd-label">Disciplina</span>
+                                </button>
+                                <ul class="dropdown-menu prof-modal-percurso__dd-menu" id="percurso-dd-disciplina-menu" aria-labelledby="percurso-dd-disciplina-btn"></ul>
+                            </div>
+                            <div class="dropdown prof-modal-percurso__dd">
+                                <button class="btn prof-modal-percurso__dd-btn dropdown-toggle" type="button" id="percurso-dd-ano-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                                    <span class="prof-modal-percurso__dd-label">Ano</span>
+                                </button>
+                                <ul class="dropdown-menu prof-modal-percurso__dd-menu" id="percurso-dd-ano-menu" aria-labelledby="percurso-dd-ano-btn"></ul>
+                            </div>
+                            <div class="dropdown prof-modal-percurso__dd">
+                                <button class="btn prof-modal-percurso__dd-btn dropdown-toggle" type="button" id="percurso-dd-tema-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-tag" aria-hidden="true"></i>
+                                    <span class="prof-modal-percurso__dd-label">Tema</span>
+                                </button>
+                                <ul class="dropdown-menu prof-modal-percurso__dd-menu" id="percurso-dd-tema-menu" aria-labelledby="percurso-dd-tema-btn"></ul>
+                            </div>
+                            <div class="dropdown prof-modal-percurso__dd">
+                                <button class="btn prof-modal-percurso__dd-btn dropdown-toggle" type="button" id="percurso-dd-professor-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>
+                                    <span class="prof-modal-percurso__dd-label">Professor</span>
+                                </button>
+                                <ul class="dropdown-menu prof-modal-percurso__dd-menu" id="percurso-dd-professor-menu" aria-labelledby="percurso-dd-professor-btn"></ul>
+                            </div>
+                        </div>
+
+                        <div class="prof-modal-percurso__list" id="percurso-list" role="list"></div>
+                        <div class="alert d-none mt-3 mb-0" id="percurso-feedback" role="alert"></div>
+                    </section>
+                </div>
+
+                <div class="modal-footer prof-modal-percurso__footer">
+                    <div class="prof-modal-percurso__footer-left">
+                        <button type="button" class="btn prof-modal-percurso__btn-muted prof-modal-percurso__footer-action d-none" id="percurso-btn-voltar">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i> Voltar
+                        </button>
+                    </div>
+                    <div class="prof-modal-percurso__footer-center">
+                        <button type="button" class="btn prof-modal-percurso__btn-muted prof-modal-percurso__footer-action" id="percurso-btn-rascunho">Guardar como Rascunho</button>
+                    </div>
+                    <div class="prof-modal-percurso__footer-right">
+                        <button type="button" class="btn prof-modal-percurso__btn-primary prof-modal-percurso__footer-action" id="percurso-btn-proximo">
+                            Próximo <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="btn prof-modal-percurso__btn-primary prof-modal-percurso__footer-action d-none" id="percurso-btn-publicar">
+                            Publicar <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'partials/atividade-preview-modal.html.twig' %}
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <script src="/assets/js/stat-info-tip.js" defer></script>
+    <script src="/assets/js/dash-refine-sidebar.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/home.js"></script>
+    <script src="/assets/js/mp-professor-nome.js"></script>
+    <script src="/assets/js/disciplinas-chips.js"></script>
+    <script src="/assets/js/atividade-preview.js"></script>
+    <script>
+    (function () {
+        const disciplinaClasses = {
+            'Português': 'disciplina-portugues',
+            'Matemática': 'disciplina-matematica',
+            'Ciências Naturais': 'disciplina-ciencias',
+            'Ciências': 'disciplina-ciencias',
+            'História e Geografia': 'disciplina-historia',
+            'Inglês': 'disciplina-ingles',
+            'Educação Física': 'disciplina-fisica',
+            'Educação Visual': 'disciplina-visual',
+            'Educação Musical': 'disciplina-musical',
+            'Educação Tecnológica': 'disciplina-tecnologica',
+            'TIC': 'disciplina-tecnologica',
+            'Cidadania': 'disciplina-portugues',
+            'Filosofia': 'disciplina-visual',
+            'Economia': 'disciplina-historia',
+            'Física-Química': 'disciplina-ciencias',
+            'Geometria': 'disciplina-matematica',
+            'Grupo disciplinar de Ciências Naturais': 'disciplina-ciencias',
+            'Grupo disciplinar de História e Geografia': 'disciplina-historia'
+        };
+
+        let rows = [];
+        let filtered = [];
+        let sortAsc = true;
+        const pageSize = 8;
+        let page = 1;
+        let discMap = {};
+        let loadFailed = false;
+        let loadErrorMessage = '';
+        var _mpPercursosSliceWithAside = false;
+        // Cache: nome de disciplina normalizado -> { geral: {pct, total, concluidas}, meus: {pct, total, concluidas} }
+        // Populado pelo endpoint POST /api/v1/cursos/percursos/taxa-conclusao-por-disciplina; usado em renderAside().
+        let taxaPorDiscMap = {};
+
+        var PERCURSOS_MAIN_SKEL_MIN_MS = 320;
+        var PERCURSOS_MAIN_SKEL_FADE_MS = 480;
+
+        function mpPercursosPrefersReducedMotion() {
+            try {
+                return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function reporPercursosMainSkeletonParaCarregar() {
+            var el = document.getElementById('percursos-main-skeleton');
+            if (el) {
+                el.classList.remove('percursos-main-skel--exiting');
+                el.style.display = '';
+                if (el.dataset) {
+                    delete el.dataset.exited;
+                    delete el.dataset.hideScheduled;
+                    delete el.dataset.startedAt;
+                }
+                el.removeAttribute('aria-hidden');
+                el.setAttribute('aria-busy', 'true');
+            }
+
+            var metrics = document.getElementById('prof-percursos-aside-metrics');
+            if (metrics) {
+                metrics.innerHTML = '';
+                metrics.classList.remove('prof-percursos-aside-metrics--reveal', 'prof-percursos-aside-metrics--reveal-active');
+            }
+            var ask = document.getElementById('prof-percursos-aside-metrics-skel');
+            if (ask) {
+                ask.classList.remove('prof-percursos-aside-metrics-skel--exiting');
+                ask.style.display = '';
+                if (ask.dataset) delete ask.dataset.exited;
+            }
+        }
+
+        function ocultarPercursosMainSkeletonImediato() {
+            var el = document.getElementById('percursos-main-skeleton');
+            if (!el) return;
+            el.classList.remove('percursos-main-skel--exiting');
+            el.style.display = 'none';
+            if (el.dataset) el.dataset.exited = '1';
+            el.removeAttribute('aria-busy');
+            el.setAttribute('aria-hidden', 'true');
+
+            var ask = document.getElementById('prof-percursos-aside-metrics-skel');
+            if (ask) {
+                ask.classList.remove('prof-percursos-aside-metrics-skel--exiting');
+                ask.style.display = 'none';
+                if (ask.dataset) ask.dataset.exited = '1';
+            }
+            var metricsRm = document.getElementById('prof-percursos-aside-metrics');
+            if (metricsRm) {
+                metricsRm.classList.remove('prof-percursos-aside-metrics--reveal', 'prof-percursos-aside-metrics--reveal-active');
+            }
+        }
+
+        function ocultarPercursosMainSkeletonComTransicao() {
+            var el = document.getElementById('percursos-main-skeleton');
+            if (!el) return;
+            if (el.dataset && el.dataset.exited === '1') return;
+
+            var ask = document.getElementById('prof-percursos-aside-metrics-skel');
+            var metricsEl = document.getElementById('prof-percursos-aside-metrics');
+
+            if (mpPercursosPrefersReducedMotion()) {
+                el.style.display = 'none';
+                if (el.dataset) el.dataset.exited = '1';
+                el.removeAttribute('aria-busy');
+                el.setAttribute('aria-hidden', 'true');
+                if (ask) {
+                    ask.style.display = 'none';
+                    if (ask.dataset) ask.dataset.exited = '1';
+                    ask.classList.remove('prof-percursos-aside-metrics-skel--exiting');
+                }
+                if (metricsEl) {
+                    metricsEl.classList.remove('prof-percursos-aside-metrics--reveal', 'prof-percursos-aside-metrics--reveal-active');
+                }
+                return;
+            }
+
+            el.classList.add('percursos-main-skel--exiting');
+            if (ask && !(ask.dataset && ask.dataset.exited === '1')) {
+                ask.classList.add('prof-percursos-aside-metrics-skel--exiting');
+            }
+            if (metricsEl && metricsEl.classList.contains('prof-percursos-aside-metrics--reveal')) {
+                metricsEl.classList.add('prof-percursos-aside-metrics--reveal-active');
+            }
+            var done = false;
+            var finish = function () {
+                if (done) return;
+                done = true;
+                el.style.display = 'none';
+                if (el.dataset) el.dataset.exited = '1';
+                el.removeAttribute('aria-busy');
+                el.setAttribute('aria-hidden', 'true');
+                el.classList.remove('percursos-main-skel--exiting');
+                if (ask) {
+                    ask.style.display = 'none';
+                    if (ask.dataset) ask.dataset.exited = '1';
+                    ask.classList.remove('prof-percursos-aside-metrics-skel--exiting');
+                }
+                if (metricsEl) {
+                    metricsEl.classList.remove('prof-percursos-aside-metrics--reveal', 'prof-percursos-aside-metrics--reveal-active');
+                }
+            };
+            el.addEventListener('transitionend', function (ev) {
+                if (ev && ev.target !== el) return;
+                finish();
+            }, { once: true });
+            setTimeout(finish, PERCURSOS_MAIN_SKEL_FADE_MS + 120);
+        }
+
+        function agendarOcultacaoPercursosMainSkeleton() {
+            var el = document.getElementById('percursos-main-skeleton');
+            if (!el) return;
+            if (el.dataset && el.dataset.hideScheduled === '1') return;
+            if (el.dataset) el.dataset.hideScheduled = '1';
+
+            var startedAt = Number(el.dataset && el.dataset.startedAt ? el.dataset.startedAt : 0);
+            if (!startedAt) {
+                startedAt = Date.now();
+                if (el.dataset) el.dataset.startedAt = String(startedAt);
+            }
+            var elapsed = Date.now() - startedAt;
+            var wait = Math.max(0, PERCURSOS_MAIN_SKEL_MIN_MS - elapsed);
+
+            setTimeout(function () {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(ocultarPercursosMainSkeletonComTransicao);
+                });
+            }, wait);
+        }
+
+        function token() {
+            var body = document.body;
+            if (body && body.dataset && body.dataset.sessionApiToken) {
+                var s = String(body.dataset.sessionApiToken).trim();
+                if (s) return s;
+            }
+            return localStorage.getItem('mini_passageiros_api_key')
+                || sessionStorage.getItem('mini_passageiros_api_key')
+                || localStorage.getItem('token')
+                || sessionStorage.getItem('token')
+                || '';
+        }
+
+        function esc(s) {
+            const d = document.createElement('div');
+            d.textContent = s == null ? '' : String(s);
+            return d.innerHTML;
+        }
+
+        function normFiltroTexto(s) {
+            return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        // Temas base (mesma taxonomia do painel do aluno).
+        var DEFAULT_TEMAS = ['Transporte Público', 'Sustentabilidade', 'Cidadania', 'Futuro e Inovação'];
+
+        function buildDiscMap(list) {
+            var m = {};
+            (list || []).forEach(function (d) {
+                var id = d.id != null ? parseInt(String(d.id), 10) : 0;
+                if (id) {
+                    m[id] = { nome: d.nome || '', cor: d.cor || d.cor_nome_materia || '#64748b' };
+                }
+            });
+            return m;
+        }
+
+        function anoToCicloValue(anoLabel) {
+            return '';
+        }
+
+        function cicloSelectValueFromCursoAno(ano, anoLetivoId) {
+            var id = anoLetivoId != null ? parseInt(String(anoLetivoId), 10) : 0;
+            if (id > 0) return String(id);
+            var s = String(ano || '').trim();
+            if (!s) return '';
+            var found = (percursoAnosProf || []).find(function (a) {
+                return mbNormAno(a.nome) === mbNormAno(s);
+            });
+            if (found && found.id) return String(found.id);
+            return '';
+        }
+
+        function mbNormAno(s) {
+            return normalizeAnoLabel(s).toLowerCase();
+        }
+
+        function labelCursoAnoParaExibicao(ano) {
+            var s = String(ano || '').trim();
+            if (!s || s === '—') return '—';
+            return normalizeAnoLabel(s);
+        }
+
+        /** `cursos.ano` gravado pelo modal como código de ciclo (1/2/3/sec), não ano letivo textual. */
+        function isAnoCursoCodigoCiclo(anoRaw) {
+            var s = String(anoRaw || '').trim();
+            return s === '1' || s === '2' || s === '3' || s === 'sec';
+        }
+
+        /** Anos letivos únicos das atividades do percurso (ordem do percurso), para coluna «Anos». */
+        function anoLetivoLabelsDasAtividadesDoCurso(links) {
+            var seen = {};
+            var out = [];
+            (links || []).forEach(function (a) {
+                var raw = a.ano_letivo_nome != null ? String(a.ano_letivo_nome) : '';
+                raw = raw.trim();
+                if (!raw) return;
+                var disp = normalizeAnoLabel(raw);
+                if (!disp) disp = raw;
+                var k = disp.toLowerCase();
+                if (!seen[k]) {
+                    seen[k] = true;
+                    out.push(disp);
+                }
+            });
+            return out;
+        }
+
+        function anoColunaCursoParaExibicao(curso) {
+            var anoLetivoId = curso.ano_letivo_id != null ? parseInt(String(curso.ano_letivo_id), 10) : 0;
+            if (anoLetivoId > 0) {
+                var found = (percursoAnosProf || []).find(function (a) {
+                    return parseInt(String(a.id), 10) === anoLetivoId;
+                });
+                if (found && found.nome) return normalizeAnoLabel(found.nome);
+            }
+            var anoRaw = curso.ano != null && String(curso.ano).trim() ? String(curso.ano).trim() : '';
+            if (!anoRaw || anoRaw === '—') return '—';
+            if (isAnoCursoCodigoCiclo(anoRaw)) {
+                var labs = anoLetivoLabelsDasAtividadesDoCurso(curso.atividades || []);
+                if (labs.length > 0) return labs.join(' · ');
+                return '—';
+            }
+            return normalizeAnoLabel(labelCursoAnoParaExibicao(anoRaw));
+        }
+
+        function cicloCodeParaPayloadAno(anoEl) {
+            if (!anoEl) return { ano_letivo_id: null, ano: '' };
+            var id = parseInt(String(anoEl.value || '').trim(), 10);
+            if (!id || isNaN(id)) return { ano_letivo_id: null, ano: '' };
+            var nome = '';
+            (percursoAnosProf || []).forEach(function (a) {
+                if (parseInt(String(a.id), 10) === id) nome = String(a.nome || '').trim();
+            });
+            return { ano_letivo_id: id, ano: nome };
+        }
+
+        var percursoAnosProf = [];
+
+        // ---------------------------------------------------------------------
+        // Modal: criar percurso (UI-only — API de criação ainda não existe)
+        // ---------------------------------------------------------------------
+        var percursoModalEl = document.getElementById('modalCriarPercursoAprendizagem');
+        var percursoStep1 = document.getElementById('percurso-step-1');
+        var percursoStep2 = document.getElementById('percurso-step-2');
+        var percursoStep1Btn = document.getElementById('percurso-step-1-btn');
+        var percursoStep2Btn = document.getElementById('percurso-step-2-btn');
+        var percursoBtnProximo = document.getElementById('percurso-btn-proximo');
+        var percursoBtnVoltar = document.getElementById('percurso-btn-voltar');
+        var percursoBtnPublicar = document.getElementById('percurso-btn-publicar');
+        var percursoBtnRascunho = document.getElementById('percurso-btn-rascunho');
+        var PERCURSO_NOME_MAX_LEN = 48;
+        var percursoNomeEl = document.getElementById('percurso-nome');
+        var percursoNomeErro = document.getElementById('percurso-nome-erro');
+        var percursoImagemErro = document.getElementById('percurso-imagem-erro');
+        var percursoDiscErro = document.getElementById('percurso-disciplina-erro');
+        var percursoAnoSel = document.getElementById('percurso-ano');
+        var percursoAnoErro = document.getElementById('percurso-ano-erro');
+        var percursoTemaErro = document.getElementById('percurso-tema-erro');
+        var percursoDiscSel = document.getElementById('percurso-disciplina');
+        var percursoTemaSel = document.getElementById('percurso-tema');
+        var percursoDrop = document.getElementById('percurso-drop');
+        var percursoImgInput = document.getElementById('percurso-imagem');
+        var percursoImgPreview = document.getElementById('percurso-imagem-preview');
+        var percursoBusca = document.getElementById('percurso-busca');
+        var percursoList = document.getElementById('percurso-list');
+        var percursoCountEl = document.getElementById('percurso-count');
+        var percursoFeedback = document.getElementById('percurso-feedback');
+        var percursoAtividades = [];
+        var percursoSelecionadas = new Set();
+        /** Ordem manual das atividades selecionadas (drag-and-drop). Sempre que um id entra, vai para o fim;
+         *  sai imediatamente quando desmarcado. O Sortable atualiza este array via `onChange`. */
+        var percursoSelecionadasOrdem = [];
+        var percursoFiltros = { disciplina: '', ano: '', tema: '', professor: '' };
+        /** Snapshot após carregar o modal — para auto-rascunho ao fechar */
+        var percursoDraftSnapshot = null;
+        var percursoModalDataReady = false;
+        var suppressPercursoAutoDraft = false;
+
+        // Estado do modal de pré-visualização de atividade (olho).
+        // (Cache, abort, instance e ids vivem dentro do componente
+        // window.MpAtividadePreview — assets/js/atividade-preview.js)
+
+        function syncPercursoDropCapaPreviewUi() {
+            if (!percursoDrop) return;
+            var has = !!(percursoImgPreview && !percursoImgPreview.classList.contains('d-none')
+                && String(percursoImgPreview.innerHTML || '').trim() !== '');
+            percursoDrop.classList.toggle('prof-modal-percurso-drop--has-preview', has);
+        }
+
+        function serializePercursoDraftStateCriar() {
+            var ids = Array.from(percursoSelecionadas).filter(function (n) { return n > 0; }).sort(function (a, b) { return a - b; });
+            return {
+                nome: percursoNomeEl ? String(percursoNomeEl.value || '').trim() : '',
+                ano: percursoAnoSel ? String(percursoAnoSel.value || '').trim() : '',
+                disc: percursoDiscSel ? String(percursoDiscSel.value || '').trim() : '',
+                tema: percursoTemaSel ? String(percursoTemaSel.value || '').trim() : '',
+                acts: ids.join(','),
+                hasNewImage: !!(percursoImgInput && percursoImgInput.files && percursoImgInput.files[0]),
+                step: (percursoStep2 && percursoStep2.classList.contains('is-active')) ? 2 : 1,
+                busca: percursoBusca ? String(percursoBusca.value || '').trim() : ''
+            };
+        }
+
+        function setStep(n) {
+            var is2 = n === 2;
+            if (percursoStep1) percursoStep1.classList.toggle('is-active', !is2);
+            if (percursoStep2) percursoStep2.classList.toggle('is-active', is2);
+            var contentEl = percursoModalEl ? percursoModalEl.querySelector('.prof-modal-percurso__content') : null;
+            if (contentEl) contentEl.classList.toggle('prof-modal-percurso__content--step-2', is2);
+            var barFill = document.getElementById('percurso-steps-bar-fill');
+            if (barFill) {
+                barFill.style.width = is2 ? '100%' : '48%';
+            }
+            if (percursoStep1Btn) {
+                percursoStep1Btn.classList.toggle('is-active', !is2);
+                percursoStep1Btn.setAttribute('aria-selected', String(!is2));
+            }
+            if (percursoStep2Btn) {
+                percursoStep2Btn.classList.toggle('is-active', is2);
+                percursoStep2Btn.setAttribute('aria-selected', String(is2));
+            }
+            if (percursoBtnProximo) percursoBtnProximo.classList.toggle('d-none', is2);
+            if (percursoBtnVoltar) percursoBtnVoltar.classList.toggle('d-none', !is2);
+            if (percursoBtnPublicar) percursoBtnPublicar.classList.toggle('d-none', !is2);
+            if (percursoBtnRascunho) percursoBtnRascunho.classList.toggle('d-none', is2);
+        }
+
+        function showFeedback(msg, kind) {
+            if (!percursoFeedback) return;
+            percursoFeedback.classList.remove('d-none', 'alert-success', 'alert-danger', 'alert-warning');
+            percursoFeedback.classList.add(kind === 'ok' ? 'alert-success' : (kind === 'warn' ? 'alert-warning' : 'alert-danger'));
+            percursoFeedback.textContent = msg;
+        }
+        function clearFeedback() {
+            if (!percursoFeedback) return;
+            percursoFeedback.classList.add('d-none');
+            percursoFeedback.textContent = '';
+        }
+
+        function validateStep1() {
+            var nome = percursoNomeEl ? String(percursoNomeEl.value || '').trim() : '';
+            var ok = true;
+
+            if (percursoNomeErro) percursoNomeErro.classList.add('d-none');
+            if (percursoImagemErro) percursoImagemErro.classList.add('d-none');
+            if (percursoDiscErro) percursoDiscErro.classList.add('d-none');
+            if (percursoAnoErro) percursoAnoErro.classList.add('d-none');
+            if (percursoTemaErro) percursoTemaErro.classList.add('d-none');
+
+            if (nome.length < 3) {
+                ok = false;
+                if (percursoNomeErro) {
+                    percursoNomeErro.textContent = 'Digite um nome com pelo menos 3 caracteres.';
+                    percursoNomeErro.classList.remove('d-none');
+                }
+            } else if (nome.length > PERCURSO_NOME_MAX_LEN) {
+                ok = false;
+                if (percursoNomeErro) {
+                    percursoNomeErro.textContent = 'O nome pode ter no máximo ' + PERCURSO_NOME_MAX_LEN + ' caracteres.';
+                    percursoNomeErro.classList.remove('d-none');
+                }
+            }
+
+            var hasImg = !!(percursoImgInput && percursoImgInput.files && percursoImgInput.files[0]);
+            if (!hasImg) {
+                ok = false;
+                if (percursoImagemErro) {
+                    percursoImagemErro.textContent = 'Selecione uma imagem de capa.';
+                    percursoImagemErro.classList.remove('d-none');
+                }
+            }
+
+            var disc = percursoDiscSel ? String(percursoDiscSel.value || '').trim() : '';
+            if (!disc) {
+                ok = false;
+                if (percursoDiscErro) {
+                    percursoDiscErro.textContent = 'Selecione uma disciplina.';
+                    percursoDiscErro.classList.remove('d-none');
+                }
+            }
+
+            var anoSel = percursoAnoSel ? String(percursoAnoSel.value || '').trim() : '';
+            if (!anoSel) {
+                ok = false;
+                if (percursoAnoErro) {
+                    percursoAnoErro.textContent = 'Selecione o ano.';
+                    percursoAnoErro.classList.remove('d-none');
+                }
+            }
+
+            var tema = percursoTemaSel ? String(percursoTemaSel.value || '').trim() : '';
+            if (!tema) {
+                ok = false;
+                if (percursoTemaErro) {
+                    percursoTemaErro.textContent = 'Selecione um tema.';
+                    percursoTemaErro.classList.remove('d-none');
+                }
+            }
+
+            return ok;
+        }
+
+        function validateStep1Quiet() {
+            var nome = percursoNomeEl ? String(percursoNomeEl.value || '').trim() : '';
+            if (nome.length < 3 || nome.length > PERCURSO_NOME_MAX_LEN) return false;
+            var hasImg = !!(percursoImgInput && percursoImgInput.files && percursoImgInput.files[0]);
+            if (!hasImg) return false;
+            var disc = percursoDiscSel ? String(percursoDiscSel.value || '').trim() : '';
+            if (!disc) return false;
+            var anoSel = percursoAnoSel ? String(percursoAnoSel.value || '').trim() : '';
+            if (!anoSel) return false;
+            var tema = percursoTemaSel ? String(percursoTemaSel.value || '').trim() : '';
+            if (!tema) return false;
+            return true;
+        }
+
+        function devePublicarAutomaticamenteCriar() {
+            return validateStep1Quiet() && percursoSelecionadas.size > 0;
+        }
+
+        // Normaliza variações conhecidas para o formato canónico "Nº ano"
+        // (sem ponto). Aceita: "5", "5a", "5o", "5º", "5°", "5º ano",
+        // "5.º ano", etc. Devolve a string original quando não casa.
+        function normalizeAnoLabel(s) {
+            s = String(s || '').trim();
+            if (!s) return '';
+            var m = s.match(/^(\d{1,2})\s*\.?\s*[aoº°]?\s*(?:ano)?$/i);
+            if (m && m[1]) return m[1] + 'º ano';
+            return s;
+        }
+
+        function atividadeLabel(a) {
+            var titulo = String(a.titulo || a.nome || 'Sem título').trim() || 'Sem título';
+            var ano = normalizeAnoLabel(a.ano_letivo_nome || a.ano || a.ano_nome || '');
+            var tema = String(a.tema || a.atividade_tema || a.tema_nome || '').trim();
+            var prof = String(a.professor_nome || a.professor || '').trim();
+            var parts = [];
+            if (ano) parts.push(ano);
+            if (tema) parts.push(tema);
+            if (prof) parts.push(mpRotuloProfessorPainel(prof));
+            return { titulo: titulo, sub: parts.join(' • ') };
+        }
+
+        function renderList() {
+            if (!percursoList) return;
+            var q = percursoBusca ? String(percursoBusca.value || '').toLowerCase().trim() : '';
+            var out = [];
+            var shown = 0;
+
+            percursoAtividades.forEach(function (a) {
+                var did = a.disciplina_id != null ? parseInt(String(a.disciplina_id), 10) : 0;
+                var disc = discMap[did] && discMap[did].nome ? String(discMap[did].nome) : '';
+                var ano = normalizeAnoLabel(a.ano_letivo_nome || a.ano || a.ano_nome || '');
+                var tema = String(a.tema || a.atividade_tema || a.tema_nome || '').trim();
+                var prof = String(a.professor_nome || a.professor || '').trim();
+                var lab = atividadeLabel(a);
+
+                var hay = (lab.titulo + ' ' + lab.sub + ' ' + disc).toLowerCase();
+                if (q && hay.indexOf(q) === -1) return;
+                if (percursoFiltros.disciplina && disc !== percursoFiltros.disciplina) return;
+                if (percursoFiltros.ano && ano !== percursoFiltros.ano) return;
+                if (percursoFiltros.tema && tema !== percursoFiltros.tema) return;
+                if (percursoFiltros.professor && prof !== percursoFiltros.professor) return;
+
+                var id = a.id != null ? parseInt(String(a.id), 10) : 0;
+                if (!id) return;
+                shown += 1;
+                var jaSelecionada = percursoSelecionadas.has(id);
+                out.push(
+                    '<label class=\"prof-modal-percurso__item\" role=\"listitem\">' +
+                        '<input type=\"checkbox\" class=\"prof-modal-percurso__check\" ' +
+                            'data-atividade-id=\"' + esc(String(id)) + '\"' +
+                            (jaSelecionada ? ' checked' : '') + ' />' +
+                        '<span class=\"prof-modal-percurso__item-text\">' +
+                            '<span class=\"prof-modal-percurso__item-title\">' + esc(lab.titulo) + '</span>' +
+                            '<span class=\"prof-modal-percurso__item-sub\">' + esc(lab.sub || '') + '</span>' +
+                        '</span>' +
+                        renderOlhoButtonHtml(id, did, lab.titulo) +
+                    '</label>'
+                );
+            });
+
+            if (shown === 0) {
+                out.push('<div class=\"prof-modal-percurso__empty\" role=\"status\">Nenhuma atividade encontrada com estes critérios.</div>');
+            }
+            percursoList.innerHTML = out.join('');
+
+            percursoList.querySelectorAll('.prof-modal-percurso__check').forEach(function (el) {
+                el.addEventListener('change', function () {
+                    var id = parseInt(String(this.getAttribute('data-atividade-id') || '0'), 10);
+                    if (!id) return;
+                    if (this.checked) addPercursoSelecionada(id);
+                    else removePercursoSelecionada(id);
+                });
+            });
+
+            wirePercursoOlhoButtons(percursoList);
+        }
+
+        /** HTML do botao olho — delega para o componente MpAtividadePreview.
+         *  Mantemos `visibleOn: 'always'` no percurso para preservar o
+         *  comportamento original (olho sempre visivel). */
+        function renderOlhoButtonHtml(atividadeId, disciplinaId, titulo) {
+            if (!window.MpAtividadePreview) return '';
+            return window.MpAtividadePreview.renderEyeButton(
+                atividadeId, disciplinaId, titulo, { visibleOn: 'always' }
+            );
+        }
+
+        /** Wira o click do olho num container — delega para o componente.
+         *  As callbacks `footerLabel`/`footerIcon`/`footerClass` recebem o id
+         *  da atividade e devolvem o estado actual ("Selecionar" vs "Remover"). */
+        function wirePercursoOlhoButtons(container) {
+            if (!container || !window.MpAtividadePreview) return;
+            window.MpAtividadePreview.wireEyeButtons(container, {
+                headerSubtitle: 'Vê como esta atividade aparece antes de a adicionar ao percurso.',
+                discMap: discMap,
+                getAtividade: function (atvId) { return percursoAtividadePorId(atvId); },
+                buildHref: function (id, did) {
+                    return (id > 0 && did > 0) ? ('/dash/atividades/detalhes/' + did + '/' + id) : '';
+                },
+                footerLabel: function (id) {
+                    return percursoSelecionadas.has(id) ? 'Remover do percurso' : 'Selecionar para o percurso';
+                },
+                footerIcon: function (id) {
+                    return percursoSelecionadas.has(id) ? 'fas fa-minus' : 'fas fa-plus';
+                },
+                footerClass: function (id) {
+                    return percursoSelecionadas.has(id) ? 'is-remover' : '';
+                },
+                onSelect: function (atvId) {
+                    if (percursoSelecionadas.has(atvId)) {
+                        removePercursoSelecionada(atvId);
+                    } else {
+                        addPercursoSelecionada(atvId);
+                    }
+                }
+            });
+        }
+
+        // =====================================================================
+        // Modal de pré-visualização de atividade
+        // ---------------------------------------------------------------------
+        // A lógica do modal (fetch, cache, render, skeleton, empty state,
+        // abort, z-index entre modais) vive no componente reutilizável
+        // `window.MpAtividadePreview` (assets/js/atividade-preview.js).
+        // Aqui apenas registamos o mapa de disciplinas para enriquecer chips
+        // e ligamos o footer via `wirePercursoOlhoButtons()` acima.
+        // =====================================================================
+
+        /** Devolve metadados normalizados de uma atividade pelo id. */
+        function percursoAtividadePorId(id) {
+            for (var i = 0; i < percursoAtividades.length; i++) {
+                var a = percursoAtividades[i];
+                var aid = a && a.id != null ? parseInt(String(a.id), 10) : 0;
+                if (aid === id) return a;
+            }
+            return null;
+        }
+
+        /** Mantém o checkbox da lista sincronizado quando o estado muda por código
+         *  (ex.: botão "Selecionar/Remover" do modal de preview). Quando o utilizador
+         *  clica no próprio checkbox, esta função é no-op (o browser já alternou). */
+        function syncPercursoCheckbox(id, checked) {
+            if (!percursoList) return;
+            var input = percursoList.querySelector(
+                '.prof-modal-percurso__check[data-atividade-id="' + String(id) + '"]'
+            );
+            if (input) input.checked = !!checked;
+        }
+
+        function addPercursoSelecionada(id) {
+            if (!id || percursoSelecionadas.has(id)) return;
+            percursoSelecionadas.add(id);
+            percursoSelecionadasOrdem.push(id);
+            if (percursoCountEl) percursoCountEl.textContent = String(percursoSelecionadas.size);
+            syncPercursoCheckbox(id, true);
+        }
+
+        function removePercursoSelecionada(id) {
+            if (!id || !percursoSelecionadas.has(id)) return;
+            percursoSelecionadas.delete(id);
+            var i = percursoSelecionadasOrdem.indexOf(id);
+            if (i >= 0) percursoSelecionadasOrdem.splice(i, 1);
+            if (percursoCountEl) percursoCountEl.textContent = String(percursoSelecionadas.size);
+            syncPercursoCheckbox(id, false);
+        }
+
+        function ddSet(btnEl, key, value) {
+            var labelEl = btnEl ? btnEl.querySelector('.prof-modal-percurso__dd-label') : null;
+            percursoFiltros[key] = value || '';
+            if (labelEl) {
+                var def = btnEl.getAttribute('data-default-label') || labelEl.textContent;
+                labelEl.textContent = value || def;
+            }
+            if (btnEl) btnEl.classList.toggle('prof-modal-percurso__dd-btn--active', !!value);
+            renderList();
+        }
+
+        function buildDdMenu(menuEl, btnEl, key, values) {
+            if (!menuEl || !btnEl) return;
+            var labelEl = btnEl.querySelector('.prof-modal-percurso__dd-label');
+            if (labelEl && !btnEl.getAttribute('data-default-label')) {
+                btnEl.setAttribute('data-default-label', labelEl.textContent);
+            }
+            menuEl.innerHTML = '';
+            var liAll = document.createElement('li');
+            liAll.innerHTML = '<button type=\"button\" class=\"dropdown-item\">Todos</button>';
+            liAll.querySelector('button').addEventListener('click', function () { ddSet(btnEl, key, ''); });
+            menuEl.appendChild(liAll);
+            (values || []).forEach(function (v) {
+                var li = document.createElement('li');
+                li.innerHTML = '<button type=\"button\" class=\"dropdown-item\">' + esc(v) + '</button>';
+                li.querySelector('button').addEventListener('click', function () { ddSet(btnEl, key, v); });
+                menuEl.appendChild(li);
+            });
+        }
+
+        function syncAnoPickLabelFromSelect() {
+            var labelEl = document.getElementById('percurso-ano-label');
+            if (!percursoAnoSel || !labelEl) return;
+            var val = parseInt(String(percursoAnoSel.value || ''), 10);
+            if (!val || isNaN(val)) {
+                labelEl.textContent = 'Ano';
+                labelEl.classList.add('is-placeholder');
+                return;
+            }
+            var nome = '';
+            (percursoAnosProf || []).forEach(function (a) {
+                if (parseInt(String(a.id), 10) === val) {
+                    nome = normalizeAnoLabel(String(a.nome || ''));
+                }
+            });
+            if (!nome && percursoAnoSel.selectedIndex >= 0) {
+                nome = String(percursoAnoSel.options[percursoAnoSel.selectedIndex].textContent || '').trim();
+            }
+            labelEl.textContent = nome || 'Ano';
+            labelEl.classList.toggle('is-placeholder', !nome);
+        }
+
+        function fillAnoSelect(selectedId) {
+            if (!percursoAnoSel) return;
+            var selId = selectedId != null ? parseInt(String(selectedId), 10) : 0;
+            var opts = ['<option value=""></option>'];
+            var menuEl = document.getElementById('percurso-ano-menu');
+            if (menuEl) menuEl.innerHTML = '';
+            (percursoAnosProf || []).forEach(function (a) {
+                var id = a.id != null ? parseInt(String(a.id), 10) : 0;
+                if (!id) return;
+                var nome = normalizeAnoLabel(String(a.nome || '').trim());
+                var sel = selId > 0 && id === selId;
+                opts.push('<option value="' + esc(String(id)) + '"' + (sel ? ' selected' : '') + '>' + esc(nome) + '</option>');
+                if (menuEl) {
+                    var li = document.createElement('li');
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'dropdown-item' + (sel ? ' active' : '');
+                    btn.setAttribute('data-ano-id', String(id));
+                    btn.textContent = nome;
+                    btn.addEventListener('click', function () {
+                        percursoAnoSel.value = String(id);
+                        menuEl.querySelectorAll('.dropdown-item').forEach(function (el) {
+                            el.classList.remove('active');
+                        });
+                        btn.classList.add('active');
+                        syncAnoPickLabelFromSelect();
+                        percursoAnoSel.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                    li.appendChild(btn);
+                    menuEl.appendChild(li);
+                }
+            });
+            percursoAnoSel.innerHTML = opts.join('');
+            if (selId > 0) percursoAnoSel.value = String(selId);
+            syncAnoPickLabelFromSelect();
+        }
+
+        function loadProfessorAnos() {
+            var t = token();
+            if (!t) {
+                percursoAnosProf = [];
+                return Promise.resolve([]);
+            }
+            return fetch(window.location.origin + '/api/v1/cursos/anos-disponiveis', {
+                headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+            }).then(function (res) {
+                if (!res.ok) return null;
+                return res.json();
+            }).then(function (body) {
+                var list = (body && body.data && Array.isArray(body.data.anos)) ? body.data.anos : [];
+                percursoAnosProf = list;
+                return list;
+            }).catch(function () {
+                percursoAnosProf = [];
+                return [];
+            });
+        }
+
+        function fillStep1Selects(selectedAnoId) {
+            fillAnoSelect(selectedAnoId);
+            if (percursoDiscSel) {
+                var opts = ['<option value=\"\">Disciplina</option>'];
+                Object.keys(discMap || {}).forEach(function (k) {
+                    var d = discMap[k];
+                    if (d && d.nome) opts.push('<option value=\"' + esc(String(k)) + '\">' + esc(String(d.nome)) + '</option>');
+                });
+                percursoDiscSel.innerHTML = opts.join('');
+            }
+            if (percursoTemaSel) {
+                var temas = {};
+                (percursoAtividades || []).forEach(function (a) {
+                    var t = String(a.tema || a.atividade_tema || a.tema_nome || '').trim();
+                    if (t) temas[t] = true;
+                });
+                var list = Object.keys(temas).sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+                if (!list.length) {
+                    list = DEFAULT_TEMAS.slice();
+                }
+                var h = ['<option value=\"\">Tema</option>'].concat(list.map(function (t) {
+                    return '<option value=\"' + esc(t) + '\">' + esc(t) + '</option>';
+                }));
+                percursoTemaSel.innerHTML = h.join('');
+            }
+        }
+
+        function wireDropzone() {
+            if (!percursoDrop || !percursoImgInput || !percursoImgPreview) return;
+            function setPreview(file) {
+                var url = URL.createObjectURL(file);
+                percursoImgPreview.innerHTML =
+                    '<img src=\"' + esc(url) + '\" alt=\"Pré-visualização\" class=\"prof-modal-percurso-drop__img\">' +
+                    '<button type=\"button\" class=\"btn btn-sm btn-outline-danger prof-modal-percurso-drop__remove\" id=\"percurso-imagem-remover\">Remover</button>';
+                percursoImgPreview.classList.remove('d-none');
+                syncPercursoDropCapaPreviewUi();
+                var rm = document.getElementById('percurso-imagem-remover');
+                if (rm) rm.addEventListener('click', function () {
+                    percursoImgInput.value = '';
+                    percursoImgPreview.classList.add('d-none');
+                    percursoImgPreview.innerHTML = '';
+                    syncPercursoDropCapaPreviewUi();
+                });
+            }
+            percursoImgInput.addEventListener('change', function () {
+                var f = percursoImgInput.files && percursoImgInput.files[0];
+                if (f) setPreview(f);
+            });
+            percursoDrop.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                percursoDrop.classList.add('is-dragover');
+            });
+            percursoDrop.addEventListener('dragleave', function () {
+                percursoDrop.classList.remove('is-dragover');
+            });
+            percursoDrop.addEventListener('drop', function (e) {
+                e.preventDefault();
+                percursoDrop.classList.remove('is-dragover');
+                var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (!f) return;
+                percursoImgInput.files = e.dataTransfer.files;
+                setPreview(f);
+            });
+        }
+
+        function loadAtividadesMinhas() {
+            var t = token();
+            if (!t) return Promise.resolve([]);
+            var limit = 100;
+            var p = 1;
+            var acc = [];
+            function extract(body) {
+                if (!body || !body.success) return [];
+                var d = body.data;
+                if (Array.isArray(d)) return d;
+                if (d && Array.isArray(d.atividades)) return d.atividades;
+                return [];
+            }
+            function nextPage() {
+                return fetch(window.location.origin + '/api/v1/atividades/minhas?limit=' + encodeURIComponent(String(limit)) + '&page=' + encodeURIComponent(String(p)), {
+                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+                }).then(function (res) {
+                    if (!res.ok) return acc;
+                    return res.json().then(function (body) {
+                        var chunk = extract(body);
+                        acc = acc.concat(chunk);
+                        if (!chunk || chunk.length < limit) return acc;
+                        p += 1;
+                        return nextPage();
+                    });
+                });
+            }
+            return nextPage();
+        }
+
+        function resetModalState() {
+            percursoModalDataReady = false;
+            percursoDraftSnapshot = null;
+            clearFeedback();
+            percursoSelecionadas = new Set();
+            percursoSelecionadasOrdem = [];
+            if (percursoCountEl) percursoCountEl.textContent = '0';
+            if (percursoBusca) percursoBusca.value = '';
+            percursoFiltros = { disciplina: '', ano: '', tema: '', professor: '' };
+            if (percursoNomeEl) percursoNomeEl.value = '';
+            if (percursoNomeErro) percursoNomeErro.classList.add('d-none');
+            if (percursoImagemErro) percursoImagemErro.classList.add('d-none');
+            if (percursoDiscErro) percursoDiscErro.classList.add('d-none');
+            if (percursoAnoErro) percursoAnoErro.classList.add('d-none');
+            if (percursoTemaErro) percursoTemaErro.classList.add('d-none');
+            if (percursoImgInput) percursoImgInput.value = '';
+            if (percursoImgPreview) { percursoImgPreview.classList.add('d-none'); percursoImgPreview.innerHTML = ''; }
+            syncPercursoDropCapaPreviewUi();
+            if (percursoStep2Btn) percursoStep2Btn.disabled = true;
+
+            // Reset do modal de pré-visualização de atividade.
+            if (window.MpAtividadePreview) window.MpAtividadePreview.close();
+
+            setStep(1);
+        }
+
+        function wireModal() {
+            if (!percursoModalEl) return;
+            wireDropzone();
+            percursoModalEl.addEventListener('show.bs.modal', function () { resetModalState(); });
+            percursoModalEl.addEventListener('shown.bs.modal', function () {
+                Promise.all([loadDisciplinas(), loadProfessorAnos(), loadAtividadesMinhas()]).then(function (arr) {
+                    percursoAtividades = arr[2] || [];
+                    fillStep1Selects();
+
+                    var discs = {};
+                    var anos = {};
+                    var temas = {};
+                    var profs = {};
+                    (percursoAtividades || []).forEach(function (a) {
+                        var did = a.disciplina_id != null ? parseInt(String(a.disciplina_id), 10) : 0;
+                        var dn = discMap[did] && discMap[did].nome ? String(discMap[did].nome) : '';
+                        if (dn) discs[dn] = true;
+                        var ano = normalizeAnoLabel(a.ano_letivo_nome || a.ano || a.ano_nome || '');
+                        if (ano) anos[ano] = true;
+                        var t = String(a.tema || a.atividade_tema || a.tema_nome || '').trim();
+                        if (t) temas[t] = true;
+                        var p = String(a.professor_nome || a.professor || '').trim();
+                        if (p) profs[p] = true;
+                    });
+                    var discsList = Object.keys(discs).sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+                    var anosList = Object.keys(anos).sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+                    var temasList = Object.keys(temas).sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+                    if (!temasList.length) {
+                        temasList = DEFAULT_TEMAS.slice();
+                    }
+                    var profsList = Object.keys(profs).sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+
+                    buildDdMenu(document.getElementById('percurso-dd-disciplina-menu'), document.getElementById('percurso-dd-disciplina-btn'), 'disciplina', discsList);
+                    buildDdMenu(document.getElementById('percurso-dd-ano-menu'), document.getElementById('percurso-dd-ano-btn'), 'ano', anosList);
+                    buildDdMenu(document.getElementById('percurso-dd-tema-menu'), document.getElementById('percurso-dd-tema-btn'), 'tema', temasList);
+                    buildDdMenu(document.getElementById('percurso-dd-professor-menu'), document.getElementById('percurso-dd-professor-btn'), 'professor', profsList);
+
+                    renderList();
+                    percursoDraftSnapshot = serializePercursoDraftStateCriar();
+                    percursoModalDataReady = true;
+                }).catch(function () {
+                    showFeedback('Não foi possível carregar atividades para o percurso.', 'error');
+                    percursoModalDataReady = false;
+                });
+                if (percursoNomeEl) percursoNomeEl.focus();
+            });
+
+            percursoModalEl.addEventListener('hidden.bs.modal', function () {
+                if (suppressPercursoAutoDraft) {
+                    suppressPercursoAutoDraft = false;
+                    percursoModalDataReady = false;
+                    return;
+                }
+                if (!percursoModalDataReady) return;
+                var t = token();
+                if (!t) {
+                    percursoModalDataReady = false;
+                    return;
+                }
+                var now = serializePercursoDraftStateCriar();
+                if (JSON.stringify(now) === JSON.stringify(percursoDraftSnapshot)) {
+                    percursoModalDataReady = false;
+                    return;
+                }
+                percursoModalDataReady = false;
+                salvarPercursoApi(true, { autoClose: true, permitirPromoverPublicacao: true });
+            });
+
+            if (percursoBtnProximo) percursoBtnProximo.addEventListener('click', function () {
+                clearFeedback();
+                if (!validateStep1()) return;
+                if (percursoStep2Btn) percursoStep2Btn.disabled = false;
+                setStep(2);
+                renderList();
+            });
+            if (percursoBtnVoltar) percursoBtnVoltar.addEventListener('click', function () {
+                clearFeedback();
+                setStep(1);
+            });
+            if (percursoBusca) percursoBusca.addEventListener('input', function () { renderList(); });
+
+            function collectPercursoPayload(isDraft) {
+                var nome = percursoNomeEl ? String(percursoNomeEl.value || '').trim() : '';
+                var anoEl = document.getElementById('percurso-ano');
+                var anoPayload = cicloCodeParaPayloadAno(anoEl);
+                var tema = percursoTemaSel ? String(percursoTemaSel.value || '').trim() : '';
+                var cursoDiscId = percursoDiscSel ? parseInt(String(percursoDiscSel.value || '').trim(), 10) : 0;
+                if (!cursoDiscId || isNaN(cursoDiscId)) cursoDiscId = 0;
+                var acts = [];
+                // Ordem manual definida pelo professor (drag-and-drop). Fallback: ordem do catálogo,
+                // mas filtrada por percursoSelecionadas para manter retro-compat caso `percursoSelecionadasOrdem`
+                // esteja por algum motivo dessincronizado.
+                var ordemIds = (percursoSelecionadasOrdem && percursoSelecionadasOrdem.length)
+                    ? percursoSelecionadasOrdem.slice()
+                    : percursoAtividades.map(function (a) { return parseInt(String((a && a.id) || 0), 10); })
+                        .filter(function (id) { return id && percursoSelecionadas.has(id); });
+                ordemIds.forEach(function (id, idx) {
+                    if (!percursoSelecionadas.has(id)) return;
+                    var a = percursoAtividadePorId(id);
+                    if (!a) return;
+                    var did = a.disciplina_id != null ? parseInt(String(a.disciplina_id), 10) : 0;
+                    if (!did) return;
+                    acts.push({ atividade_id: id, disciplina_id: did, ordem: idx });
+                });
+                var imagem = '/assets/img/logo.svg';
+                return {
+                    nome: nome,
+                    ano_letivo_id: anoPayload.ano_letivo_id,
+                    ano: anoPayload.ano,
+                    tema: tema || null,
+                    imagem: imagem,
+                    disciplina_id: cursoDiscId > 0 ? cursoDiscId : null,
+                    eh_rascunho: !!isDraft,
+                    atividades: acts
+                };
+            }
+
+            function salvarPercursoApi(isDraft, opts) {
+                opts = opts || {};
+                var autoClose = !!opts.autoClose;
+                var permitirPromover = opts.permitirPromoverPublicacao !== false;
+                var effectiveIsDraft = !!isDraft;
+                if (permitirPromover && isDraft && devePublicarAutomaticamenteCriar()) {
+                    effectiveIsDraft = false;
+                }
+                var t = token();
+                if (!t) {
+                    if (!autoClose) showFeedback('Sessão sem token. Inicie sessão novamente.', 'error');
+                    return;
+                }
+                var payload = collectPercursoPayload(effectiveIsDraft);
+                fetch(window.location.origin + '/api/v1/cursos', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Authorization': 'Bearer ' + t
+                    },
+                    body: JSON.stringify(payload)
+                }).then(function (res) {
+                    return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+                }).then(function (x) {
+                    if (!x.ok || !x.body || !x.body.success) {
+                        if (!autoClose) {
+                            var msg = x.body && x.body.error && x.body.error.message
+                                ? String(x.body.error.message)
+                                : 'Não foi possível guardar o percurso.';
+                            showFeedback(msg, 'error');
+                        }
+                        return;
+                    }
+                    if (!autoClose) {
+                        showFeedback(effectiveIsDraft ? 'Rascunho guardado.' : 'Percurso publicado.', 'ok');
+                        if (percursoModalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                            suppressPercursoAutoDraft = true;
+                            var inst = bootstrap.Modal.getInstance(percursoModalEl);
+                            if (inst) inst.hide();
+                        }
+                    }
+                    loadPercursos();
+                }).catch(function () {
+                    if (!autoClose) showFeedback('Erro de rede ao guardar.', 'error');
+                });
+            }
+
+            if (percursoBtnRascunho) percursoBtnRascunho.addEventListener('click', function () {
+                clearFeedback();
+                salvarPercursoApi(true, { permitirPromoverPublicacao: true });
+            });
+            if (percursoBtnPublicar) percursoBtnPublicar.addEventListener('click', function () {
+                clearFeedback();
+                if (!validateStep1()) return;
+                if (percursoSelecionadas.size === 0) {
+                    showFeedback('Selecione pelo menos uma atividade para publicar o percurso.', 'error');
+                    return;
+                }
+                salvarPercursoApi(false);
+            });
+
+            if (percursoStep1Btn) percursoStep1Btn.addEventListener('click', function () { setStep(1); });
+            if (percursoStep2Btn) percursoStep2Btn.addEventListener('click', function () { if (!percursoStep2Btn.disabled) setStep(2); });
+
+            function step1Changed() {
+                clearFeedback();
+                // Mantém o step 2 bloqueado até validar e clicar em Próximo.
+                if (percursoStep2Btn && percursoStep2Btn.disabled) {
+                    setStep(1);
+                }
+            }
+            if (percursoNomeEl) percursoNomeEl.addEventListener('input', step1Changed);
+            if (percursoImgInput) percursoImgInput.addEventListener('change', step1Changed);
+            if (percursoDiscSel) percursoDiscSel.addEventListener('change', step1Changed);
+            if (percursoAnoSel) percursoAnoSel.addEventListener('change', step1Changed);
+            if (percursoTemaSel) percursoTemaSel.addEventListener('change', step1Changed);
+        }
+
+        function pairKey(disciplinaId, atividadeId) {
+            return parseInt(String(disciplinaId), 10) + ':' + parseInt(String(atividadeId), 10);
+        }
+
+        function inferCursoStatus(curso) {
+            var er = curso.eh_rascunho === 1 || curso.eh_rascunho === true || curso.eh_rascunho === '1';
+            if (er) {
+                return { label: 'Rascunho', cls: 'prof-atividade-status--rascunho' };
+            }
+            var acts = curso.atividades || [];
+            if (acts.length === 0) {
+                return { label: 'Rascunho', cls: 'prof-atividade-status--rascunho' };
+            }
+            var nome = String(curso.nome || '').trim();
+            if (!nome) {
+                return { label: 'Rascunho', cls: 'prof-atividade-status--rascunho' };
+            }
+            return { label: 'Disponível', cls: 'prof-atividade-status--ok' };
+        }
+
+        function disciplinasFromCurso(curso) {
+            var list = [];
+            var seen = {};
+            var cid = curso.disciplina_id != null ? parseInt(String(curso.disciplina_id), 10) : 0;
+            if (cid > 0) {
+                var d0 = discMap[cid];
+                var nome0 = d0 && d0.nome ? String(d0.nome) : '';
+                if (nome0 && !seen[nome0]) {
+                    seen[nome0] = true;
+                    list.push({
+                        nome: nome0,
+                        cls: disciplinaClasses[nome0] || 'disciplina-portugues'
+                    });
+                }
+            }
+            (curso.atividades || []).forEach(function (link) {
+                /* Item 6 Fase 1: cada atividade pode estar associada a múltiplas disciplinas
+                   (array `disciplinas` vindo da API). Iteramos a lista inteira; se ausente,
+                   recaímos no `disciplina_id` legacy + `discMap`. */
+                var listaDiscs = Array.isArray(link.disciplinas) && link.disciplinas.length
+                    ? link.disciplinas
+                    : (function () {
+                        var did = link.disciplina_id != null ? parseInt(String(link.disciplina_id), 10) : 0;
+                        var d = discMap[did];
+                        return d && d.nome ? [{ id: did, nome: String(d.nome) }] : [];
+                    })();
+                listaDiscs.forEach(function (dd) {
+                    var nome = dd && dd.nome ? String(dd.nome) : '';
+                    if (!nome || seen[nome]) return;
+                    seen[nome] = true;
+                    list.push({
+                        nome: nome,
+                        cls: disciplinaClasses[nome] || 'disciplina-portugues'
+                    });
+                });
+            });
+            list.sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt'); });
+            return list;
+        }
+
+        function normalizeCurso(curso) {
+            var st = inferCursoStatus(curso);
+            var discs = disciplinasFromCurso(curso);
+            var anoRaw = curso.ano != null && String(curso.ano).trim() ? String(curso.ano).trim() : '';
+            var ano = anoColunaCursoParaExibicao(curso);
+            var hay = [
+                String(curso.nome || ''),
+                st.label,
+                ano,
+                anoRaw,
+                discs.map(function (x) { return x.nome; }).join(' ')
+            ].join(' ').toLowerCase();
+            return {
+                id: parseInt(String(curso.id || 0), 10) || 0,
+                titulo: String(curso.nome || 'Sem título').trim() || 'Sem título',
+                statusLabel: st.label,
+                statusClass: st.cls,
+                disciplinas: discs,
+                ano: ano,
+                searchHay: hay,
+                atividadeLinks: curso.atividades || []
+            };
+        }
+
+        function extractAtividadesMinhas(body) {
+            if (!body || !body.success) return [];
+            var d = body.data;
+            if (Array.isArray(d)) return d;
+            if (d && Array.isArray(d.atividades)) return d.atividades;
+            return [];
+        }
+
+        /**
+         * Recolhe os IDs de atividades visíveis a partir das linhas (percursos visíveis ao professor),
+         * usando `rows[].atividadeLinks[].atividade_id`. Esta lista alimenta o endpoint da taxa de conclusão.
+         */
+        function colectarAtividadeIdsDosPercursos() {
+            var seen = {};
+            (rows || []).forEach(function (r) {
+                (r.atividadeLinks || []).forEach(function (a) {
+                    var aid = a.atividade_id != null ? parseInt(String(a.atividade_id), 10) : 0;
+                    if (aid > 0) seen[aid] = true;
+                });
+            });
+            return Object.keys(seen).map(function (k) { return parseInt(k, 10); });
+        }
+
+        /**
+         * Chama o backend para obter, por disciplina, a taxa geral (plataforma) vs. dos alunos atribuídos pelo professor logado.
+         * Popula `taxaPorDiscMap` (chave = nome normalizado da disciplina) para uso em renderAside().
+         */
+        function loadTaxaConclusaoDisciplinas(t) {
+            taxaPorDiscMap = {};
+            if (!t) return Promise.resolve({});
+            var atividadeIds = colectarAtividadeIdsDosPercursos();
+            if (!atividadeIds.length) return Promise.resolve({});
+            return fetch(window.location.origin + '/api/v1/cursos/percursos/taxa-conclusao-por-disciplina', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + t
+                },
+                body: JSON.stringify({ atividade_ids: atividadeIds })
+            }).then(function (res) {
+                if (!res.ok) throw new Error('taxa');
+                return res.json();
+            }).then(function (body) {
+                var lista = (body && body.data && Array.isArray(body.data.por_disciplina)) ? body.data.por_disciplina : [];
+                var m = {};
+                lista.forEach(function (item) {
+                    var nome = String(item.disciplina || '').trim();
+                    if (!nome) return;
+                    m[normFiltroTexto(nome)] = {
+                        nome: nome,
+                        geral: item.geral || { pct: null, total: 0, concluidas: 0 },
+                        meus: item.meus || { pct: null, total: 0, concluidas: 0 }
+                    };
+                });
+                taxaPorDiscMap = m;
+                return m;
+            }).catch(function () {
+                taxaPorDiscMap = {};
+                return {};
+            });
+        }
+
+        function loadMyActivityPairs(t) {
+            if (!t) return Promise.resolve(new Set());
+            var limit = 100;
+            var p = 1;
+            var acc = [];
+            function nextPage() {
+                return fetch(window.location.origin + '/api/v1/atividades/minhas?limit=' + encodeURIComponent(String(limit)) + '&page=' + encodeURIComponent(String(p)), {
+                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+                }).then(function (res) {
+                    if (!res.ok) return acc;
+                    return res.json().then(function (body) {
+                        var chunk = extractAtividadesMinhas(body);
+                        acc = acc.concat(chunk);
+                        if (!chunk || chunk.length < limit) return acc;
+                        p += 1;
+                        return nextPage();
+                    });
+                });
+            }
+            return nextPage().then(function (raw) {
+                var s = new Set();
+                (raw || []).forEach(function (a) {
+                    var aid = a.id != null ? parseInt(String(a.id), 10) : 0;
+                    var did = a.disciplina_id != null ? parseInt(String(a.disciplina_id), 10) : 0;
+                    if (aid && did) s.add(pairKey(did, aid));
+                });
+                return s;
+            });
+        }
+
+        function professorNomeSessao() {
+            var body = document.body;
+            if (body && body.dataset && body.dataset.professorNome != null && String(body.dataset.professorNome).trim() !== '') {
+                return String(body.dataset.professorNome).trim();
+            }
+            return '';
+        }
+
+        /** Rascunhos criados pelo professor autenticado aparecem mesmo sem atividades (POST grava o mesmo nome em c.professor). */
+        function cursoEhRascunhoMeu(curso) {
+            var er = curso.eh_rascunho === 1 || curso.eh_rascunho === true || curso.eh_rascunho === '1';
+            if (!er) return false;
+            var meu = professorNomeSessao();
+            if (!meu) return false;
+            return normFiltroTexto(String(curso.professor || '')) === normFiltroTexto(meu);
+        }
+
+        function cursoVisivelParaProfessor(curso, myPairs) {
+            if (cursoEhRascunhoMeu(curso)) return true;
+            if (!myPairs || myPairs.size === 0) return true;
+            var acts = curso.atividades || [];
+            return acts.some(function (link) {
+                var aid = link.atividade_id != null ? parseInt(String(link.atividade_id), 10) : parseInt(String(link.id || 0), 10);
+                var did = link.disciplina_id != null ? parseInt(String(link.disciplina_id), 10) : 0;
+                if (!aid || !did) return false;
+                return myPairs.has(pairKey(did, aid));
+            });
+        }
+
+        /** Ordem da primeira ocorrência de cada disciplina nos passos dos percursos (`atividadeLinks`). */
+        function disciplinasDistintasPorOrdemDosLinksPercursos() {
+            var vistos = {};
+            var ordem = [];
+            rows.forEach(function (r) {
+                (r.atividadeLinks || []).forEach(function (a) {
+                    var did = a.disciplina_id != null ? parseInt(String(a.disciplina_id), 10) : 0;
+                    var nome = discMap[did] && discMap[did].nome ? String(discMap[did].nome).trim() : '';
+                    if (!nome || nome === '—') return;
+                    var nk = normFiltroTexto(nome);
+                    if (vistos[nk]) return;
+                    vistos[nk] = true;
+                    ordem.push(nome);
+                });
+            });
+            return ordem;
+        }
+
+        function renderAside() {
+            var el = document.getElementById('prof-percursos-aside-metrics');
+            if (!el) return;
+            var n = rows.length;
+
+            // Tooltip helper — botão "i" amarelo no canto superior direito do
+            // card (delegado a MpStatInfoTip.tipHtml; fonte única do SVG está
+            // em assets/js/stat-info-tip.js). Substitui simultaneamente o
+            // ornamento `fa-star` e o `fa-circle-info` que antes coexistiam.
+            function infoTipHtml(texto) {
+                if (!texto) return '';
+                if (window.MpStatInfoTip) return window.MpStatInfoTip.tipHtml(texto, { variant: 'metric' });
+                return '<button type="button" class="stat-info-tip" data-stat-info="' + esc(texto) + '" aria-label="' + esc(texto) + '"><i class="fas fa-circle-info" aria-hidden="true"></i></button>';
+            }
+
+            var h = '';
+            h += '<div class="prof-minhas-atividades-metric">' +
+                '<p class="prof-minhas-atividades-metric__title">Total de percursos</p>' +
+                infoTipHtml('Percursos seus listados na tabela (após filtros aplicados).') +
+                '<div class="prof-minhas-atividades-metric__value">' + esc(String(n)) + '</div></div>';
+
+            // Tooltips explicativos dos sub-labels do card dual de "Taxa de Conclusão".
+            // O texto é deliberadamente preciso para distinguir a métrica da percepção comum de "geral".
+            var TOOLTIP_GERAL = 'Percentagem de alunos da plataforma que iniciaram e concluíram pelo menos uma vez estas atividades, segundo a regra de conclusão do percurso (modos Aprender/Praticar).';
+            var TOOLTIP_MEUS = 'Mesma percentagem calculada apenas entre os alunos vinculados a si (relação professor-aluno em vigor).';
+            var TOOLTIP_MEUS_VAZIO = 'Nenhum dos teus alunos iniciou estas atividades ainda.';
+
+            // Constrói uma linha de barra (label + valor + track preenchido + estado vazio opcional).
+            // pct: número 0-100 ou null. modifier opcional: '--mine' aplica cor da marca.
+            function buildBarRow(opts) {
+                var pct = opts.pct;
+                var temDados = opts.total > 0 && pct != null;
+                var pctClamped = temDados ? Math.max(0, Math.min(100, Number(pct) || 0)) : 0;
+                var fillCls = '';
+                if (temDados) {
+                    fillCls = pctClamped < 30 ? ' is-low' : (pctClamped < 70 ? ' is-mid' : ' is-high');
+                }
+                var rowCls = 'prof-minhas-atividades-metric__bar-row' + (opts.modifier ? ' prof-minhas-atividades-metric__bar-row' + opts.modifier : '');
+                var valorTexto = temDados ? (String(pct) + '%') : '—';
+                var ariaLabel = opts.ariaLabel || '';
+                var emptyHtml = '';
+                if (!temDados && opts.emptyMessage) {
+                    emptyHtml = '<p class="prof-minhas-atividades-metric__bar-empty">' + esc(opts.emptyMessage) + '</p>';
+                }
+                return '<div class="' + rowCls + '">' +
+                    '<div class="prof-minhas-atividades-metric__bar-head">' +
+                        '<span class="prof-minhas-atividades-metric__bar-label">' +
+                            esc(opts.label) +
+                            '<button type="button" class="prof-minhas-atividades-metric__bar-info" data-stat-info="' + esc(opts.tooltip) + '" aria-label="' + esc(opts.tooltip) + '"><i class="fas fa-circle-info" aria-hidden="true"></i></button>' +
+                        '</span>' +
+                        '<span class="prof-minhas-atividades-metric__bar-value">' + esc(valorTexto) + '</span>' +
+                    '</div>' +
+                    '<div class="prof-minhas-atividades-metric__bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pctClamped + '"' + (ariaLabel ? ' aria-label="' + esc(ariaLabel) + '"' : '') + '>' +
+                        '<div class="prof-minhas-atividades-metric__bar-fill' + fillCls + '" style="width:' + pctClamped + '%"></div>' +
+                    '</div>' +
+                    emptyHtml +
+                '</div>';
+            }
+
+            disciplinasDistintasPorOrdemDosLinksPercursos().forEach(function (nomeDisc) {
+                var cls = disciplinaClasses[nomeDisc] || 'disciplina-portugues';
+                var info = taxaPorDiscMap[normFiltroTexto(nomeDisc)] || null;
+                var totalGeral = info && info.geral ? (info.geral.total || 0) : 0;
+                var totalMeus = info && info.meus ? (info.meus.total || 0) : 0;
+                var pctGeral = info && info.geral ? info.geral.pct : null;
+                var pctMeus = info && info.meus ? info.meus.pct : null;
+
+                // Sem qualquer toque na plataforma para estas atividades → não há base para a métrica; esconde o card.
+                if (totalGeral <= 0) return;
+
+                h += '<div class="prof-minhas-atividades-metric prof-minhas-atividades-metric--disc prof-minhas-atividades-metric--dual">' +
+                    '<p class="prof-minhas-atividades-metric__title">Taxa de Conclusão</p>' +
+                    '<span class="disciplina-badge ' + esc(cls) + '">' + esc(nomeDisc) + '</span>' +
+                    '<div class="prof-minhas-atividades-metric__bars">' +
+                        buildBarRow({
+                            label: 'Geral',
+                            tooltip: TOOLTIP_GERAL,
+                            ariaLabel: 'Taxa de conclusão geral em ' + nomeDisc,
+                            pct: pctGeral,
+                            total: totalGeral
+                        }) +
+                        buildBarRow({
+                            label: 'Meus alunos',
+                            tooltip: TOOLTIP_MEUS,
+                            ariaLabel: 'Taxa de conclusão dos teus alunos em ' + nomeDisc,
+                            pct: pctMeus,
+                            total: totalMeus,
+                            modifier: '--mine',
+                            emptyMessage: TOOLTIP_MEUS_VAZIO
+                        }) +
+                    '</div>' +
+                    '</div>';
+            });
+
+            el.innerHTML = h;
+        }
+
+        function tbodyEl() {
+            return document.getElementById('tbody-prof-percursos');
+        }
+
+        function clearPercursosTbodyLoading() {
+            var tbody = tbodyEl();
+            if (tbody) {
+                tbody.removeAttribute('aria-busy');
+                tbody.classList.remove('mp-dash-skel-loading');
+            }
+            var card = document.getElementById('prof-percursos-card');
+            if (card) {
+                card.removeAttribute('aria-busy');
+            }
+        }
+
+        function renderPagination(totalPages) {
+            var wrap = document.getElementById('pagination-percursos');
+            var nums = document.getElementById('pagination-numbers-percursos');
+            if (!wrap || !nums) return;
+            nums.innerHTML = '';
+            totalPages = Math.max(1, totalPages);
+            wrap.hidden = false;
+            for (var i = 1; i <= totalPages; i++) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'pagination-btn pagination-number' + (i === page ? ' active' : '');
+                b.textContent = String(i);
+                b.addEventListener('click', (function (pi) {
+                    return function () {
+                        page = pi;
+                        renderPageSlice();
+                    };
+                })(i));
+                nums.appendChild(b);
+            }
+            document.getElementById('page-prev-percursos').disabled = page <= 1;
+            document.getElementById('page-next-percursos').disabled = page >= totalPages;
+        }
+
+        function htmlDisciplinasCell(discs) {
+            if (!discs || !discs.length) {
+                return '<span class="text-muted">—</span>';
+            }
+            var inner = discs.map(function (d) {
+                return '<span class="disciplina-badge ' + esc(d.cls) + '">' + esc(d.nome) + '</span>';
+            }).join('');
+            return '<div class="prof-percurso-disciplinas-inner">' + inner + '</div>';
+        }
+
+        function renderPageSlice() {
+            var tbody = tbodyEl();
+            if (!tbody) return;
+            var withAside = _mpPercursosSliceWithAside;
+            _mpPercursosSliceWithAside = false;
+
+            function mountSlice() {
+                if (withAside) {
+                    var mAside = document.getElementById('prof-percursos-aside-metrics');
+                    if (mAside && !mpPercursosPrefersReducedMotion()) {
+                        mAside.classList.remove('prof-percursos-aside-metrics--reveal-active');
+                        mAside.classList.add('prof-percursos-aside-metrics--reveal');
+                    }
+                    renderAside();
+                }
+                clearPercursosTbodyLoading();
+                tbody.innerHTML = '';
+                var total = filtered.length;
+                if (total === 0) {
+                    var tr = document.createElement('tr');
+                    tr.className = 'respostas-table-empty';
+                    var extra = '';
+                    if (loadFailed && loadErrorMessage) {
+                        extra = '<p class="atividades-empty-state__desc prof-minhas-atividades__empty-alert" role="status">' + esc(loadErrorMessage) + '</p>';
+                    }
+                    tr.innerHTML = '<td colspan="5" class="respostas-table-empty-cell"><div class="atividades-empty-state atividades-empty-state--center atividades-empty-state--in-detail" role="status"><div class="atividades-empty-state__icon" aria-hidden="true"><i class="fas fa-route"></i></div><h3 class="atividades-empty-state__title">Sem percursos</h3>' + extra + '<p class="atividades-empty-state__desc">Ainda não há percursos listados ou a pesquisa não devolveu resultados.</p></div></td>';
+                    tbody.appendChild(tr);
+                    renderPagination(1);
+                    agendarOcultacaoPercursosMainSkeleton();
+                    return;
+                }
+
+                var totalPages = Math.max(1, Math.ceil(total / pageSize));
+                if (page > totalPages) page = totalPages;
+                var start = (page - 1) * pageSize;
+                var slice = filtered.slice(start, start + pageSize);
+
+                slice.forEach(function (r) {
+                    var tr = document.createElement('tr');
+                    var hrefCurso = r.id > 0 ? ('/dash/curso/' + encodeURIComponent(String(r.id))) : '#';
+                    tr.innerHTML =
+                        '<td class="prof-percurso-disciplinas-cell"><a class="prof-percurso-title-link text-decoration-none fw-semibold" href="' + esc(hrefCurso) + '">' + esc(r.titulo) + '</a></td>' +
+                        '<td><span class="prof-atividade-status ' + esc(r.statusClass) + '">' + esc(r.statusLabel) + '</span></td>' +
+                        '<td class="prof-percurso-disciplinas-cell">' + htmlDisciplinasCell(r.disciplinas) + '</td>' +
+                        '<td>' + esc(r.ano) + '</td>' +
+                        '<td><a class="btn-editar-atividade" href="' + esc(hrefCurso) + '">Editar</a></td>';
+                    tbody.appendChild(tr);
+                });
+
+                renderPagination(totalPages);
+                agendarOcultacaoPercursosMainSkeleton();
+            }
+
+            mountSlice();
+        }
+
+        function sortRows() {
+            filtered.sort(function (a, b) {
+                var cmp = (a.titulo || '').localeCompare(b.titulo || '', 'pt');
+                return sortAsc ? cmp : -cmp;
+            });
+        }
+
+        function applyFilters() {
+            var qTable = (document.getElementById('table-search-percursos').value || '').toLowerCase().trim();
+            filtered = rows.filter(function (r) {
+                if (qTable && (r.searchHay || '').indexOf(qTable) === -1) return false;
+                return true;
+            });
+            sortRows();
+            page = 1;
+            renderPageSlice();
+        }
+
+        var debouncedApply = (window.MpDashRefine && window.MpDashRefine.debounce)
+            ? window.MpDashRefine.debounce(applyFilters, 300)
+            : applyFilters;
+
+        function setLoadFailed(flag, msg) {
+            loadFailed = !!flag;
+            loadErrorMessage = msg ? String(msg) : '';
+        }
+
+        function loadDisciplinas() {
+            var t = token();
+            var h = { 'Accept': 'application/json' };
+            if (t) h['Authorization'] = 'Bearer ' + t;
+            return fetch(window.location.origin + '/api/v1/disciplinas', {
+                headers: h
+            }).then(function (res) {
+                if (!res.ok) throw new Error('disc');
+                return res.json();
+            }).then(function (body) {
+                var list = (body && body.data && body.data.disciplinas) ? body.data.disciplinas : [];
+                discMap = buildDiscMap(list);
+            }).catch(function () {
+                discMap = {};
+            });
+        }
+
+        function loadPercursos() {
+            var t = token();
+            setLoadFailed(false, '');
+            if (!t) {
+                ocultarPercursosMainSkeletonImediato();
+                setLoadFailed(true, 'Sessão sem token. Inicie sessão novamente.');
+                rows = [];
+                filtered = [];
+                _mpPercursosSliceWithAside = true;
+                renderPageSlice();
+                return;
+            }
+
+            reporPercursosMainSkeletonParaCarregar();
+
+            var tbLoad = tbodyEl();
+            if (tbLoad) {
+                tbLoad.innerHTML = '';
+            }
+
+            Promise.all([loadDisciplinas(), loadProfessorAnos(), loadMyActivityPairs(t)]).then(function (results) {
+                var myPairs = results[2] || new Set();
+                return fetch(window.location.origin + '/api/v1/cursos', {
+                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+                }).then(function (res) {
+                    if (!res.ok) throw new Error('cursos');
+                    return res.json();
+                }).then(function (body) {
+                    var list = (body && body.data && Array.isArray(body.data.cursos)) ? body.data.cursos : [];
+                    var vis = list.filter(function (c) { return cursoVisivelParaProfessor(c, myPairs); });
+                    setLoadFailed(false, '');
+                    rows = vis.map(normalizeCurso);
+                    filtered = rows.slice();
+                    sortRows();
+                    page = 1;
+                    // Carrega as taxas (geral vs. meus alunos) e só depois renderiza o aside,
+                    // para que as duas métricas surjam já preenchidas (em vez de "—" momentâneo).
+                    return loadTaxaConclusaoDisciplinas(t).then(function () {
+                        _mpPercursosSliceWithAside = true;
+                        renderPageSlice();
+                    });
+                });
+            }).catch(function () {
+                setLoadFailed(true, 'Não foi possível carregar os percursos.');
+                rows = [];
+                filtered = [];
+                _mpPercursosSliceWithAside = true;
+                renderPageSlice();
+            });
+        }
+
+        var inpTable = document.getElementById('table-search-percursos');
+        if (inpTable) inpTable.addEventListener('input', debouncedApply);
+
+        document.getElementById('btn-ordenar-titulo-percursos').addEventListener('click', function () {
+            sortAsc = !sortAsc;
+            this.classList.toggle('is-sort-desc', !sortAsc);
+            sortRows();
+            renderPageSlice();
+        });
+
+        document.getElementById('btn-filtrar-percursos').addEventListener('click', function () {
+            var inp = document.getElementById('table-search-percursos');
+            if (inp) {
+                inp.focus({ preventScroll: true });
+                inp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            applyFilters();
+        });
+
+        document.getElementById('page-prev-percursos').addEventListener('click', function () {
+            if (page > 1) { page--; renderPageSlice(); }
+        });
+        document.getElementById('page-next-percursos').addEventListener('click', function () {
+            var totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+            if (page < totalPages) { page++; renderPageSlice(); }
+        });
+
+        loadPercursos();
+        wireModal();
+    })();
+    </script>
+</body>
+</html>

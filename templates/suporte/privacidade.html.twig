@@ -1,0 +1,10 @@
+{% extends layout == 'public' ? 'suporte/_shell_public.html.twig' : 'suporte/_shell_dash.html.twig' %}
+{% set pageTitle = docTitulo|default('Política de Privacidade') %}
+
+{% block support_content %}
+    {% include 'suporte/_doc_layout.html.twig' %}
+{% endblock %}
+
+{% block support_scripts %}
+    <script src="/assets/js/ajuda-suporte-doc.js"></script>
+{% endblock %}

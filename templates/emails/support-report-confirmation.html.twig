@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ assunto }}</title>
+  <style>
+    @media only screen and (max-width: 620px) {
+      .mp-wrapper { width: 100% !important; }
+      .mp-padding { padding: 16px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;background:#F3F4F6;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#111827;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+    {{ preview_text }}
+  </div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="padding:22px 10px;background:#F3F4F6;">
+    <tr>
+      <td align="center">
+        <table role="presentation" class="mp-wrapper" width="660" cellspacing="0" cellpadding="0" border="0" style="max-width:660px;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid rgba(0,0,0,0.08);">
+          <tr>
+            <td class="mp-padding" style="padding:22px 28px;background:#FFFFFF;border-bottom:3px solid #FFD700;">
+              <img src="{{ logo_url }}" width="224" alt="Mini Passageiros" style="display:block;border:0;max-width:224px;">
+            </td>
+          </tr>
+          <tr>
+            <td class="mp-padding" style="padding:28px;">
+              {% if nome_destinatario %}
+              <p style="margin:0 0 8px;font-size:15px;">Olá {{ nome_destinatario|e }},</p>
+              {% endif %}
+              <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;">Reporte recebido</h1>
+              <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#374151;">
+                {% if redirecionado and filho_nome %}
+                Recebemos um reporte enviado a partir do perfil de <strong>{{ filho_nome|e }}</strong>.
+                {% else %}
+                Recebemos o teu reporte e a nossa equipa irá analisá-lo.
+                {% endif %}
+              </p>
+
+              <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:16px;margin-bottom:16px;">
+                <p style="margin:0;font-size:15px;line-height:1.6;">
+                  <strong>Referência:</strong> {{ referencia|e }}<br>
+                  <strong>Tipo:</strong> {{ tipo_label|e }}<br>
+                  <strong>Assunto:</strong> {{ assunto_report|e }}
+                </p>
+              </div>
+
+              <p style="margin:0;font-size:14px;line-height:1.6;color:#6B7280;">
+                Guarda esta referência caso precises de contactar-nos novamente sobre este assunto.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

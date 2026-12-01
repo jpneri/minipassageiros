@@ -1,0 +1,14 @@
+{# Fallback sem conteúdo HTML — mesmo padrão visual que «sem perguntas» (.atividade-tab-state na aba Perguntas). #}
+<div class="atividade-conteudo-empty atividade-tab-state" role="status">
+    <i class="fas fa-align-left prova-state-icon atividade-tab-state-icon" aria-hidden="true"></i>
+    {% if tipo_usuario|default('aluno') == 'professor' and professor_eh_dono|default(false) %}
+        <h3 class="atividade-conteudo-empty__title">Ainda sem texto nesta página</h3>
+        <p class="atividade-conteudo-empty__desc">Esta atividade não tem conteúdo introdutório. Edita o HTML no <strong>CRM</strong> ou pelo botão <strong>Editar atividade</strong> na barra lateral para acrescentar texto, imagens e formatação.</p>
+    {% elseif tipo_usuario|default('aluno') == 'professor' %}
+        <h3 class="atividade-conteudo-empty__title">Ainda sem texto nesta página</h3>
+        <p class="atividade-conteudo-empty__desc">O autor desta atividade ainda não publicou conteúdo introdutório aqui.</p>
+    {% else %}
+        <h3 class="atividade-conteudo-empty__title">Sem texto introdutório</h3>
+        <p class="atividade-conteudo-empty__desc">O professor ainda não publicou o conteúdo desta página. Podes consultar os <strong>Anexos</strong> (se existirem) ou passar ao separador <strong>Perguntas</strong> para praticar.</p>
+    {% endif %}
+</div>

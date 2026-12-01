@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quem vai embarcar? - Mini Passageiros</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/assets/vendor/flatpickr/flatpickr.min.css">
+    <link rel="stylesheet" href="/assets/css/perfis.css">
+    {% include '_mp_ca_dialog_assets.html.twig' ignore missing %}
+</head>
+<body class="perfis-body" data-csrf="{{ csrf_token|default('')|e('html_attr') }}">
+    <main class="perfis-page" id="perfisPage"
+          data-token="{{ token|default('') }}"
+          data-abrir-modal="{{ abrir_modal_criar ? '1' : '0' }}"
+          data-mode="">
+
+        <div class="perfis-page__bg" aria-hidden="true">
+            <span class="perfis-page__bg-icon perfis-page__bg-icon--bus"><img src="/assets/img/bus.svg" alt=""></span>
+            <span class="perfis-page__bg-icon perfis-page__bg-icon--graducao"><img src="/assets/img/graducao.svg" alt=""></span>
+            <span class="perfis-page__bg-icon perfis-page__bg-icon--map"><img src="/assets/img/map.svg" alt=""></span>
+            <span class="perfis-page__bg-icon perfis-page__bg-icon--map2"><img src="/assets/img/map2.svg" alt=""></span>
+            <span class="perfis-page__bg-icon perfis-page__bg-icon--map3"><img src="/assets/img/map3.svg" alt=""></span>
+            <span class="perfis-page__bg-icon perfis-page__bg-icon--star"><img src="/assets/img/star.svg" alt=""></span>
+            <span class="perfis-page__bg-icon perfis-page__bg-icon--ticket"><img src="/assets/img/ticket.svg" alt=""></span>
+            <span class="perfis-page__bg-icon perfis-page__bg-icon--train"><img src="/assets/img/train.svg" alt=""></span>
+        </div>
+
+        <span class="perfis-page__star perfis-page__star--1" aria-hidden="true">
+            <img src="/assets/img/auth/star_yellow.svg" alt="">
+        </span>
+        <span class="perfis-page__star perfis-page__star--2" aria-hidden="true">
+            <img src="/assets/img/auth/star_pink.svg" alt="">
+        </span>
+        <span class="perfis-page__star perfis-page__star--3" aria-hidden="true">
+            <img src="/assets/img/auth/star_green.svg" alt="">
+        </span>
+        <span class="perfis-page__star perfis-page__star--4" aria-hidden="true">
+            <img src="/assets/img/auth/star_yellow.svg" alt="">
+        </span>
+        <span class="perfis-page__star perfis-page__star--5" aria-hidden="true">
+            <img src="/assets/img/auth/star_pink.svg" alt="">
+        </span>
+        <span class="perfis-page__star perfis-page__star--6" aria-hidden="true">
+            <img src="/assets/img/auth/star_green.svg" alt="">
+        </span>
+
+        <header class="perfis-header">
+            <div class="perfis-header__logo">
+                <img src="/assets/img/logo.svg" alt="Mini Passageiros">
+            </div>
+            <h1 class="perfis-header__title" id="perfisTitulo">Quem vai embarcar hoje?</h1>
+            <div class="perfis-header__user">
+                <span class="perfis-header__user-name">{{ user.nome_completo|default('Tutor') }}</span>
+                <span class="perfis-header__user-role">Tutor</span>
+            </div>
+            <button type="button" class="perfis-header__concluido" id="btnConcluirGerir" hidden>
+                Concluído
+            </button>
+        </header>
+
+        {# S3.T2 — banner de importação de perfis órfãos. Inicialmente hidden;
+           o JS chama GET /api/v1/perfis-crianca/orfaos no boot, e se houver
+           algum, revela este banner com a lista. Cada item tem o seu botão
+           "Importar" que chama POST .../{id}/importar. Quando o último é
+           importado, o banner desaparece sozinho. #}
+        <section class="perfis-orfaos" id="perfisOrfaosBanner" hidden aria-live="polite">
+            <div class="perfis-orfaos__head">
+                <div class="perfis-orfaos__icon" aria-hidden="true">!</div>
+                <div class="perfis-orfaos__texto">
+                    <h2 class="perfis-orfaos__titulo">Perfis antigos precisam de migração</h2>
+                    <p class="perfis-orfaos__sub">Os perfis abaixo foram criados antes da nova versão. Para que os professores possam atribuir-lhes atividades e receberem notificações, é preciso migrá-los.</p>
+                </div>
+            </div>
+            <ul class="perfis-orfaos__lista" id="perfisOrfaosLista"></ul>
+        </section>
+
+        <div class="perfis-carousel" id="perfisCarousel">
+            <button type="button" class="perfis-carousel__nav perfis-carousel__nav--prev" aria-label="Anterior" hidden>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M15 5l-7 7 7 7" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+            </button>
+            <section class="perfis-grid is-centered" id="perfisGrid" aria-live="polite">
+                {# Skeleton estático (mostrado antes do JS correr) — evita "flash" entre o load do HTML e a render JS.
+                   O JS chama renderSkeleton(4) que substitui estes, depois preenche com os perfis reais. #}
+                {% for _ in 0..3 %}
+                <div class="perfil-card-skeleton" aria-hidden="true">
+                    <div class="perfil-card-skeleton__avatar">
+                        <div class="perfil-card-skeleton__badge"></div>
+                    </div>
+                    <div class="perfil-card-skeleton__line perfil-card-skeleton__line--nome"></div>
+                    <div class="perfil-card-skeleton__line perfil-card-skeleton__line--idade"></div>
+                    <div class="perfil-card-skeleton__line perfil-card-skeleton__line--last"></div>
+                </div>
+                {% endfor %}
+            </section>
+            <button type="button" class="perfis-carousel__nav perfis-carousel__nav--next" aria-label="Próximo" hidden>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M9 5l7 7-7 7" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+            </button>
+        </div>
+
+        <footer class="perfis-footer">
+            <div class="perfis-footer__actions">
+                {# Disabled por defeito — o JS habilita assim que confirmar que há
+                   ≥1 perfil para gerir. Evita "flash" entre o estado inicial e a
+                   resposta da API; e quando não há perfis nenhuns (recém-registo),
+                   o botão fica permanentemente disabled com um tooltip explicativo. #}
+                <button type="button" class="btn-secondary perfis-footer__btn" id="btnGerirConta"
+                        disabled aria-disabled="true"
+                        title="Sem perfis para gerir. Crie um perfil primeiro.">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M8 8C9.65685 8 11 6.65685 11 5C11 3.34315 9.65685 2 8 2C6.34315 2 5 3.34315 5 5C5 6.65685 6.34315 8 8 8Z" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M14 14C14 11.2386 11.3137 9 8 9C4.68629 9 2 11.2386 2 14" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Gerir Conta
+                </button>
+                <a href="/logout" class="btn-secondary perfis-footer__btn">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M6 14H3C2.46957 14 1.96086 13.7893 1.58579 13.4142C1.21071 13.0391 1 12.5304 1 12V4C1 3.46957 1.21071 2.96086 1.58579 2.58579C1.96086 2.21071 2.46957 2 3 2H6" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M11 11.5L14.5 8L11 4.5" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M14.5 8H6" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Terminar Sessão
+                </a>
+            </div>
+            <p class="perfis-footer__copy">
+                Carris Metropolitana &copy; {{ "now"|date("Y") }} - Mini Passageiros
+            </p>
+        </footer>
+
+        {# Barra flutuante de ações em massa — sempre visível em modo gestão, conteúdo dinâmico #}
+        <div class="perfis-action-bar" id="perfisActionBar" role="region" aria-label="Ações de seleção" hidden>
+            <div class="perfis-action-bar__count" aria-live="polite">
+                <svg class="perfis-action-bar__check" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M5 12l5 5L20 7" stroke="#FFD300" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span id="perfisActionBarLabel">Selecione perfis para remover</span>
+            </div>
+            <div class="perfis-action-bar__actions">
+                <button type="button" id="btnSelecionarTodos" class="perfis-action-bar__btn-secondary">Selecionar todos</button>
+                <button type="button" id="btnLimparSelecao" class="perfis-action-bar__btn-secondary" hidden>Limpar</button>
+                <button type="button" id="btnRemoverSelecionados" class="perfis-action-bar__btn-danger" hidden>
+                    Remover <span id="perfisActionBarCountBtn">0</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    {% include 'auth/_modal_criar_perfil.html.twig' %}
+
+    {% if token is defined and token %}
+    <script>
+    (function () {
+        try {
+            var t = {{ token|json_encode|raw }};
+            if (!t) return;
+            localStorage.setItem('mini_passageiros_api_key', t);
+            localStorage.setItem('token', t);
+        } catch (e) {}
+    })();
+    </script>
+    {% endif %}
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/vendor/flatpickr/flatpickr.min.js"></script>
+    <script src="/assets/vendor/flatpickr/pt.js"></script>
+    <script src="/assets/js/perfis.js"></script>
+</body>
+</html>

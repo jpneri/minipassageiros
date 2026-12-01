@@ -1,0 +1,102 @@
+{% set docSlug = docKey|default('termos') %}
+{% set sectionCount = secoes|default([])|length %}
+{% set readingMin = sectionCount > 0 ? (sectionCount * 1.2)|round(0, 'ceil') : 1 %}
+
+<div class="mp-doc-page" data-doc="{{ docSlug|e('html_attr') }}">
+    <div class="mp-doc-page-head">
+        {% if layout|default('dash') == 'dash' %}
+        <p class="mp-doc-breadcrumb">Configurações <span aria-hidden="true">›</span> {{ docTitulo|default('Documento')|e }}</p>
+        {% endif %}
+
+        <header class="mp-doc-hero">
+            <div class="mp-doc-hero-icon" aria-hidden="true">
+                <i class="fas {{ docIcone|default('fa-shield-alt') }}"></i>
+            </div>
+            <div class="mp-doc-hero-text">
+                <h1 class="mp-doc-hero-title">{{ docTitulo|default('Documento')|e }}</h1>
+                {% if docSubtitulo %}
+                <p class="mp-doc-hero-subtitle">{{ docSubtitulo|e }}</p>
+                {% endif %}
+                <div class="mp-doc-hero-meta">
+                    {% if atualizadoEm %}
+                    <span class="mp-doc-meta-pill">Atualizado em {{ atualizadoEm|e }}</span>
+                    {% endif %}
+                    <span class="mp-doc-meta-pill mp-doc-meta-pill--muted">~{{ readingMin }} min de leitura</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="mp-doc-toc-mobile-wrap">
+            <label class="mp-doc-toc-mobile-label" for="mpDocTocMobile">Secção</label>
+            <select class="mp-doc-toc-mobile" id="mpDocTocMobile" aria-label="Ir para secção">
+                <option value="">Ir para secção…</option>
+                {% for secao in secoes|default([]) %}
+                {% set tocParts = secao.titulo|split('. ', 2) %}
+                {% set tocLabel = tocParts|length > 1 ? tocParts[1] : secao.titulo %}
+                <option value="#{{ secao.id|e('html_attr') }}">{{ tocLabel|e }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="mp-doc-layout">
+        <aside class="mp-doc-toc-wrap" aria-label="Índice fixo">
+            <div class="mp-doc-toc-card">
+                <p class="mp-doc-toc-title">Índice</p>
+                <nav aria-label="Índice do documento">
+                    <ul class="mp-doc-toc" id="mpDocToc">
+                        {% for secao in secoes|default([]) %}
+                        {% set tocParts = secao.titulo|split('. ', 2) %}
+                        {% set tocLabel = tocParts|length > 1 ? tocParts[1] : secao.titulo %}
+                        <li>
+                            <a href="#{{ secao.id|e('html_attr') }}" data-doc-section="{{ secao.id|e('html_attr') }}">{{ tocLabel|e }}</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="mp-doc-content" id="mpDocContent">
+            <div class="mp-doc-progress" aria-hidden="true">
+                <span class="mp-doc-progress-bar" id="mpDocProgressBar"></span>
+            </div>
+
+            <article class="mp-doc-body" id="mpDocBody">
+                {% for secao in secoes|default([]) %}
+                <section class="mp-doc-section" id="{{ secao.id|e('html_attr') }}">
+                    <h2 class="mp-doc-section-title">{{ secao.titulo|e }}</h2>
+                    {% if secao.callout|default('') %}
+                    <p class="mp-callout mp-callout--{{ secao.calloutTipo|default('resumo')|e('html_attr') }}">{{ secao.callout|e }}</p>
+                    {% endif %}
+                    <div class="mp-doc-section-body">{{ secao.corpo|raw }}</div>
+                </section>
+                {% endfor %}
+            </article>
+
+            {% if docLinkRelacionado|default(null) %}
+            <footer class="mp-doc-related-card">
+                <div class="mp-doc-related-info">
+                    <span class="mp-doc-related-icon" aria-hidden="true">
+                        <i class="fas {{ docSlug == 'privacidade' ? 'fa-file-contract' : 'fa-shield-alt' }}"></i>
+                    </span>
+                    <div>
+                        <p class="mp-doc-related-heading">Precisas do documento complementar?</p>
+                        <p class="mp-doc-related-desc">Consulta também {{ docLinkRelacionado.label|lower|e }}.</p>
+                    </div>
+                </div>
+                <div class="mp-doc-related-actions">
+                    <a href="{{ docLinkRelacionado.url|e('html_attr') }}" class="mp-doc-related-link">{{ docLinkRelacionado.label|e }} →</a>
+                    {% if layout|default('dash') == 'dash' %}
+                    <a href="#reportar-problema" class="mp-doc-related-secondary" data-mp-report-type="other" data-mp-report-assunto="Dúvida">Reportar dúvida</a>
+                    {% endif %}
+                </div>
+            </footer>
+            {% endif %}
+        </div>
+    </div>
+
+    <button type="button" class="mp-doc-top-btn" id="mpDocTopBtn" aria-label="Voltar ao topo" hidden>
+        <i class="fas fa-arrow-up" aria-hidden="true"></i>
+    </button>
+</div>

@@ -1,0 +1,7 @@
+{# Ponto único: escolhe sidebar por papel (sessão). Fallback = aluno. #}
+{% set activeMenu = activeMenu|default('') %}
+{% if painel_tipo_usuario() == 'professor' %}
+    {% include 'painel/professor/sidebar.html.twig' %}
+{% else %}
+    {% include 'painel/aluno/sidebar.html.twig' %}
+{% endif %}

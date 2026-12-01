@@ -1,0 +1,410 @@
+/* =================================================================
+ * mp-curso-reorder.css
+ * Estilos partilhados pelo componente de reordenação de atividades de percursos.
+ *
+ * Filosofia:
+ *   - Drag direto, sem "modo". O grip ⋮⋮ aparece sempre (para o professor).
+ *   - Cursor: grab no grip; grabbing global enquanto arrasta.
+ *   - Drop-zone discreta: linha amarela onde o item será largado.
+ *   - Acessibilidade: setas do teclado funcionam quando o grip está focado,
+ *     mas os botões de seta NÃO são renderizados (modo grip-only).
+ *
+ * Usado em:
+ *   - templates/atividades/professor-percursos.html.twig (modal criar/editar)
+ *   - templates/curso/index.html.twig (página detalhe do percurso)
+ *
+ * Tokens:
+ *   - amarelo Mini Passageiros: #FFD300
+ * ================================================================= */
+
+/* ============================================================
+ * Grip (handle) — 6 pontos estilo Notion/Linear
+ * ============================================================ */
+.mp-reorder-controls {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-right: 4px;
+}
+
+.mp-drag-grip {
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 4px 5px;
+    color: #cbd5e1;
+    cursor: grab !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    min-height: 36px;
+    opacity: 0.6;
+    transition: opacity 160ms ease, color 160ms ease, background-color 160ms ease;
+    touch-action: none;
+}
+
+.mp-drag-grip * {
+    cursor: grab !important;
+    pointer-events: none; /* o SVG/circles não capturam o evento — o button trata tudo */
+}
+
+/* Aparece mais vívido quando o utilizador pousa o rato no item */
+.regras-activity-item:hover .mp-drag-grip,
+.prof-modal-percurso__selected-item:hover .mp-drag-grip {
+    opacity: 1;
+    color: #94a3b8;
+}
+
+.mp-drag-grip:hover,
+.mp-drag-grip:focus-visible {
+    opacity: 1;
+    color: #1f2937;
+    background-color: rgba(255, 211, 0, 0.22);
+    outline: none;
+}
+
+.mp-drag-grip:active,
+.mp-drag-grip:active * {
+    cursor: grabbing !important;
+}
+
+/* Setas (apenas quando injectControls = 'grip+arrows') ----------- */
+.mp-reorder-arrow {
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-left: 2px;
+    color: #9ca3af;
+    cursor: pointer;
+    transition: color 160ms ease, background-color 160ms ease, opacity 160ms ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    opacity: 0;
+}
+
+.mp-reorder-controls--full:hover .mp-reorder-arrow,
+.mp-reorder-arrow:focus-visible {
+    opacity: 1;
+}
+
+.mp-reorder-arrow:hover,
+.mp-reorder-arrow:focus-visible {
+    color: #1f2937;
+    background-color: rgba(255, 211, 0, 0.18);
+    outline: none;
+}
+
+/* ============================================================
+ * Estados Sortable — visual moderno
+ * ============================================================ */
+
+/* Cursor global enquanto arrasta (consistente em todo o documento) */
+body.mp-reorder-dragging,
+body.mp-reorder-dragging * {
+    cursor: grabbing !important;
+    user-select: none;
+}
+
+/* Drop-zone: o ghost é apenas uma linha amarela horizontal entre itens */
+.mp-sortable-ghost {
+    position: relative;
+    background-color: transparent !important;
+    border: 1px dashed rgba(255, 211, 0, 0.85) !important;
+    background-image: linear-gradient(rgba(255, 211, 0, 0.10), rgba(255, 211, 0, 0.10)) !important;
+}
+
+.mp-sortable-ghost > * {
+    visibility: hidden;
+}
+
+/* Item escolhido (a ser arrastado) — leve elevação.
+   IMPORTANTE: NÃO aplicar `transform` aqui. O SortableJS usa `transform: translate3d(...)`
+   internamente neste mesmo elemento para animar a reposição enquanto se arrasta; qualquer
+   `transform` adicional sobrescreve o do Sortable e parte o drag (item fica "preso" na
+   posição original, sobreposto a outros itens). O efeito de rotação/scale fica na cópia
+   voadora (`.mp-sortable-drag`), que não é animada pelo Sortable. */
+.mp-sortable-chosen {
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    transition: box-shadow 180ms ease;
+    z-index: 2;
+}
+
+/* Cópia "voadora" que segue o cursor — recebe o destaque visual completo. */
+.mp-sortable-drag {
+    cursor: grabbing;
+    opacity: 0.95;
+    transform: rotate(0.6deg) scale(1.005);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+}
+
+/* ============================================================
+ * Modal — Painel «Ordem das atividades» (selected list)
+ * ============================================================ */
+.prof-modal-percurso__selected-wrap {
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    background-color: #fffceb;
+    border: 1px solid rgba(255, 211, 0, 0.55);
+    border-radius: 12px;
+}
+
+.prof-modal-percurso__selected-head {
+    margin-bottom: 10px;
+}
+
+.prof-modal-percurso__selected-title {
+    margin: 0 0 4px 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.prof-modal-percurso__selected-hint {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.prof-modal-percurso__selected-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.prof-modal-percurso__selected-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px 8px 4px;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.prof-modal-percurso__selected-item:hover {
+    border-color: rgba(255, 211, 0, 0.7);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.prof-modal-percurso__selected-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.prof-modal-percurso__selected-name {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: #1f2937;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.prof-modal-percurso__selected-badge {
+    align-self: flex-start;
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    background-color: #f3f4f6;
+    color: #4b5563;
+    border-radius: 999px;
+}
+
+.prof-modal-percurso__selected-remove {
+    flex-shrink: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: #9ca3af;
+    font-size: 1.25rem;
+    line-height: 1;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: color 160ms ease, background-color 160ms ease;
+}
+
+.prof-modal-percurso__selected-remove:hover,
+.prof-modal-percurso__selected-remove:focus-visible {
+    color: #b91c1c;
+    background-color: #fee2e2;
+    outline: none;
+}
+
+/* ============================================================
+ * Página detalhe — integração na lista existente
+ * Não usa "modo": o grip aparece sempre nos itens, drag direto.
+ * ============================================================ */
+
+/* Espaço para o grip dentro do item da atividade.
+   `align-self: flex-start` mantém o grip ancorado ao topo do item mesmo
+   quando o título quebra em 2 linhas (alinhado com o ícone de play à direita). */
+.regras-activity-item .mp-reorder-controls {
+    margin-right: 4px;
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+.regras-activity-item .mp-drag-grip {
+    align-self: flex-start;
+}
+
+/* Subtileza extra: quando o item é a atividade ativa, grip mantém-se visível */
+.regras-activity-item.active .mp-drag-grip {
+    opacity: 0.85;
+}
+
+/* ============================================================
+ * Toasts utilitários (página detalhe)
+ * ============================================================ */
+.mp-toast-area {
+    position: fixed;
+    z-index: 1080;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.mp-toast {
+    pointer-events: auto;
+    min-width: 200px;
+    max-width: 320px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    background-color: #1f2937;
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.mp-toast--info {
+    background-color: #047857;
+}
+
+.mp-toast--error {
+    background-color: #b91c1c;
+}
+
+.mp-toast--out {
+    opacity: 0;
+    transform: translateY(8px);
+}
+
+/* ============================================================
+ * Responsivo: em mobile o grip já é grande o suficiente,
+ * mas garantimos área tátil mínima.
+ * ============================================================ */
+@media (max-width: 768px) {
+    .mp-drag-grip {
+        min-width: 36px;
+        min-height: 36px;
+        padding: 8px 6px;
+        opacity: 0.75;
+    }
+    .mp-reorder-arrow {
+        opacity: 1;
+        min-width: 36px;
+        min-height: 36px;
+        padding: 8px 10px;
+    }
+}
+
+/* ============================================================
+ * Acessibilidade: respeita prefers-reduced-motion
+ * ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+    .mp-drag-grip,
+    .mp-reorder-arrow,
+    .mp-sortable-ghost,
+    .mp-sortable-chosen,
+    .mp-sortable-drag,
+    .prof-modal-percurso__selected-item,
+    .mp-toast {
+        transition: none !important;
+    }
+    .mp-sortable-chosen {
+        transform: none !important;
+    }
+}
+
+/* ============================================================
+ * Dark mode (segue padrão de `body.dark` usado no projeto)
+ * ============================================================ */
+body.dark .prof-modal-percurso__selected-wrap {
+    background-color: rgba(255, 211, 0, 0.08);
+    border-color: rgba(255, 211, 0, 0.35);
+}
+
+body.dark .prof-modal-percurso__selected-title {
+    color: #f3f4f6;
+}
+
+body.dark .prof-modal-percurso__selected-hint {
+    color: #9ca3af;
+}
+
+body.dark .prof-modal-percurso__selected-item {
+    background-color: #1f2937;
+    border-color: #374151;
+}
+
+body.dark .prof-modal-percurso__selected-item:hover {
+    border-color: rgba(255, 211, 0, 0.55);
+}
+
+body.dark .prof-modal-percurso__selected-name {
+    color: #f3f4f6;
+}
+
+body.dark .prof-modal-percurso__selected-badge {
+    background-color: #374151;
+    color: #d1d5db;
+}
+
+body.dark .prof-modal-percurso__selected-remove:hover,
+body.dark .prof-modal-percurso__selected-remove:focus-visible {
+    color: #fca5a5;
+    background-color: rgba(185, 28, 28, 0.25);
+}
+
+body.dark .mp-drag-grip {
+    color: #4b5563;
+}
+
+body.dark .regras-activity-item:hover .mp-drag-grip,
+body.dark .prof-modal-percurso__selected-item:hover .mp-drag-grip {
+    color: #94a3b8;
+}
+
+body.dark .mp-drag-grip:hover,
+body.dark .mp-drag-grip:focus-visible {
+    color: #FFD300;
+    background-color: rgba(255, 211, 0, 0.12);
+}
+
+body.dark .mp-reorder-arrow {
+    color: #9ca3af;
+}
+
+body.dark .mp-reorder-arrow:hover,
+body.dark .mp-reorder-arrow:focus-visible {
+    color: #FFD300;
+    background-color: rgba(255, 211, 0, 0.12);
+}
+
+body.dark .mp-sortable-ghost {
+    background-image: linear-gradient(rgba(255, 211, 0, 0.06), rgba(255, 211, 0, 0.06)) !important;
+    border-color: rgba(255, 211, 0, 0.55) !important;
+}

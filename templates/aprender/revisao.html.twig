@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Passageiros - Revisar</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/revisar.css">
+    <link rel="stylesheet" href="/assets/css/exercicio-opcoes-imagem.css?v=20260528">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+</head>
+<body>
+    <!-- Header Container -->
+    <div class="revisar-header-container">
+        <header class="revisar-header">
+            <div class="revisar-logo-section">
+                <img src="/assets/img/logo.png" alt="mini passageiros" class="revisar-logo-image">
+            </div>
+            <div class="revisar-header-center">
+                <span class="revisar-header-title" id="mpRevisarHeaderTitle"><span class="revisar-header-title-bold">Revisão:</span> {{ exercicios.titulo|default('Exercícios de Aprendizagem') }}</span>
+            </div>
+            <div class="revisar-header-right">
+                <button class="revisar-close-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="revisar-container" id="mpRevisarCardShell">
+        <main class="revisar-main-content">
+            <!-- Progress Indicators - Dinâmico: um segmento por exercício de revisão -->
+            {% set totalRevisao = exerciciosRevisao|default([])|length %}
+            <div class="revisar-progress-indicators">
+                {% for i in 1..totalRevisao %}
+                    <div class="revisar-progress-segment{% if i == 1 %} active{% endif %}"></div>
+                {% endfor %}
+            </div>
+
+            <!-- Content Area - Ordem e dados iguais a index (exerciciosRevisao) -->
+            <div class="revisar-content-area">
+                {% for exercicio in exerciciosRevisao|default([]) %}
+                    {% set pageNum = exercicio.page %}
+                    {% set isFirst = loop.first %}
+
+                    {# Múltipla escolha / seleção múltipla → revisar-page-3 #}
+                    {% if exercicio.tipo == 'multiple_choice' or exercicio.tipo == 'multiple_selection' %}
+                        <div class="revisar-page revisar-page-3{% if isFirst %} active{% endif %}" data-exercicio-id="{{ exercicio.id|default('') }}" data-page-num="{{ pageNum }}" data-tipo="{{ exercicio.tipo }}" data-review-index="{{ loop.index0 }}">
+                            <div class="revisar-page-3-question-section">
+                                <h2 class="revisar-page-3-question-text">{{ exercicio.titulo|default('') }}</h2>
+                                <p class="revisar-page-3-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="revisar-page-3-answers-grid">
+                                    {% if exercicio.opcoes %}
+                                        {% for opcao in exercicio.opcoes %}
+                                            {% set mcTipo = opcao.tipo_opcao|default('texto') %}
+                                            {% set mcImg = (opcao.imagem_url ?? '')|trim %}
+                                            {% set mcCaption = (opcao.texto ?? '')|trim %}
+                                            {% set mcIsImage = mcTipo != 'texto' and mcImg != '' %}
+                                            <button class="revisar-page-3-answer-btn{% if mcIsImage %} revisar-page-3-answer-btn--image{% if mcCaption != '' %} revisar-page-3-answer-btn--image-caption{% endif %}{% endif %}" data-answer="{{ opcao.letra }}">
+                                                <span class="revisar-page-3-answer-row">
+                                                    {% if mcIsImage %}
+                                                        <span class="revisar-page-3-answer-img-wrap">
+                                                            <img class="revisar-page-3-answer-img" src="{{ mcImg|e('html_attr') }}" alt="{{ mcCaption|default('Opção ' ~ opcao.letra)|e('html_attr') }}">
+                                                            <span role="button" tabindex="0" class="mp-mc-opt-expand" data-mp-mc-img-expand aria-label="Ver imagem em tamanho grande" title="Ver imagem">
+                                                                <svg class="mp-mc-opt-expand__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+                                                            </span>
+                                                            <span class="revisar-page-3-answer-img-meta">
+                                                                <span class="revisar-page-3-answer-letter">{{ opcao.letra }}.</span>
+                                                                {% if mcCaption != '' %}
+                                                                    <span class="revisar-page-3-answer-img-caption">{{ mcCaption }}</span>
+                                                                {% endif %}
+                                                            </span>
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="revisar-page-3-answer-letter">{{ opcao.letra }}.</span>
+                                                        <span class="revisar-page-3-answer-text">{{ opcao.texto }}</span>
+                                                    {% endif %}
+                                                </span>
+                                            </button>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                                <div class="revisar-page-3-feedback-container">
+                                    <img src="/assets/img/abelha.png" alt="Abelha" class="revisar-page-3-feedback-bee">
+                                    <div class="revisar-page-3-feedback-bubble">
+                                        <span class="revisar-page-3-feedback-text"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    {# Verdadeiro/Falso → revisar-page-4 #}
+                    {% elseif exercicio.tipo == 'true_false' %}
+                        <div class="revisar-page revisar-page-4{% if isFirst %} active{% endif %}" data-exercicio-id="{{ exercicio.id|default('') }}" data-page-num="{{ pageNum }}" data-tipo="{{ exercicio.tipo }}" data-review-index="{{ loop.index0 }}">
+                            <div class="revisar-page-4-question-section">
+                                <h2 class="revisar-page-4-question-text">{{ exercicio.titulo|default('') }}</h2>
+                                <p class="revisar-page-4-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="revisar-page-4-image-placeholder">
+                                    {% set exImg = (exercicio.imagem_url ?? '')|trim %}
+                                    {% if exImg != '' %}
+                                        <img class="mp-ex-image" src="{{ exImg|e('html_attr') }}" alt="Imagem do exercício">
+                                    {% else %}
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="38" viewBox="0 0 56 38" fill="none">
+                                            <path d="M16.2355 2.89548C18.5698 -0.965162 24.1699 -0.96516 26.5043 2.89548L41.8648 28.2995C44.2827 32.2982 41.4034 37.404 36.7304 37.404H6.00933C1.33641 37.404 -1.54292 32.2982 0.874937 28.2995L16.2355 2.89548Z" fill="#ADAEBC"/>
+                                            <path d="M38.7502 18.7817C41.0898 14.9533 46.65 14.9533 48.9896 18.7817L54.7912 28.2753C57.2345 32.2734 54.3571 37.404 49.6715 37.404H38.0682C33.3826 37.404 30.5052 32.2734 32.9485 28.2753L38.7502 18.7817Z" fill="#ADAEBC"/>
+                                        </svg>
+                                    {% endif %}
+                                </div>
+                                {% set exFonte = (exercicio.imagem_fonte ?? '')|trim %}
+                                {% set exLeg = (exercicio.imagem_legenda ?? '')|trim %}
+                                {% if exImg != '' and (exLeg != '' or exFonte != '') %}
+                                    <div class="mp-ex-caption-wrap">
+                                        {% if exLeg != '' %}
+                                            <div class="mp-ex-caption mp-ex-caption--legenda">{{ exLeg }}</div>
+                                        {% endif %}
+                                        {% if exFonte != '' %}
+                                            <div class="mp-ex-caption"><span class="mp-ex-caption-label">Fonte:</span> {{ exFonte }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                                <div class="revisar-page-4-true-false-buttons"></div>
+                                <div class="revisar-page-4-feedback-container">
+                                    <img src="/assets/img/abelha.png" alt="Abelha" class="revisar-page-4-feedback-bee">
+                                    <div class="revisar-page-4-feedback-bubble">
+                                        <span class="revisar-page-4-feedback-text"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    {# Drag Order → revisar-page-5 #}
+                    {% elseif exercicio.tipo == 'drag_order' %}
+                        <div class="revisar-page revisar-page-5{% if isFirst %} active{% endif %}" data-exercicio-id="{{ exercicio.id|default('') }}" data-page-num="{{ pageNum }}" data-tipo="{{ exercicio.tipo }}" data-review-index="{{ loop.index0 }}">
+                            <div class="revisar-page-5-question-section">
+                                <h2 class="revisar-page-5-question-text">{{ exercicio.titulo|default('') }}</h2>
+                                <p class="revisar-page-5-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="revisar-page-5-comparison-container">
+                                    <div class="revisar-page-5-answer-column">
+                                        <h3 class="revisar-page-5-column-title">Resposta Certa:</h3>
+                                        <div class="revisar-page-5-answers-vertical revisar-page-5-correct-answers"></div>
+                                    </div>
+                                    <div class="revisar-page-5-answer-column">
+                                        <h3 class="revisar-page-5-column-title">Sua Resposta:</h3>
+                                        <div class="revisar-page-5-answers-vertical revisar-page-5-user-answers"></div>
+                                    </div>
+                                </div>
+                                <div class="revisar-page-5-feedback-container">
+                                    <img src="/assets/img/abelha.png" alt="Abelha" class="revisar-page-5-feedback-bee">
+                                    <div class="revisar-page-5-feedback-bubble">
+                                        <span class="revisar-page-5-feedback-text"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    {# Map Drag → revisar-page-6 #}
+                    {% elseif exercicio.tipo == 'map_drag' %}
+                        <div class="revisar-page revisar-page-6{% if isFirst %} active{% endif %}" data-exercicio-id="{{ exercicio.id|default('') }}" data-page-num="{{ pageNum }}" data-tipo="{{ exercicio.tipo }}" data-review-index="{{ loop.index0 }}">
+                            <div class="revisar-page-6-question-section">
+                                <h2 class="revisar-page-6-question-text">{{ exercicio.titulo|default('') }}</h2>
+                                <p class="revisar-page-6-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="revisar-page-6-map-container">
+                                    <img src="/assets/img/mapa.png" alt="Mapa" class="revisar-page-6-map-image">
+                                </div>
+                                <div class="revisar-page-6-feedback-container">
+                                    <img src="/assets/img/abelha.png" alt="Abelha" class="revisar-page-6-feedback-bee">
+                                    <div class="revisar-page-6-feedback-bubble">
+                                        <span class="revisar-page-6-feedback-text"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    {# Image multi points → revisar-page-6 (mesma estilização) #}
+                    {% elseif exercicio.tipo == 'image_multi_points' %}
+                        <div class="revisar-page revisar-page-6{% if isFirst %} active{% endif %}" data-exercicio-id="{{ exercicio.id|default('') }}" data-page-num="{{ pageNum }}" data-tipo="{{ exercicio.tipo }}" data-review-index="{{ loop.index0 }}">
+                            <div class="revisar-page-6-question-section">
+                                <h2 class="revisar-page-6-question-text">{{ exercicio.titulo|default('') }}</h2>
+                                <p class="revisar-page-6-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="revisar-page-6-map-container revisar-page-6-image-multi-container">
+                                    <img src="{{ exercicio.imagem_url|default(exercicio.texto)|default('/assets/img/mapa.png') }}" alt="Imagem" class="revisar-page-6-map-image" referrerpolicy="no-referrer">
+                                    <div class="revisar-page-6-map-markers" aria-label="Marcadores da revisão"></div>
+                                </div>
+                                <div class="revisar-page-6-feedback-container">
+                                    <img src="/assets/img/abelha.png" alt="Abelha" class="revisar-page-6-feedback-bee">
+                                    <div class="revisar-page-6-feedback-bubble">
+                                        <span class="revisar-page-6-feedback-text"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    {# Column Matching → revisar-page-7 #}
+                    {% elseif exercicio.tipo == 'column_matching' %}
+                        <div class="revisar-page revisar-page-7{% if isFirst %} active{% endif %}" data-exercicio-id="{{ exercicio.id|default('') }}" data-page-num="{{ pageNum }}" data-tipo="{{ exercicio.tipo }}" data-review-index="{{ loop.index0 }}">
+                            <div class="revisar-page-7-question-section">
+                                <h2 class="revisar-page-7-question-text">{{ exercicio.titulo|default('') }}</h2>
+                                <p class="revisar-page-7-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="revisar-page-7-matching-container">
+                                    <div class="revisar-page-7-left-list"></div>
+                                    <div class="revisar-page-7-comparison-container">
+                                        <div class="revisar-page-7-answer-column">
+                                            <h3 class="revisar-page-7-column-title">Resposta Certa:</h3>
+                                            <div class="revisar-page-7-answers-vertical"></div>
+                                        </div>
+                                        <div class="revisar-page-7-answer-column">
+                                            <h3 class="revisar-page-7-column-title">Sua Resposta:</h3>
+                                            <div class="revisar-page-7-answers-vertical"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="revisar-page-7-feedback-container">
+                                    <img src="/assets/img/abelha.png" alt="Abelha" class="revisar-page-7-feedback-bee">
+                                    <div class="revisar-page-7-feedback-bubble">
+                                        <span class="revisar-page-7-feedback-text"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    {# Text Input → revisar-page-8 #}
+                    {% elseif exercicio.tipo == 'text_input' %}
+                        <div class="revisar-page revisar-page-8{% if isFirst %} active{% endif %}" data-exercicio-id="{{ exercicio.id|default('') }}" data-page-num="{{ pageNum }}" data-tipo="{{ exercicio.tipo }}" data-review-index="{{ loop.index0 }}">
+                            <div class="revisar-page-8-question-section">
+                                <div class="revisar-page-8-image-placeholder">
+                                    {% set exImg = (exercicio.imagem_url ?? '')|trim %}
+                                    {% if exImg != '' %}
+                                        <img class="mp-ex-image" src="{{ exImg|e('html_attr') }}" alt="Imagem do exercício">
+                                    {% else %}
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="38" viewBox="0 0 56 38" fill="none">
+                                            <path d="M16.2355 2.89548C18.5698 -0.965162 24.1699 -0.96516 26.5043 2.89548L41.8648 28.2995C44.2827 32.2982 41.4034 37.404 36.7304 37.404H6.00933C1.33641 37.404 -1.54292 32.2982 0.874937 28.2995L16.2355 2.89548Z" fill="#ADAEBC"/>
+                                            <path d="M38.7502 18.7817C41.0898 14.9533 46.65 14.9533 48.9896 18.7817L54.7912 28.2753C57.2345 32.2734 54.3571 37.404 49.6715 37.404H38.0682C33.3826 37.404 30.5052 32.2734 32.9485 28.2753L38.7502 18.7817Z" fill="#ADAEBC"/>
+                                        </svg>
+                                    {% endif %}
+                                </div>
+                                {% set exFonte = (exercicio.imagem_fonte ?? '')|trim %}
+                                {% set exLeg = (exercicio.imagem_legenda ?? '')|trim %}
+                                {% if exImg != '' and (exLeg != '' or exFonte != '') %}
+                                    <div class="mp-ex-caption-wrap">
+                                        {% if exLeg != '' %}
+                                            <div class="mp-ex-caption mp-ex-caption--legenda">{{ exLeg }}</div>
+                                        {% endif %}
+                                        {% if exFonte != '' %}
+                                            <div class="mp-ex-caption"><span class="mp-ex-caption-label">Fonte:</span> {{ exFonte }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                                <p class="revisar-page-8-question-description">{{ exercicio.descricao|default('') }}</p>
+                                <div class="revisar-page-8-fill-blanks-container">
+                                    <p class="revisar-page-8-fill-blanks-text"></p>
+                                </div>
+                                <div class="revisar-page-8-feedback-container">
+                                    <img src="/assets/img/abelha.png" alt="Abelha" class="revisar-page-8-feedback-bee">
+                                    <div class="revisar-page-8-feedback-bubble">
+                                        <span class="revisar-page-8-feedback-text"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    {# Fill Blanks → revisar-page-9 #}
+                    {% elseif exercicio.tipo == 'fill_blanks' %}
+                        <div class="revisar-page revisar-page-9{% if isFirst %} active{% endif %}" data-exercicio-id="{{ exercicio.id|default('') }}" data-page-num="{{ pageNum }}" data-tipo="{{ exercicio.tipo }}" data-review-index="{{ loop.index0 }}">
+                            <div class="revisar-page-9-question-section">
+                                <div class="revisar-page-9-image-placeholder">
+                                    {% set exImg = (exercicio.imagem_url ?? '')|trim %}
+                                    {% if exImg != '' %}
+                                        <img class="mp-ex-image" src="{{ exImg|e('html_attr') }}" alt="Imagem do exercício">
+                                    {% else %}
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="38" viewBox="0 0 56 38" fill="none">
+                                            <path d="M16.2355 2.89548C18.5698 -0.965162 24.1699 -0.96516 26.5043 2.89548L41.8648 28.2995C44.2827 32.2982 41.4034 37.404 36.7304 37.404H6.00933C1.33641 37.404 -1.54292 32.2982 0.874937 28.2995L16.2355 2.89548Z" fill="#ADAEBC"/>
+                                            <path d="M38.7502 18.7817C41.0898 14.9533 46.65 14.9533 48.9896 18.7817L54.7912 28.2753C57.2345 32.2734 54.3571 37.404 49.6715 37.404H38.0682C33.3826 37.404 30.5052 32.2734 32.9485 28.2753L38.7502 18.7817Z" fill="#ADAEBC"/>
+                                        </svg>
+                                    {% endif %}
+                                </div>
+                                {% set exFonte = (exercicio.imagem_fonte ?? '')|trim %}
+                                {% set exLeg = (exercicio.imagem_legenda ?? '')|trim %}
+                                {% if exImg != '' and (exLeg != '' or exFonte != '') %}
+                                    <div class="mp-ex-caption-wrap">
+                                        {% if exLeg != '' %}
+                                            <div class="mp-ex-caption mp-ex-caption--legenda">{{ exLeg }}</div>
+                                        {% endif %}
+                                        {% if exFonte != '' %}
+                                            <div class="mp-ex-caption"><span class="mp-ex-caption-label">Fonte:</span> {{ exFonte }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                                <div class="revisar-page-9-bee-and-sentence">
+                                    <img src="/assets/img/abelha.png" alt="Abelha" class="revisar-page-9-bee-image-small">
+                                    <div class="revisar-page-9-sentence-with-bee">
+                                        <p class="revisar-page-9-sentence-text"></p>
+                                    </div>
+                                </div>
+                                <div class="revisar-page-9-feedback-container">
+                                    <img src="/assets/img/abelha.png" alt="Abelha" class="revisar-page-9-feedback-bee">
+                                    <div class="revisar-page-9-feedback-bubble">
+                                        <span class="revisar-page-9-feedback-text"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                {% if totalRevisao == 0 %}
+                <div class="revisar-page revisar-page-empty active" data-page-num="0" data-tipo="" data-review-index="0">
+                    <div class="revisar-page-empty-inner">
+                        <p>Nenhum exercício para revisar nesta atividade.</p>
+                        <p>Completa a atividade primeiro para veres as respostas aqui.</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+
+        <!-- Navigation Buttons -->
+        <div class="revisar-nav-buttons-container">
+            <button class="revisar-nav-button nav-button-left" id="revisarPrevBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <button class="revisar-nav-button nav-button-right" id="revisarNextBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+            <button class="revisar-nav-button submit-btn" id="revisarSubmitBtn" style="display: none;">
+                <span>Submeter</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+            <button class="revisar-nav-button finish-btn" id="revisarFinishBtn" style="display: none;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M9.55556 4.25V2.625C9.55556 2.19402 9.39167 1.7807 9.09994 1.47595C8.80822 1.1712 8.41256 1 8 1H2.55556C2.143 1 1.74733 1.1712 1.45561 1.47595C1.16389 1.7807 1 2.19402 1 2.625V12.375C1 12.806 1.16389 13.2193 1.45561 13.524C1.74733 13.8288 2.143 14 2.55556 14H8C8.41256 14 8.80822 13.8288 9.09994 13.524C9.39167 13.2193 9.55556 12.806 9.55556 12.375V10.75M5.66667 7.5H15M15 7.5L12.6667 5.0625M15 7.5L12.6667 9.9375" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Finalizar</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            window.exerciciosData = {{ exercicios|json_encode|raw }};
+            window.exerciciosRevisao = {{ exerciciosRevisao|default([])|json_encode|raw }};
+            window.disciplinaId = {{ disciplinaId|default('null') }};
+            window.atividadeId = {{ atividadeId|default('null') }};
+            window.respostasSalvas = {{ respostasSalvas|default([])|json_encode|raw }};
+            try {
+                window.__mpRevisaoRespostasDoPhp = JSON.parse(JSON.stringify(Array.isArray(window.respostasSalvas) ? window.respostasSalvas : []));
+            } catch (e) {
+                window.__mpRevisaoRespostasDoPhp = [];
+            }
+        })();
+    </script>
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <script src="/assets/js/mp_image_multi_regions.js"></script>
+    <script src="/assets/js/mp-exercicio-opcao-imagem-lightbox.js?v=20260528"></script>
+    <script src="/assets/js/mp-exercicio-opcoes-visual.js?v=20260527c"></script>
+    <script src="/assets/js/revisar.js?v=20260527c"></script>
+</body>
+</html>

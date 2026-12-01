@@ -1,0 +1,1548 @@
+/* Detalhe do grupo (vista professor) — complementos ao perfil do aluno */
+
+/* Coluna lateral (estatísticas + carrossel) */
+@media (min-width: 992px) {
+    .portal-professor.professores-grupo-perfil-page .prof-aluno-perfil__page {
+        grid-template-columns: minmax(0, 1fr) 360px;
+    }
+
+    .portal-professor.professores-grupo-perfil-page .prof-aluno-perfil__aside-inner {
+        padding: 28px 24px 36px;
+    }
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-aluno-perfil__main {
+    position: relative;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__hero {
+    align-items: flex-start;
+}
+
+/* Título do grupo: não sobrepor os botões; truncar com reticências (nome completo no title/aria-label). */
+.portal-professor.professores-grupo-perfil-page #grupo-perfil-titulo.prof-aluno-perfil__nome {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    font-size: calc(15px * var(--mp-font-scale, 1));
+    color: #6b7280;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__meta-item i {
+    margin-right: 6px;
+    color: #9ca3af;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__widgets-row {
+    margin-top: 8px;
+    align-items: flex-start;
+}
+
+/* Cada cartão com a altura do próprio conteúdo (evita faixa branca quando uma coluna é mais alta) */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__widgets-row .prof-aluno-widget-card {
+    height: auto;
+}
+
+/* Os contadores numéricos amarelos no header dos widgets (.prof-aluno-widget-card__icon
+   com IDs grupo-count-alunos / grupo-count-atrib) foram removidos no redesign de
+   Jun 2026 — o header passou a ter só o <h3>. As regras associadas a `__icon` e
+   `__icon--wide` desta página foram igualmente removidas. A classe base
+   `.prof-aluno-widget-card__icon` continua definida noutras páginas (perfil do
+   aluno) onde ainda é usada como contador no header. */
+
+/* Só quando os dois widgets estão no fallback vazio: mesma altura dos dois cartões */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__widgets-row--both-empty {
+    align-items: stretch;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__widgets-row--both-empty > [class*="col-"] {
+    display: flex;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__widgets-row--both-empty .prof-aluno-widget-card {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__widgets-row--both-empty .prof-aluno-widget-card__head {
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__widgets-row--both-empty .prof-aluno-widget-card__list {
+    flex: 1 1 auto;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__widgets-row--both-empty .prof-aluno-widget-card__empty {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__widgets-row--both-empty .prof-aluno-widget-card__empty .atividades-empty-state {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 12rem;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__widgets-row--both-empty .prof-grupo-perfil__card-foot {
+    flex-shrink: 0;
+}
+
+/* Mesmo padding de rodapé nos dois cartões quando ambos estão vazios */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__widgets-row--both-empty .prof-grupo-perfil__card-foot--atividades {
+    padding-top: 12px;
+    padding-bottom: 16px;
+}
+
+/* Scroll interno nas duas grelhas (alunos + atividades) — evita empurrar a página inteira */
+.portal-professor.professores-grupo-perfil-page #grupo-lista-alunos,
+.portal-professor.professores-grupo-perfil-page #grupo-lista-atribuicoes {
+    max-height: min(44vh, 400px);
+    overflow-y: auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ============================================================================
+   Item de aluno — redesign Jun 2026
+   ----------------------------------------------------------------------------
+   Layout: nome + sub à esquerda, métrica em DUAS linhas à direita
+   (`<strong>92%</strong>` + `<span>Completo</span>`). Sem `__lead` quadrado
+   (o ícone laptop foi removido).
+
+   `prof-grupo-perfil__aluno-item` é o gancho específico desta página — o
+   estilo base de `.prof-aluno-widget-item` (display/gap/padding) vive em
+   `assets/css/professores-aluno-perfil.css` e é partilhado pelas duas páginas.
+   ============================================================================ */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__aluno-pct {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.1;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Mockup Jun 2026: percentagem em dourado quente (`#E69C12`, mesma família
+   da pill `__atrib-counter`), peso 700 (não 800 — não é "extra bold") e tamanho
+   14px (não 15). Contraste 3.0:1 sobre branco — passa WCAG AA Large porque é
+   bold ≥14px. */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__aluno-pct-valor {
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    font-weight: 700;
+    color: #E69C12;
+    font-variant-numeric: tabular-nums;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__aluno-pct-label {
+    margin-top: 2px;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__aluno-pct--muted .prof-grupo-perfil__aluno-pct-valor {
+    color: #9ca3af;
+    font-weight: 700;
+}
+
+/* Override do `.prof-aluno-widget-item` (definido em professores-aluno-perfil.css)
+   exclusivamente para o widget "Alunos neste grupo" desta página. Mockup Jun 2026
+   mostra linhas planas sobre o fundo branco do card (não mini-cards cinza), com
+   divisória subtil entre items. O gancho `__aluno-item` existe na markup
+   (`grupo-perfil.html.twig:1662`) precisamente para este override sem regressão
+   no widget equivalente do perfil do aluno. */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__aluno-item {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__aluno-item:last-child {
+    border-bottom: 0;
+}
+
+/* `gap: 0` porque os items agora têm `border-bottom` próprio (a divisória faz a
+   separação visual em vez do gap). `padding: 0 18px` alinha lateralmente com o
+   `__head { padding: 16px 18px }` para a divisória ir até quase ao bordo do card. */
+.portal-professor.professores-grupo-perfil-page #grupo-lista-alunos {
+    gap: 0;
+    padding: 0 18px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__disc-tag {
+    display: inline-block;
+    font-size: calc(11px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+/* ============================================================================
+   Item de atividade — redesign Jun 2026 (revisão): mini-card empilhado
+   ----------------------------------------------------------------------------
+   Estrutura final:
+     ┌─────────────────────────────────────────────────────────────┐
+     │ Título atividade  🎓 5º Ano            [24/24 completaram]  │
+     │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░    100%  │
+     └─────────────────────────────────────────────────────────────┘
+
+   Mudança vs. primeira iteração: o chip `5º Ano` saiu do wrapper direito
+   (`__atrib-meta`, eliminado) e entrou num wrapper esquerdo `__atrib-left`
+   ao lado do título — a pill `X/Y completaram` fica isolada à direita.
+   Fiel ao mockup do design (Jun 2026).
+
+   Hooks JS:
+     - `__atrib-head`      linha de cima (left + counter)
+     - `__atrib-left`      wrapper título + chip Ano (NOVO)
+     - `__atrib-titulo`    título da atividade
+     - `__atrib-ano`       chip "5º Ano" com 🎓
+     - `__atrib-counter`   pill amarela "X/Y completaram" (tom único)
+     - `__atrib-progress`  track + fill + label %
+   ============================================================================ */
+/* Header do mini-card: título + chip + pill todos colados à esquerda,
+   separados apenas pelo `gap`. Sem `flex-wrap` por defeito — a pill
+   `X/Y completaram` fica SEMPRE na mesma linha que o título + chip de
+   disciplina. Em mobile muito estreito (< 480px) re-activamos o wrap como
+   salvaguarda.
+
+   `justify-content: flex-start` (vs `space-between` da iteração anterior)
+   evita o espaço grande que se formava entre o chip de disciplina e a pill
+   quando o título era curto. */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    flex-wrap: nowrap;
+}
+
+/* Wrapper esquerdo: título + chip de ano sempre juntos na mesma linha.
+   `flex: 0 1 auto` (vs `1 1 auto`) — não cresce para "comer" o espaço livre;
+   só encolhe se preciso. Isto cola o `__atrib-left` ao chip seguinte (pill),
+   eliminando o espaço residual. O título encolhe via ellipsis (`max-width`
+   + `overflow: hidden`) quando o card não tem largura suficiente. */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+}
+
+/* Título da atividade — truncar a 1 linha com ellipsis quando ultrapassa a
+   largura disponível. Fiel ao mockup Jun 2026 (1 linha exacta para que o
+   chip 🎓 e a pill `X/Y completaram` fiquem sempre visíveis ao lado).
+
+   Cadeia de encolhimento dentro do `__atrib-head`:
+     - título encolhe primeiro (flex: 1 1 0) até ao seu min/`max-width`
+     - chip + pill não encolhem (flex-shrink: 0) — ficam intactos
+     - `…` aparece no título quando o conteúdo excede a largura
+
+   `max-width: 160px` (vs `220px` da iteração anterior) garante espaço
+   suficiente para o chip de disciplina (~110px) e a pill (~140px) caberem
+   na mesma linha mesmo em cards estreitos como o widget lateral. */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-titulo {
+    font-size: calc(15px * var(--mp-font-scale, 1));
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.25;
+    min-width: 0;
+    flex: 1 1 0;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Fallback mobile (< 480px): re-activa wrap no header para evitar overflow
+   horizontal em ecrãs muito estreitos. A pill volta a cair para nova linha
+   se for absolutamente necessário. */
+@media (max-width: 480px) {
+    .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-head {
+        flex-wrap: wrap;
+    }
+    .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-left {
+        flex-wrap: wrap;
+    }
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-ano {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    font-weight: 500;
+    color: #6b7280;
+    white-space: nowrap;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-ano > i {
+    font-size: calc(11px * var(--mp-font-scale, 1));
+    color: #9ca3af;
+}
+
+/* Chip "Rascunho — oculto" inline junto ao chip de Ano nos cards de "Atividades
+   atribuidas" do grupo. Visivel apenas para o professor — sinaliza que esta
+   atribuicao existe mas o aluno nao a ve. Estetica alinhada com chip
+   `__atrib-counter` (mesma familia dourada cremosa) mas com saturacao um pouco
+   maior (`#FDE68A`) para se destacar. Fase B.1 do plano "Rascunho real
+   end-to-end" (Jun 2026). */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-rascunho {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: #FDE68A;
+    color: #92400E;
+    font-size: calc(11px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-rascunho > i {
+    font-size: calc(10px * var(--mp-font-scale, 1));
+    color: #B45309;
+}
+
+/* Item inteiro ganha tonalidade subtil para diferenciar mais ainda do estado
+   normal. Cor de fundo ligeiramente cremosa sobre branco — pista visual ao
+   olhar a lista toda. */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-item--rascunho {
+    background: #FFFBEB;
+}
+
+/* Pill amarela `X/Y completaram` — spec do design Jun 2026:
+   fundo cremoso `#FFF7D7`, texto dourado quente `#E69C12`, sem border, peso
+   regular (400), `border-radius` total. Centraliza o texto com flex.
+
+   Adaptações face ao spec literal:
+     - `min-width: 121px` (em vez de `width: 121px` fixo) — garante uniformidade
+       visual em lista mas permite crescer se o texto ultrapassar o limite
+       (evita corte em casos extremos como `12/24 completaram`).
+     - `padding: 4px 12px` (em vez de `0 1px`) — preserva altura visual robusta
+       (~24px) conforme o mockup, ao invés de pill achatada ~14px que o spec
+       literal produziria.
+     - `font-size` usa `--mp-font-scale` para suportar zoom de texto a11y.
+     - `white-space: nowrap` e `flex-shrink: 0` preservados (essenciais para o
+       layout do `__atrib-head` funcionar sem quebras). */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-counter {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    min-width: 121px;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    border: 0;
+    background: #FFF7D7;
+    color: #E69C12;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    font-weight: 400;
+    line-height: normal;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+/* Track (cinza neutro `#D9D9D9`) + fill (amarelo dourado `#FFD300`) conforme
+   spec do design. Tons puros, sem variantes ambar/castanho. O `border-radius`
+   `9999px` da spec equivale ao `999px` que já usávamos (ambos = pill total). */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-progress-track {
+    flex: 1 1 auto;
+    height: 8px;
+    background: #D9D9D9;
+    border-radius: 999px;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-progress-fill {
+    height: 100%;
+    background: #FFD300;
+    border-radius: 999px;
+    transition: width 240ms ease;
+}
+
+/* Label `%` na mesma cor sólida da barra (`#FFD300`) — o número é a "parte
+   clara" do gradient especificado pelo design (vs. base cinza do track). */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-progress-pct {
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    font-weight: 700;
+    color: #FFD300;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    min-width: 36px;
+    text-align: right;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__card-foot {
+    padding: 12px 18px 16px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__link-more {
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__link-more:hover {
+    text-decoration: underline;
+}
+
+.portal-professor.professores-grupo-perfil-page #grupo-link-gerir-alunos {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #0f172a;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.portal-professor.professores-grupo-perfil-page #grupo-link-gerir-alunos:hover {
+    color: #334155;
+    text-decoration: none;
+}
+
+.portal-professor.professores-grupo-perfil-page #grupo-link-gerir-alunos:focus-visible {
+    outline: 2px solid #eab308;
+    outline-offset: 3px;
+    border-radius: 10px;
+}
+
+/* Rodapé do cartão "Atividades atribuídas" alinhado ao modelo */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__card-foot--atividades {
+    padding-top: 18px;
+    padding-bottom: 18px;
+}
+
+.portal-professor.professores-grupo-perfil-page #grupo-link-gerir-atividades {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #475569; /* cinza-azulado, ação secundária */
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.portal-professor.professores-grupo-perfil-page #grupo-link-gerir-atividades:hover {
+    text-decoration: none;
+    color: #334155;
+}
+
+.portal-professor.professores-grupo-perfil-page #grupo-link-gerir-atividades:focus-visible {
+    outline: 2px solid #eab308;
+    outline-offset: 3px;
+    border-radius: 10px;
+}
+
+/* Mini-card de atividade — spec final do design Jun 2026:
+   `border: 2px solid #FFF7D7` (border amarelo cremoso, mesma família da pill
+   `__atrib-counter`), `border-radius: 12px`, `background: #FFF`,
+   `box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.05)` (sombra mais difusa). Mantém
+   `display: block` para layout vertical (override do `display:flex` horizontal
+   herdado de `.prof-aluno-widget-item`). */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-item {
+    display: block;
+    background: #fff;
+    border: 2px solid #FFF7D7;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.05);
+    margin-bottom: 14px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-item:last-child {
+    margin-bottom: 0;
+}
+
+/* Item de aluno (redesign Jun 2026): mantém layout horizontal (texto + métrica)
+   mas sem `__lead`/`__action` antigos — `align-items: center` alinha verticalmente
+   o nome ao centro do bloco de métrica em duas linhas. */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__aluno-item {
+    align-items: center;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    width: 100%;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-aside-live {
+    min-width: 0;
+    width: 100%;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stat-card {
+    background: #fff;
+    border: 1px solid #e8eaed;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    position: relative;
+}
+
+/* O ornamento canto superior direito (antiga estrela amarela `__stat-star`) é
+   agora ocupado pelo botão `.stat-info-tip--metric` (ícone "i" amarelo
+   clicável com popover). As regras de posicionamento estão em
+   assets/css/dash-a11y.css (sob `.prof-grupo-perfil__stat-card .stat-info-tip--metric`). */
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stat-label {
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    color: #6b7280;
+    margin-bottom: 6px;
+    padding-right: 32px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stat-value {
+    font-size: calc(28px * var(--mp-font-scale, 1));
+    font-weight: 800;
+    color: #111827;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__btn-editar {
+    opacity: 1;
+    cursor: pointer;
+}
+
+/* Modal «Editar grupo» — compacto (só nome + disciplina) */
+.portal-professor.professores-grupo-perfil-page #modalEditarGrupo .prof-grupo-modal-criar__dialog {
+    max-width: 480px;
+    width: calc(100% - 1.5rem);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.portal-professor.professores-grupo-perfil-page #modalEditarGrupo .prof-grupo-modal-criar--editar {
+    height: auto;
+    max-height: none;
+}
+
+.portal-professor.professores-grupo-perfil-page #modalEditarGrupo .prof-grupo-modal-criar--editar .prof-grupo-modal-criar__body {
+    flex: 0 0 auto;
+    padding-bottom: 18px;
+}
+
+.portal-professor.professores-grupo-perfil-page #modalEditarGrupo .prof-grupo-modal-criar__field--disciplina {
+    margin-top: 14px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-modal-criar-root:not(#modalEditarGrupo) .prof-grupo-modal-criar__dialog {
+    max-width: 600px;
+    width: calc(100% - 1.5rem);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__dialog {
+    max-width: 640px;
+    width: calc(100% - 1.5rem);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Carrossel de estatísticas por disciplina (aside) */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-carousel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 14px;
+    background: #fff;
+    border: 1px solid #e8eaed;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    min-width: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-icon {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    background: #fff7d6;
+    color: #ca8a04;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero.prof-grupo-perfil__disc-themed {
+    border-color: color-mix(in srgb, var(--grupo-accent, #e8eaed) 35%, #e8eaed);
+}
+
+/* Ícone hero + dots activos — mesmas cores que respostas.css (.disciplina-*) */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-icon.disciplina-portugues { background-color: #DBEAFE; color: #1E40AF; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-icon.disciplina-matematica { background-color: #DCFCE1; color: #007D08; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-icon.disciplina-visual { background-color: #EDE9FE; color: #6B21A8; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-icon.disciplina-fisica { background-color: #FAEDFF; color: #AC21A0; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-icon.disciplina-ingles { background-color: #DCFFFF; color: #05888F; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-icon.disciplina-historia { background-color: #FEF3C7; color: #92400E; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-icon.disciplina-ciencias { background-color: #FCE7F3; color: #9F1239; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-icon.disciplina-tecnologica { background-color: #E0E7FF; color: #3730A3; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-icon.disciplina-musical { background-color: #FED7AA; color: #9A3412; }
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot.is-active.disciplina-portugues { background: #1E40AF; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot.is-active.disciplina-matematica { background: #007D08; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot.is-active.disciplina-visual { background: #6B21A8; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot.is-active.disciplina-fisica { background: #AC21A0; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot.is-active.disciplina-ingles { background: #05888F; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot.is-active.disciplina-historia { background: #92400E; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot.is-active.disciplina-ciencias { background: #9F1239; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot.is-active.disciplina-tecnologica { background: #3730A3; }
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot.is-active.disciplina-musical { background: #9A3412; }
+
+/* Badges de disciplina na página (lista de atividades, meta, modal) */
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-item .disciplina-badge,
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__meta-line .disciplina-badge {
+    font-size: calc(11px * var(--mp-font-scale, 1));
+    padding: 4px 10px;
+    font-weight: 600;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-modal-disc {
+    font-size: calc(11px * var(--mp-font-scale, 1));
+    padding: 3px 9px;
+    vertical-align: middle;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-modal-disc-wrap {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-text {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-kicker {
+    margin: 0 0 2px 0;
+    font-size: calc(10px * var(--mp-font-scale, 1));
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    line-height: 1.2;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-disc {
+    margin: 0;
+    font-size: calc(15px * var(--mp-font-scale, 1));
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-meta {
+    margin: 4px 0 0 0;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    color: #6b7280;
+    line-height: 1.35;
+    white-space: normal;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-nav {
+    border: 0;
+    background: #f3f4f6;
+    color: #374151;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    padding: 0;
+    font-size: 0.72rem;
+    transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-nav:hover:not(:disabled) {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-nav:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-nav:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 2px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-track {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    min-width: 0;
+    width: 100%;
+    scrollbar-width: none;
+    padding: 2px 0;
+    box-sizing: border-box;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-track::-webkit-scrollbar {
+    display: none;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-cards .prof-grupo-perfil__stat-card {
+    padding: 12px 14px;
+    min-width: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-cards .prof-grupo-perfil__stat-label {
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    padding-right: 26px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-cards .prof-grupo-perfil__stat-value {
+    font-size: calc(22px * var(--mp-font-scale, 1));
+    line-height: 1.1;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dots {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #d1d5db;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    outline: none;
+    box-shadow: none;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 2px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot.is-active {
+    transform: scale(1.25);
+}
+
+@media (min-width: 992px) {
+    .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-cards {
+        gap: 10px;
+    }
+    .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-cards .prof-grupo-perfil__stat-card {
+        padding: 14px 16px;
+    }
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__content {
+    border: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__header {
+    padding: 18px 20px;
+    background: linear-gradient(180deg, #fff7ed 0%, #ffffff 70%);
+    border-bottom: 1px solid #eef0f3;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__identidade {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid #fde68a;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__title {
+    margin: 0;
+    font-weight: 900;
+    font-size: calc(18px * var(--mp-font-scale, 1));
+    color: #0f172a;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__sub {
+    margin: 0;
+    color: #6b7280;
+    font-size: calc(13px * var(--mp-font-scale, 1));
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__body {
+    padding: 18px 20px 10px;
+    background: #ffffff;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__secao-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__secao-label {
+    font-weight: 800;
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    color: #111827;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__badge {
+    background: rgba(251, 191, 36, 0.20);
+    color: #92400e;
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-weight: 800;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    white-space: nowrap;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__search {
+    position: relative;
+    margin-bottom: 10px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__search i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__search-input {
+    padding-left: 36px;
+    border-radius: 12px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__select-wrap--full {
+    grid-column: 1 / -1;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__input-addon {
+    border-radius: 12px 0 0 12px;
+    background: #f8fafc;
+    border-color: #e5e7eb;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__select {
+    border-radius: 0 12px 12px 0;
+    border-color: #e5e7eb;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__lista-wrap {
+    border: 1px solid #eef0f3;
+    border-radius: 14px;
+    overflow: auto;
+    max-height: 330px;
+    background: #fff;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__aluno {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__aluno:last-child {
+    border-bottom: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__check {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    border: 2px solid #d1d5db;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__check:checked {
+    background: #ffd700;
+    border-color: #eab308;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__aluno-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__aluno-nome {
+    font-weight: 900;
+    color: #111827;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__aluno-meta {
+    color: #6b7280;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__footer {
+    padding: 14px 20px;
+    border-top: 1px solid #eef0f3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    background: #fff;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__btn-confirmar {
+    border-radius: 10px;
+    font-weight: 900;
+    padding: 10px 20px;
+    background: #FFD300;
+    color: #000;
+    border: 0;
+    white-space: nowrap;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-gerir-alunos-modal__btn-confirmar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.prof-grupo-modal-criar__btn-excluir {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    background: #fff;
+    border: 1px solid #d1d5db;
+    color: #374151;
+}
+
+.prof-grupo-modal-criar__btn-excluir:hover {
+    background: #f9fafb;
+    border-color: #9ca3af;
+    color: #111827;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Skeleton — espelha markup live (Jun 2026; shimmer em dash-skeleton.css)    */
+/* -------------------------------------------------------------------------- */
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-main-skel {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: #fff;
+    pointer-events: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    min-width: 0;
+    /* Mesmo respiro que .prof-aluno-perfil__main — overlay absolute não herda padding do pai */
+    padding: 28px clamp(20px, 3vw, 40px) 36px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-main-skel[hidden] {
+    display: none !important;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-main-live {
+    min-width: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-back {
+    display: block;
+    width: min(168px, 52vw);
+    height: 18px;
+    border-radius: 6px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-hero-title {
+    display: block;
+    height: calc(34px * var(--mp-font-scale, 1));
+    width: min(92%, 480px);
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-hero-pill {
+    width: 120px;
+    height: 28px;
+    border-radius: 999px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-hero-date {
+    width: min(72%, 280px);
+    height: 18px;
+    border-radius: 8px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-hero-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-btn {
+    border-radius: 12px;
+    display: block;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-btn--edit {
+    width: 92px;
+    height: 40px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-btn--yellow {
+    width: min(200px, 42vw);
+    height: 40px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-card-title {
+    display: block;
+    width: 11rem;
+    height: 1rem;
+    border-radius: 6px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-card-title--wide {
+    width: 13rem;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-alunos-list {
+    gap: 0;
+    padding: 0 18px;
+    max-height: min(44vh, 400px);
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-line {
+    display: block;
+    border-radius: 8px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-line--title {
+    height: 16px;
+    width: min(100%, 200px);
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-line--sub {
+    height: 14px;
+    width: min(100%, 160px);
+    margin-top: 6px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-pct-val {
+    display: block;
+    width: 36px;
+    height: 16px;
+    border-radius: 6px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-pct-lbl {
+    display: block;
+    width: 52px;
+    height: 12px;
+    border-radius: 6px;
+    margin-top: 4px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-atrib-list {
+    max-height: min(44vh, 400px);
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-atrib-titulo {
+    display: block;
+    width: min(100%, 120px);
+    height: 18px;
+    border-radius: 8px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-atrib-chip {
+    display: block;
+    width: 72px;
+    height: 24px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-atrib-counter {
+    display: block;
+    width: 108px;
+    height: 28px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-atrib-track {
+    display: block;
+    flex: 1 1 auto;
+    height: 8px;
+    border-radius: 999px;
+    min-width: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-atrib-pct {
+    display: block;
+    width: 36px;
+    height: 14px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-foot-link {
+    display: block;
+    width: 120px;
+    height: 14px;
+    border-radius: 6px;
+    margin-left: auto;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-aside-skel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-aside-skel[hidden] {
+    display: none !important;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-aside-skel__logo {
+    width: 120px;
+    height: 36px;
+    border-radius: 8px;
+    align-self: center;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-stats-icon {
+    display: block;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-stats-kicker {
+    display: block;
+    width: 5.5rem;
+    height: 12px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-stats-disc {
+    display: block;
+    width: min(100%, 160px);
+    height: 20px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-stats-meta {
+    display: block;
+    width: min(100%, 120px);
+    height: 14px;
+    border-radius: 6px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-stat-lbl {
+    display: block;
+    width: 70%;
+    height: 14px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-stat-val {
+    display: block;
+    width: 40%;
+    height: 28px;
+    border-radius: 8px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-stats-dots {
+    justify-content: center;
+    gap: 8px;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    padding: 0;
+}
+
+.portal-professor.professores-grupo-perfil-page .prof-grupo-aside-live {
+    display: flex;
+    flex-direction: column;
+}
+
+@media (max-width: 991px) {
+    .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-skel-hero-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-main-skel .mp-dash-skel,
+    .portal-professor.professores-grupo-perfil-page .prof-grupo-aside-skel .mp-dash-skel {
+        animation: none;
+        background: #e5e7eb;
+    }
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-main-skel {
+    background: #0f172a;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil-main-skel .mp-dash-skel,
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-aside-skel .mp-dash-skel {
+    background: #334155;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tema escuro — widgets centrais + cartões de métricas (evita #fff no miolo) */
+/* -------------------------------------------------------------------------- */
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stat-card {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stat-label {
+    color: var(--mp-dark-muted, #cbd5e1);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stat-value {
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-kicker {
+    color: #64748b;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-disc {
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-hero-meta {
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-nav {
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-nav:hover:not(:disabled) {
+    background: #422006;
+    color: #fde68a;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__stats-dot {
+    background: #475569;
+}
+
+/* Mini-card de atividade em dark: mantém `border: 2px` (largura igual ao light)
+   mas com tom subtil eco do amarelo cremoso (`rgba(252, 211, 77, 0.22)` —
+   família dourada da pill `__atrib-counter` em dark). Sombra escurecida para
+   ser perceptível sobre fundo escuro. */
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-item {
+    background: #1e293b;
+    border: 2px solid rgba(252, 211, 77, 0.22);
+    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.35);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-aluno-widget-card__empty .atividades-empty-state {
+    background: #1e293b;
+    border-color: #475569;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-aluno-widget-card__empty .atividades-empty-state__icon {
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-aluno-widget-card__empty .atividades-empty-state__title,
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-aluno-widget-card__empty .atividades-empty-state__desc {
+    color: #e2e8f0;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-aluno-widget-card__head {
+    border-bottom-color: #334155;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-aluno-widget-card__title {
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-aluno-widget-card__sub {
+    color: var(--mp-dark-muted, #cbd5e1);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-aluno-widget-item {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+/* Override dark do `__aluno-item` plano (sem mini-card cinza). Mantém só a
+   divisória horizontal entre items, em tom escuro consistente com a paleta dark. */
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__aluno-item {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #334155;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__aluno-item:last-child {
+    border-bottom: 0;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-aluno-widget-item__title {
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-aluno-widget-item__sub {
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-aluno-widget-item__lead {
+    background: #0f172a;
+    border-color: #475569;
+    color: #e2e8f0;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__card-foot {
+    border-top-color: #334155;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page #grupo-link-gerir-alunos {
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page #grupo-link-gerir-alunos:hover {
+    color: #cbd5e1;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page #grupo-link-gerir-atividades {
+    color: #cbd5e1;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page #grupo-link-gerir-atividades:hover {
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__meta-line {
+    color: var(--mp-dark-muted, #cbd5e1);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__meta-item i {
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__link-more {
+    color: #93c5fd;
+}
+
+/* Dark mode — redesign Jun 2026.
+   As regras antigas (`__frac`, `__pct`, `__pct--muted`) foram removidas
+   junto com as suas variantes light, porque o markup que as usava já não
+   existe nas listas (alunos / atividades). */
+
+/* Aluno — métrica em duas linhas (% grande + "Completo" abaixo). */
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__aluno-pct-valor {
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__aluno-pct-label {
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__aluno-pct--muted .prof-grupo-perfil__aluno-pct-valor {
+    color: #64748b;
+}
+
+/* Atividade — chip Ano + pill amarela + barra de progresso. */
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-titulo {
+    color: #f1f5f9;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-ano {
+    color: #cbd5e1;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-ano > i {
+    color: #94a3b8;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-rascunho {
+    background: rgba(252, 211, 77, 0.20);
+    color: #fcd34d;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-rascunho > i {
+    color: #fcd34d;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-item--rascunho {
+    background: rgba(252, 211, 77, 0.06);
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-counter {
+    background: rgba(255, 247, 215, 0.12);
+    color: #fcd34d;
+    border: 0;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-progress-track {
+    background: #334155;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-progress-fill {
+    background: #FFD300;
+}
+
+html[data-mp-theme="dark"] .portal-professor.professores-grupo-perfil-page .prof-grupo-perfil__atrib-progress-pct {
+    color: #FFD300;
+}

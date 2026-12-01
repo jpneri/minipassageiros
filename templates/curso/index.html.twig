@@ -1,0 +1,2771 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso - Mini Passageiros</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/regras_seguranca.css?v=20260609-rascunho">
+    {% if painel_tipo_usuario() == 'professor' %}
+    <link rel="stylesheet" href="/assets/css/dash-skeleton.css">
+    <link rel="stylesheet" href="/assets/css/professores-minhas-atividades.css">
+    <link rel="stylesheet" href="/assets/css/atividade-preview.css">
+    <link rel="stylesheet" href="/assets/css/mp-curso-reorder.css">
+    <link rel="stylesheet" href="/assets/css/professores-aluno-perfil.css?v=20260609-rascunho">
+    {% endif %}
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    {% if painel_tipo_usuario() == 'professor' %}
+    <noscript><style>#curso-page-skeleton{display:none!important}</style></noscript>
+    {% endif %}
+    <style>
+        /* Estilos do botão expansível */
+        .btn-lista {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background-color: #f5f5f5;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-size: 15px;
+            color: #333;
+            width: 48px;
+            height: 48px;
+            overflow: hidden;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .btn-lista .icon-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 19px;
+            position: relative;
+            flex-shrink: 0;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .btn-lista .icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .icon-heart {
+            width: 20px;
+            height: 19px;
+            opacity: 1;
+        }
+
+        .icon-checkmark {
+            width: 14px;
+            height: 16px;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+
+        .btn-lista .icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .btn-lista:hover {
+                background-color: var(--lista-btn-color, #10b981);
+                transition: all 0.3s ease;
+            }
+
+            .btn-lista:hover .icon-heart svg path {
+                stroke: white;
+                fill: white;
+                transition: stroke 0.3s ease, fill 0.3s ease;
+            }
+
+            .btn-lista.ativo:hover {
+                background-color: var(--lista-btn-color, #10b981);
+            }
+
+            .btn-lista.ativo:hover .icon-heart svg path {
+                stroke: transparent;
+                fill: transparent;
+            }
+        }
+
+        .btn-lista .icon-heart svg path {
+            stroke: #9CA3AF;
+            fill: transparent;
+            transition: stroke 0.3s ease, fill 0.3s ease;
+        }
+
+        .btn-lista .texto {
+            opacity: 0;
+            width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-weight: 500;
+            margin-left: 0;
+            font-size: 15px;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-lista.ativo {
+            background-color: var(--lista-btn-color, #10b981);
+            color: white;
+            width: 168px;
+            justify-content: flex-start;
+            padding: 12px 18px;
+            gap: 14px;
+        }
+
+        .btn-lista.ativo .icon-heart {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+
+        .btn-lista.ativo .icon-checkmark {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .btn-lista.ativo .texto {
+            opacity: 1;
+            width: auto;
+            margin-left: 0;
+        }
+
+        .btn-lista.ativo .icon-container {
+            width: 14px;
+        }
+    </style>
+</head>
+
+<body class="{% if painel_tipo_usuario() == 'professor' %}portal-professor curso-professor-page{% endif %}"{% if apiBearerToken is defined and apiBearerToken %} data-session-api-token="{{ apiBearerToken|e('html_attr') }}"{% endif %}>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <!-- Main Content Wrapper -->
+            <div class="regras-seguranca-wrapper">
+                <div class="regras-seguranca-container">
+                    <!-- Main Layout -->
+                    <div class="curso-professor-shell">
+                    <div class="regras-main-layout"{% if atividades|length > 0 and atividades[0].disciplina_cor %} style="--lista-btn-color: {{ atividades[0].disciplina_cor }};"{% endif %}>
+                        {% if painel_tipo_usuario() == 'professor' %}
+                        <div id="curso-page-skeleton" class="curso-page-skel" aria-busy="true" aria-label="A carregar percurso">
+                            <div class="curso-page-skel__wrap" aria-hidden="true">
+                                <div class="curso-page-skel__header">
+                                    <span class="mp-dash-skel curso-page-skel__back"></span>
+                                    <div class="curso-page-skel__header-text">
+                                        <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                        <div class="curso-page-skel__meta">
+                                            <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                            <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                            <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="curso-page-skel__progress">
+                                    <span class="mp-dash-skel curso-page-skel__progress-track"></span>
+                                    <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--short"></span>
+                                </div>
+                                <div class="curso-page-skel__split">
+                                    <div class="curso-page-skel__col curso-page-skel__col--list">
+                                        {% for _ in 1..7 %}
+                                        <div class="curso-page-skel__activity-row">
+                                            <span class="mp-dash-skel curso-page-skel__act-icon"></span>
+                                            <div class="curso-page-skel__act-body">
+                                                <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                                <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="curso-page-skel__col curso-page-skel__col--detail">
+                                        <div class="curso-page-skel__detail-top">
+                                            <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                            <div class="curso-page-skel__detail-meta">
+                                                <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                                <span class="mp-dash-skel mp-dash-skel--pill"></span>
+                                            </div>
+                                        </div>
+                                        <span class="mp-dash-skel curso-page-skel__banner"></span>
+                                        <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--long"></span>
+                                        <span class="mp-dash-skel mp-dash-skel--line mp-dash-skel--med"></span>
+                                        <span class="mp-dash-skel curso-page-skel__cta"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        <!-- Left Panel Wrapper -->
+                        <div class="regras-left-panel-wrapper">
+                            <div class="regras-header-wrapper">
+                                <!-- Header Section -->
+                                <div class="regras-header-section">
+                                    <div class="regras-header-left">
+                                        <div class="regras-header-content">
+                                            <button class="regras-back-button" onclick="window.history.back()">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16" fill="none">
+                                                    <path d="M0.293701 7.29365C-0.0969238 7.68428 -0.0969238 8.31865 0.293701 8.70928L5.2937 13.7093C5.68433 14.0999 6.3187 14.0999 6.70933 13.7093C7.09995 13.3187 7.09995 12.6843 6.70933 12.2937L3.41245 8.9999H13C13.5531 8.9999 14 8.55303 14 7.9999C14 7.44678 13.5531 6.9999 13 6.9999H3.41558L6.7062 3.70615C7.09683 3.31553 7.09683 2.68115 6.7062 2.29053C6.31558 1.8999 5.6812 1.8999 5.29058 2.29053L0.290576 7.29053L0.293701 7.29365Z" fill="#9CA3AF"/>
+                                                </svg>
+                                            </button>
+                                            <div class="regras-header-title-wrapper">
+                                                <h1 class="regras-main-title">{% if curso %}{{ curso.nome|e }}{% else %}Curso{% endif %}</h1>
+                                                <div class="regras-header-subtitle">
+                                                    {% if curso and curso.ano %}
+                                                    <span class="regras-header-subtitle-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                            <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                          </svg>
+                                                        {% set _ano = curso.ano|default('')|trim %}
+                                                        {% if _ano == '1' %}1º Ciclo{% elseif _ano == '2' %}2º Ciclo{% elseif _ano == '3' %}3º Ciclo{% elseif _ano == 'sec' %}Secundário{% else %}{{ curso.ano|e }}{% endif %}
+                                                    </span>
+                                                    {% endif %}
+                                                    {% if curso and curso.tema %}
+                                                    <span class="regras-header-subtitle-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                            <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                          </svg>
+                                                        {{ curso.tema|e }}
+                                                    </span>
+                                                    {% endif %}
+                                                    {% if curso and curso.professor %}
+                                                    <span class="regras-header-subtitle-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="18" viewBox="0 0 22 18" fill="none">
+                                                            <path d="M22 18H0V0H22V18Z" stroke="#E5E7EB"/>
+                                                            <path d="M5.75 5.375C5.75 4.6166 6.42266 4 7.25 4H15.5C16.3273 4 17 4.6166 17 5.375V11.5625C17 12.3209 16.3273 12.9375 15.5 12.9375H9.89375C9.61719 12.3896 9.19297 11.917 8.66562 11.5625H11V10.875C11 10.4947 11.3352 10.1875 11.75 10.1875H13.25C13.6648 10.1875 14 10.4947 14 10.875V11.5625H15.5V5.375H7.25V6.42988C6.80937 6.1957 6.29609 6.0625 5.75 6.0625V5.375ZM5.75 6.75C6.04547 6.75 6.33806 6.80335 6.61104 6.907C6.88402 7.01065 7.13206 7.16257 7.34099 7.35409C7.54992 7.54561 7.71566 7.77298 7.82873 8.02322C7.9418 8.27345 8 8.54165 8 8.8125C8 9.08335 7.9418 9.35155 7.82873 9.60178C7.71566 9.85202 7.54992 10.0794 7.34099 10.2709C7.13206 10.4624 6.88402 10.6144 6.61104 10.718C6.33806 10.8217 6.04547 10.875 5.75 10.875C5.45453 10.875 5.16194 10.8217 4.88896 10.718C4.61598 10.6144 4.36794 10.4624 4.15901 10.2709C3.95008 10.0794 3.78434 9.85202 3.67127 9.60178C3.5582 9.35155 3.5 9.08335 3.5 8.8125C3.5 8.54165 3.5582 8.27345 3.67127 8.02322C3.78434 7.77298 3.95008 7.54561 4.15901 7.35409C4.36794 7.16257 4.61598 7.01065 4.88896 6.907C5.16194 6.80335 5.45453 6.75 5.75 6.75ZM5.12422 11.5625H6.37344C8.10078 11.5625 9.5 12.8451 9.5 14.4264C9.5 14.7422 9.22109 15 8.87422 15H2.62578C2.27891 15 2 14.7443 2 14.4264C2 12.8451 3.39922 11.5625 5.12422 11.5625Z" fill="#6B7280"/>
+                                                          </svg>
+                                                        {{ curso.professor|e }}
+                                                    </span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="regras-header-right">
+                                        {% if painel_tipo_usuario() != 'professor' %}
+                                        <button class="btn-lista {% if curso and curso.naMinhaLista %}ativo{% endif %}" id="regras-header-list-btn">
+                                            <div class="icon-container">
+                                                <div class="icon icon-heart">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 19" fill="none">
+                                                        <path d="M17.513 9.58341L10.013 17.0114L2.513 9.58341C2.0183 9.10202 1.62864 8.52342 1.36854 7.88404C1.10845 7.24466 0.983558 6.55836 1.00173 5.86834C1.01991 5.17832 1.18076 4.49954 1.47415 3.87474C1.76755 3.24994 2.18713 2.69266 2.70648 2.23799C3.22583 1.78331 3.8337 1.4411 4.49181 1.23289C5.14991 1.02468 5.844 0.954991 6.53036 1.02821C7.21673 1.10143 7.8805 1.31596 8.47987 1.65831C9.07925 2.00066 9.60124 2.46341 10.013 3.01741C10.4265 2.46743 10.9491 2.00873 11.5481 1.67001C12.1471 1.3313 12.8095 1.11986 13.4939 1.04893C14.1784 0.977998 14.8701 1.04911 15.5258 1.2578C16.1815 1.46649 16.787 1.80828 17.3045 2.26177C17.8221 2.71526 18.2404 3.27069 18.5334 3.8933C18.8264 4.51591 18.9877 5.19229 19.0073 5.88012C19.0269 6.56794 18.9043 7.2524 18.6471 7.89066C18.39 8.52891 18.0039 9.10723 17.513 9.58941" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    </svg>
+                                                </div>
+                                                <div class="icon icon-checkmark">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 16" fill="none">
+                                                        <path d="M13.7063 3.2937C14.0969 3.68433 14.0969 4.3187 13.7063 4.70933L5.70627 12.7093C5.31565 13.1 4.68127 13.1 4.29065 12.7093L0.290649 8.70933C-0.0999756 8.3187 -0.0999756 7.68433 0.290649 7.2937C0.681274 6.90308 1.31565 6.90308 1.70627 7.2937L5.00002 10.5843L12.2938 3.2937C12.6844 2.90308 13.3188 2.90308 13.7094 3.2937H13.7063Z" fill="white"/>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                            <span class="texto">Na minha lista</span>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Progress Indicator -->
+                                <div class="regras-progress">
+                                    <div class="regras-progress-bar-container">
+                                        {% set porcentagemConcluidas = progresso.total > 0 ? (progresso.concluidas / progresso.total * 100)|round : 0 %}
+                                        <div class="regras-progress-bar-fill regras-progress-bar-total" style="width: 100%"></div>
+                                        <div class="regras-progress-bar-fill regras-progress-bar-completed" style="width: {{ porcentagemConcluidas }}%"></div>
+                                    </div>
+                                    <p class="regras-progress-text">{{ progresso.concluidas }} de {{ progresso.total }} atividades concluídas</p>
+                                </div>
+                            </div>
+
+                            <!-- Left Panel - Activity List -->
+                            <div class="regras-activity-list">
+                            {% if atividades|length > 0 %}
+                            {% for atividade in atividades %}
+                            {% set statusClass = atividade.status == 'completo' ? 'completed' : (atividade.status == 'bloqueado' ? 'locked' : 'next') %}
+                            {% set titleClass = atividade.status == 'bloqueado' ? 'regras-disable-title' : 'regras-activity-title' %}
+                            {% set disciplinaSlug = atividade.disciplinaSlug|default(atividade.disciplina|lower|replace({'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', ' ': '-', 'e': 'e'})) %}
+                            <div class="regras-activity-item {% if loop.first %}active{% endif %}" data-activity="{{ loop.index }}" data-disciplina-id="{{ atividade.disciplinaId }}" data-atividade-id="{{ atividade.id }}" data-vinculo-id="{{ atividade.atividade_vinculo_id|default(0) }}">
+                                <div class="regras-activity-icon {{ statusClass }}">
+                                    {% if atividade.status == 'completo' %}
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="9" viewBox="0 0 13 9" fill="none">
+                                        <path d="M11.9931 0.256348C12.3349 0.598145 12.3349 1.15322 11.9931 1.49502L4.99307 8.49502C4.65127 8.83682 4.09619 8.83682 3.75439 8.49502L0.254395 4.99502C-0.0874023 4.65322 -0.0874023 4.09814 0.254395 3.75635C0.596191 3.41455 1.15127 3.41455 1.49307 3.75635L4.3751 6.63564L10.7571 0.256348C11.0989 -0.0854492 11.654 -0.0854492 11.9958 0.256348H11.9931Z" fill="white"/>
+                                    </svg>
+                                    {% elseif atividade.status == 'bloqueado' %}
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                        <path d="M6.66675 9.16667V5.83333C6.66675 4.94928 7.01794 4.10143 7.64306 3.47631C8.26818 2.85119 9.11603 2.5 10.0001 2.5C10.8841 2.5 11.732 2.85119 12.3571 3.47631C12.9822 4.10143 13.3334 4.94928 13.3334 5.83333V9.16667M4.16675 10.8333C4.16675 10.3913 4.34234 9.96738 4.6549 9.65482C4.96746 9.34226 5.39139 9.16667 5.83341 9.16667H14.1667C14.6088 9.16667 15.0327 9.34226 15.3453 9.65482C15.6578 9.96738 15.8334 10.3913 15.8334 10.8333V15.8333C15.8334 16.2754 15.6578 16.6993 15.3453 17.0118C15.0327 17.3244 14.6088 17.5 14.1667 17.5H5.83341C5.39139 17.5 4.96746 17.3244 4.6549 17.0118C4.34234 16.6993 4.16675 16.2754 4.16675 15.8333V10.8333ZM9.16675 13.3333C9.16675 13.5543 9.25455 13.7663 9.41083 13.9226C9.56711 14.0789 9.77907 14.1667 10.0001 14.1667C10.2211 14.1667 10.4331 14.0789 10.5893 13.9226C10.7456 13.7663 10.8334 13.5543 10.8334 13.3333C10.8334 13.1123 10.7456 12.9004 10.5893 12.7441C10.4331 12.5878 10.2211 12.5 10.0001 12.5C9.77907 12.5 9.56711 12.5878 9.41083 12.7441C9.25455 12.9004 9.16675 13.1123 9.16675 13.3333Z" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    {% else %}
+                                    <i class="fas fa-play"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="regras-activity-content">
+                                    <h3 class="{{ titleClass }}">
+                                        {{ atividade.titulo|default('Atividade ' ~ loop.index)|e }}
+                                        {# Fase B.2 do plano "Rascunho real end-to-end" (Jun 2026):
+                                           chip "Rascunho" inline para o professor saber que esta
+                                           atividade existe no percurso mas esta oculta para os
+                                           alunos. Aluno nunca chega aqui (filtrado em
+                                           CursosController::obter / ::listar). #}
+                                        {% if painel_tipo_usuario() == 'professor' and atividade.eh_rascunho|default(0) %}
+                                        <span class="regras-activity-rascunho-chip" title="Atividade em rascunho — oculta para os alunos" aria-label="Estado: Rascunho (oculto para os alunos)">
+                                            <i class="fas fa-eye-slash" aria-hidden="true"></i> Rascunho
+                                        </span>
+                                        {% endif %}
+                                    </h3>
+                                    <p class="regras-activity-description" data-full-description="{{ (atividade.descricao|default(''))|e }}">{% if atividade.descricao %}{{ atividade.descricao|e }}{% else %}<span class="text-muted">Sem descrição</span>{% endif %}</p>
+                                    <div class="regras-activity-meta-wrapper">
+                                        <div class="regras-activity-meta">
+                                            {% if atividade.ano %}
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                {{ atividade.ano|e }}
+                                            </span>
+                                            {% endif %}
+                                            {% if atividade.tema %}
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                    <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                {{ atividade.tema|e }}
+                                            </span>
+                                            {% endif %}
+                                            {% if atividade.professor %}
+                                            <span class="regras-activity-meta-item">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="11" viewBox="0 0 15 11" fill="none">
+                                                    <path d="M3.75 1.375C3.75 0.616602 4.42266 0 5.25 0H13.5C14.3273 0 15 0.616602 15 1.375V7.5625C15 8.3209 14.3273 8.9375 13.5 8.9375H7.89375C7.61719 8.38965 7.19297 7.91699 6.66562 7.5625H9V6.875C9 6.49473 9.33516 6.1875 9.75 6.1875H11.25C11.6648 6.1875 12 6.49473 12 6.875V7.5625H13.5V1.375H5.25V2.42988C4.80937 2.1957 4.29609 2.0625 3.75 2.0625V1.375ZM3.75 2.75C4.04547 2.75 4.33806 2.80335 4.61104 2.907C4.88402 3.01065 5.13206 3.16257 5.34099 3.35409C5.54992 3.54561 5.71566 3.77298 5.82873 4.02322C5.9418 4.27345 6 4.54165 6 4.8125C6 5.08335 5.9418 5.35155 5.82873 5.60178C5.71566 5.85202 5.54992 6.07939 5.34099 6.27091C5.13206 6.46243 4.88402 6.61435 4.61104 6.718C4.33806 6.82165 4.04547 6.875 3.75 6.875C3.45453 6.875 3.16194 6.82165 2.88896 6.718C2.61598 6.61435 2.36794 6.46243 2.15901 6.27091C1.95008 6.07939 1.78434 5.85202 1.67127 5.60178C1.5582 5.35155 1.5 5.08335 1.5 4.8125C1.5 4.54165 1.5582 4.27345 1.67127 4.02322C1.78434 3.77298 1.95008 3.54561 2.15901 3.35409C2.36794 3.16257 2.61598 3.01065 2.88896 2.907C3.16194 2.80335 3.45453 2.75 3.75 2.75ZM3.12422 7.5625H4.37344C6.10078 7.5625 7.5 8.84512 7.5 10.4264C7.5 10.7422 7.22109 11 6.87422 11H0.625781C0.278906 11 0 10.7443 0 10.4264C0 8.84512 1.39922 7.5625 3.12422 7.5625Z" fill="#6B7280"/>
+                                                </svg>
+                                                {{ atividade.professor|e }}
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                        {# Item 6 Fase 1: multi-disciplina — iteramos `atividade.disciplinas`
+                                           (ordenadas alfabeticamente pelo backend). Fallback para a forma
+                                           legacy (chip único) quando a atividade só tem `disciplina`. #}
+                                        {% if atividade.disciplinas|default([])|length > 0 %}
+                                            {% for d in atividade.disciplinas %}
+                                            <span class="regras-activity-tag {{ d.slug|e }}">{{ d.nome|e }}</span>
+                                            {% endfor %}
+                                        {% elseif atividade.disciplina %}
+                                        <span class="regras-activity-tag {{ disciplinaSlug }}">{{ atividade.disciplina|e }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="atividades-empty-state atividades-empty-state--center" role="status" style="padding: 1.5rem 0.75rem;">
+                                <div class="atividades-empty-state__icon" aria-hidden="true">
+                                    <i class="fas fa-route"></i>
+                                </div>
+                                <h3 class="atividades-empty-state__title">Sem atividades neste percurso</h3>
+                                <p class="atividades-empty-state__desc">
+                                    {% if painel_tipo_usuario() == 'professor' %}
+                                    Utiliza <strong>Editar percurso</strong> para adicionar atividades ou publicar o teu rascunho.
+                                    {% else %}
+                                    Este percurso ainda não tem conteúdo. Volta mais tarde ou escolhe outro percurso na área <strong>Aprender</strong>.
+                                    {% endif %}
+                                </p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        </div>
+
+                        <!-- Right Panel - Activity Details -->
+                        <div class="regras-activity-details">
+                            <div class="regras-activity-details-content">
+                                {% if atividades|length > 0 %}
+                                    {% set primeiraAtividade = atividades[0] %}
+                                    {% set disciplinaSlug = primeiraAtividade.disciplinaSlug|default(primeiraAtividade.disciplina|lower|replace({'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', ' ': '-', 'e': 'e'})) %}
+                                    {% set curso_banner_img_url = primeiraAtividade.imagem_url ? ((primeiraAtividade.imagem_url starts with '/') ? primeiraAtividade.imagem_url : '/' ~ primeiraAtividade.imagem_url) : '/assets/img/atividade_detalhe/imagem_conteudo/default.png' %}
+                                    {% set curso_banner_placeholder = '/imagem_conteudo/default.png' in curso_banner_img_url %}
+                                <div class="regras-detail-header">
+                                    <div class="regras-detail-header-top">
+                                        <div class="regras-detail-header-left">
+                                            <h2 class="regras-detail-title" id="regras-detail-title">{{ primeiraAtividade.titulo|default('Atividade')|e }}</h2>
+                                            <div class="regras-activity-meta-wrapper" id="regras-detail-meta">
+                                                <div class="regras-activity-meta">
+                                                    {% if primeiraAtividade.ano %}
+                                                    <span class="regras-activity-meta-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                            <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                        {{ primeiraAtividade.ano|e }}
+                                                    </span>
+                                                    {% endif %}
+                                                    {% if primeiraAtividade.tema %}
+                                                    <span class="regras-activity-meta-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                                            <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                        {{ primeiraAtividade.tema|e }}
+                                                    </span>
+                                                    {% endif %}
+                                                    {% if primeiraAtividade.professor %}
+                                                    <span class="regras-activity-meta-item">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="11" viewBox="0 0 15 11" fill="none">
+                                                            <path d="M3.75 1.375C3.75 0.616602 4.42266 0 5.25 0H13.5C14.3273 0 15 0.616602 15 1.375V7.5625C15 8.3209 14.3273 8.9375 13.5 8.9375H7.89375C7.61719 8.38965 7.19297 7.91699 6.66562 7.5625H9V6.875C9 6.49473 9.33516 6.1875 9.75 6.1875H11.25C11.6648 6.1875 12 6.49473 12 6.875V7.5625H13.5V1.375H5.25V2.42988C4.80937 2.1957 4.29609 2.0625 3.75 2.0625V1.375ZM3.75 2.75C4.04547 2.75 4.33806 2.80335 4.61104 2.907C4.88402 3.01065 5.13206 3.16257 5.34099 3.35409C5.54992 3.54561 5.71566 3.77298 5.82873 4.02322C5.9418 4.27345 6 4.54165 6 4.8125C6 5.08335 5.9418 5.35155 5.82873 5.60178C5.71566 5.85202 5.54992 6.07939 5.34099 6.27091C5.13206 6.46243 4.88402 6.61435 4.61104 6.718C4.33806 6.82165 4.04547 6.875 3.75 6.875C3.45453 6.875 3.16194 6.82165 2.88896 6.718C2.61598 6.61435 2.36794 6.46243 2.15901 6.27091C1.95008 6.07939 1.78434 5.85202 1.67127 5.60178C1.5582 5.35155 1.5 5.08335 1.5 4.8125C1.5 4.54165 1.5582 4.27345 1.67127 4.02322C1.78434 3.77298 1.95008 3.54561 2.15901 3.35409C2.36794 3.16257 2.61598 3.01065 2.88896 2.907C3.16194 2.80335 3.45453 2.75 3.75 2.75ZM3.12422 7.5625H4.37344C6.10078 7.5625 7.5 8.84512 7.5 10.4264C7.5 10.7422 7.22109 11 6.87422 11H0.625781C0.278906 11 0 10.7443 0 10.4264C0 8.84512 1.39922 7.5625 3.12422 7.5625Z" fill="#6B7280"/>
+                                                        </svg>
+                                                        {{ primeiraAtividade.professor|e }}
+                                                    </span>
+                                                    {% endif %}
+                                                </div>
+                                                {# Item 6 Fase 1: chips por disciplina. O primeiro recebe
+                                                   `id="regras-detail-tag"` para preservar selectores antigos do JS. #}
+                                                {% if primeiraAtividade.disciplinas|default([])|length > 0 %}
+                                                    {% for d in primeiraAtividade.disciplinas %}
+                                                    <span class="regras-activity-tag {{ d.slug|e }}"{% if loop.first %} id="regras-detail-tag"{% endif %}>{{ d.nome|e }}</span>
+                                                    {% endfor %}
+                                                {% elseif primeiraAtividade.disciplina %}
+                                                <span class="regras-activity-tag {{ disciplinaSlug }}" id="regras-detail-tag">{{ primeiraAtividade.disciplina|e }}</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="regras-detail-header-right">
+                                            {% if painel_tipo_usuario() != 'professor' %}
+                                            <button class="btn-lista {% if primeiraAtividade.naMinhaLista %}ativo{% endif %}" id="regras-list-btn">
+                                                <div class="icon-container">
+                                                    <div class="icon icon-heart">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 19" fill="none">
+                                                            <path d="M17.513 9.58341L10.013 17.0114L2.513 9.58341C2.0183 9.10202 1.62864 8.52342 1.36854 7.88404C1.10845 7.24466 0.983558 6.55836 1.00173 5.86834C1.01991 5.17832 1.18076 4.49954 1.47415 3.87474C1.76755 3.24994 2.18713 2.69266 2.70648 2.23799C3.22583 1.78331 3.8337 1.4411 4.49181 1.23289C5.14991 1.02468 5.844 0.954991 6.53036 1.02821C7.21673 1.10143 7.8805 1.31596 8.47987 1.65831C9.07925 2.00066 9.60124 2.46341 10.013 3.01741C10.4265 2.46743 10.9491 2.00873 11.5481 1.67001C12.1471 1.3313 12.8095 1.11986 13.4939 1.04893C14.1784 0.977998 14.8701 1.04911 15.5258 1.2578C16.1815 1.46649 16.787 1.80828 17.3045 2.26177C17.8221 2.71526 18.2404 3.27069 18.5334 3.8933C18.8264 4.51591 18.9877 5.19229 19.0073 5.88012C19.0269 6.56794 18.9043 7.2524 18.6471 7.89066C18.39 8.52891 18.0039 9.10723 17.513 9.58941" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                    </div>
+                                                    <div class="icon icon-checkmark">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 16" fill="none">
+                                                            <path d="M13.7063 3.2937C14.0969 3.68433 14.0969 4.3187 13.7063 4.70933L5.70627 12.7093C5.31565 13.1 4.68127 13.1 4.29065 12.7093L0.290649 8.70933C-0.0999756 8.3187 -0.0999756 7.68433 0.290649 7.2937C0.681274 6.90308 1.31565 6.90308 1.70627 7.2937L5.00002 10.5843L12.2938 3.2937C12.6844 2.90308 13.3188 2.90308 13.7094 3.2937H13.7063Z" fill="white"/>
+                                                        </svg>
+                                                    </div>
+                                                </div>
+                                                <span class="texto">Na minha lista</span>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Banner: imagem da atividade (banco) ou placeholder — no escuro, bloco texto (dash-a11y), como atividades/detalhes -->
+                                <div class="regras-detail-banner regras-detail-banner-dynamic" id="regras-detail-banner">
+                                    <div class="regras-detail-banner-bus{% if curso_banner_placeholder %} regras-detail-banner-bus--media-placeholder{% endif %}" id="regras-detail-banner-inner" style="background-image: url({{ curso_banner_img_url|json_encode|raw }});{% if curso_banner_placeholder %} background-color: {{ (primeiraAtividade.disciplina_cor_background|default(primeiraAtividade.cor_clara|default('#DCFCE1')))|e('html') }}; --atividade-materia-cor: {{ (primeiraAtividade.disciplina_cor|default(primeiraAtividade.cor|default('#166534')))|e('html') }};{% endif %}">
+                                        {% if curso_banner_placeholder %}
+                                        {% include 'components/mp_content_media_placeholder.html.twig' with { layout: 'hero', label: 'Imagem', label_line2: 'conteúdo' } %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Description -->
+                                <p class="regras-detail-description" id="regras-detail-description">
+                                    {% if primeiraAtividade.descricao %}{{ primeiraAtividade.descricao|e }}{% else %}<span class="text-muted">Sem descrição</span>{% endif %}
+                                </p>
+
+                                <!-- Learning Objectives (oculto se vazio) -->
+                                <div class="regras-learning-section" id="regras-learning-section">
+                                    <h3 class="regras-learning-title">O que vais aprender:</h3>
+                                    <ul class="regras-learning-list" id="regras-learning-list">
+                                        <!-- Conteúdo populado dinamicamente via JavaScript -->
+                                    </ul>
+                                </div>
+
+                                <!-- Score Section (só visível quando atividade concluída e há nota) -->
+                                <div class="regras-score-section" id="regras-score-section" style="display: none;">
+                                    <div class="regras-score-display">
+                                        <span class="regras-score-title">Pontuação obtida:</span>
+                                        <div class="regras-score-right">
+                                            <div class="regras-score-stars" id="regras-score-stars">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="16" viewBox="0 0 17 16" fill="none">
+                                                  <path d="M9.14864 0.5625C8.98301 0.21875 8.63301 0 8.24864 0C7.86426 0 7.51739 0.21875 7.34864 0.5625L5.33926 4.69688L0.851764 5.35938C0.476764 5.41563 0.164264 5.67812 0.0486389 6.0375C-0.0669861 6.39687 0.0267638 6.79375 0.295514 7.05937L3.55176 10.2812L2.78301 14.8344C2.72051 15.2094 2.87676 15.5906 3.18614 15.8125C3.49551 16.0344 3.90489 16.0625 4.24239 15.8844L8.25176 13.7437L12.2611 15.8844C12.5986 16.0625 13.008 16.0375 13.3174 15.8125C13.6268 15.5875 13.783 15.2094 13.7205 14.8344L12.9486 10.2812L16.2049 7.05937C16.4736 6.79375 16.5705 6.39687 16.4518 6.0375C16.333 5.67812 16.0236 5.41563 15.6486 5.35938L11.158 4.69688L9.14864 0.5625Z" fill="#FFD300"/>
+                                                </svg>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="16" viewBox="0 0 17 16" fill="none">
+                                                    <path d="M9.14864 0.5625C8.98301 0.21875 8.63301 0 8.24864 0C7.86426 0 7.51739 0.21875 7.34864 0.5625L5.33926 4.69688L0.851764 5.35938C0.476764 5.41563 0.164264 5.67812 0.0486389 6.0375C-0.0669861 6.39687 0.0267638 6.79375 0.295514 7.05937L3.55176 10.2812L2.78301 14.8344C2.72051 15.2094 2.87676 15.5906 3.18614 15.8125C3.49551 16.0344 3.90489 16.0625 4.24239 15.8844L8.25176 13.7437L12.2611 15.8844C12.5986 16.0625 13.008 16.0375 13.3174 15.8125C13.6268 15.5875 13.783 15.2094 13.7205 14.8344L12.9486 10.2812L16.2049 7.05937C16.4736 6.79375 16.5705 6.39687 16.4518 6.0375C16.333 5.67812 16.0236 5.41563 15.6486 5.35938L11.158 4.69688L9.14864 0.5625Z" fill="#FFD300"/>
+                                                  </svg>
+                                                  <svg xmlns="http://www.w3.org/2000/svg" width="17" height="16" viewBox="0 0 17 16" fill="none">
+                                                    <path d="M9.14864 0.5625C8.98301 0.21875 8.63301 0 8.24864 0C7.86426 0 7.51739 0.21875 7.34864 0.5625L5.33926 4.69688L0.851764 5.35938C0.476764 5.41563 0.164264 5.67812 0.0486389 6.0375C-0.0669861 6.39687 0.0267638 6.79375 0.295514 7.05937L3.55176 10.2812L2.78301 14.8344C2.72051 15.2094 2.87676 15.5906 3.18614 15.8125C3.49551 16.0344 3.90489 16.0625 4.24239 15.8844L8.25176 13.7437L12.2611 15.8844C12.5986 16.0625 13.008 16.0375 13.3174 15.8125C13.6268 15.5875 13.783 15.2094 13.7205 14.8344L12.9486 10.2812L16.2049 7.05937C16.4736 6.79375 16.5705 6.39687 16.4518 6.0375C16.333 5.67812 16.0236 5.41563 15.6486 5.35938L11.158 4.69688L9.14864 0.5625Z" fill="#FFD300"/>
+                                                  </svg>
+                                            </div>
+                                            <span class="regras-score-value" id="regras-score-value"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Button -->
+                                <button class="regras-action-button" id="regras-action-button">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                        <path d="M16.6667 5L7.50008 14.1667L3.33341 10" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Atividade Concluída</span>
+                                </button>
+                                {% else %}
+                                <div class="atividades-empty-state atividades-empty-state--center atividades-empty-state--in-detail" role="status">
+                                    <div class="atividades-empty-state__icon" aria-hidden="true">
+                                        <i class="fas fa-layer-group"></i>
+                                    </div>
+                                    <h3 class="atividades-empty-state__title">Este percurso ainda não tem atividades</h3>
+                                    <p class="atividades-empty-state__desc">
+                                        {% if painel_tipo_usuario() == 'professor' %}
+                                        Utiliza <strong>Editar percurso</strong> para escolher atividades ou publicar o teu rascunho — depois aparecem aqui e na lista ao lado.
+                                        {% else %}
+                                        Quando existirem atividades, vês aqui os detalhes e o que vais aprender. Explora outros percursos na área <strong>Aprender</strong>.
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% if painel_tipo_usuario() == 'professor' %}
+                    <aside class="curso-professor-aside" aria-label="Resumo e ações do percurso">
+                        <div class="curso-professor-aside__inner">
+                            <div class="curso-professor-aside__logo">
+                                <img src="/assets/img/logo.svg" alt="Mini Passageiros" class="logo-img">
+                            </div>
+                            <button type="button" class="curso-professor-aside__cta" id="btn-editar-percurso-curso" data-bs-toggle="modal" data-bs-target="#modalCriarPercursoAprendizagem">
+                                Editar percurso <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                            </button>
+                            {% set totalAtividades = progresso.total|default(0) %}
+                            {% set concluidasAtividades = progresso.concluidas|default(0) %}
+                            {% set pctConclusao = totalAtividades > 0 ? ((concluidasAtividades / totalAtividades) * 100)|round : null %}
+                            <div class="curso-professor-aside__metrics">
+                                <div class="curso-professor-metric">
+                                    <p class="curso-professor-metric__title">Total de atividades</p>
+                                    {% include 'partials/stat-info-tip.html.twig' with { text: 'Atividades incluídas neste percurso.', variant: 'metric' } only %}
+                                    <div class="curso-professor-metric__value">{{ totalAtividades }}</div>
+                                </div>
+                                <div class="curso-professor-metric curso-professor-metric--dual" id="curso-metric-taxa-conclusao" data-curso-id="{{ cursoId|e('html_attr') }}" aria-busy="true">
+                                    <p class="curso-professor-metric__title">Taxa de Conclusão</p>
+                                    {% include 'partials/stat-info-tip.html.twig' with { text: 'Percentagem de alunos que iniciaram e concluíram pelo menos uma vez as atividades deste percurso.', variant: 'metric' } only %}
+                                    <div class="curso-professor-metric__bars">
+                                        <div class="curso-professor-metric__bar-row" data-metric-row="geral">
+                                            <div class="curso-professor-metric__bar-head">
+                                                <span class="curso-professor-metric__bar-label">
+                                                    Geral
+                                                    <button type="button" class="curso-professor-metric__bar-info" data-stat-info="Percentagem de alunos da plataforma que iniciaram e concluíram pelo menos uma vez estas atividades, segundo a regra de conclusão do percurso (modos Aprender/Praticar)." aria-label="Percentagem de alunos da plataforma que iniciaram e concluíram pelo menos uma vez estas atividades, segundo a regra de conclusão do percurso (modos Aprender/Praticar)."><i class="fas fa-circle-info" aria-hidden="true"></i></button>
+                                                </span>
+                                                <span class="curso-professor-metric__bar-value" data-metric-target="geral">—</span>
+                                            </div>
+                                            <div class="curso-professor-metric__bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Taxa de conclusão geral">
+                                                <div class="curso-professor-metric__bar-fill" data-metric-fill="geral" style="width:0%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="curso-professor-metric__bar-row curso-professor-metric__bar-row--mine" data-metric-row="meus">
+                                            <div class="curso-professor-metric__bar-head">
+                                                <span class="curso-professor-metric__bar-label">
+                                                    Meus alunos
+                                                    <button type="button" class="curso-professor-metric__bar-info" data-stat-info="Mesma percentagem calculada apenas entre os alunos vinculados a si (relação professor-aluno em vigor)." aria-label="Mesma percentagem calculada apenas entre os alunos vinculados a si (relação professor-aluno em vigor)."><i class="fas fa-circle-info" aria-hidden="true"></i></button>
+                                                </span>
+                                                <span class="curso-professor-metric__bar-value" data-metric-target="meus">—</span>
+                                            </div>
+                                            <div class="curso-professor-metric__bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Taxa de conclusão dos teus alunos">
+                                                <div class="curso-professor-metric__bar-fill" data-metric-fill="meus" style="width:0%"></div>
+                                            </div>
+                                            <p class="curso-professor-metric__bar-empty" data-metric-empty="meus" hidden>Nenhum dos teus alunos iniciou estas atividades ainda.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+                    {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if painel_tipo_usuario() == 'professor' %}
+    <!-- Modal: Editar percurso de aprendizagem (mesma UI do "Criar percurso") -->
+    <div class="modal fade prof-modal-percurso" id="modalCriarPercursoAprendizagem" tabindex="-1" aria-labelledby="modalCriarPercursoAprendizagemTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content prof-modal-percurso__content">
+                <div class="modal-header prof-modal-percurso__header">
+                    <div class="prof-modal-percurso__identidade">
+                        <div class="prof-modal-percurso__icon" aria-hidden="true">
+                            <img src="/assets/img/abelha.svg" alt="" />
+                        </div>
+                        <div>
+                            <h5 class="modal-title" id="modalCriarPercursoAprendizagemTitulo">Editar percurso de aprendizagem</h5>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+
+                <div class="modal-body prof-modal-percurso__body">
+                    <div class="prof-modal-percurso__steps" role="tablist" aria-label="Passos do percurso">
+                        <div class="prof-modal-percurso__steps-bar" aria-hidden="true">
+                            <div class="prof-modal-percurso__steps-bar-fill" id="percurso-steps-bar-fill"></div>
+                        </div>
+                        <button type="button" class="prof-modal-percurso-step is-active" id="percurso-step-1-btn" data-step="1" aria-controls="percurso-step-1" aria-selected="true">
+                            <span class="prof-modal-percurso-step__num">1</span>
+                            <span class="prof-modal-percurso-step__label">Dados do percurso</span>
+                        </button>
+                        <button type="button" class="prof-modal-percurso-step" id="percurso-step-2-btn" data-step="2" aria-controls="percurso-step-2" aria-selected="false" disabled>
+                            <span class="prof-modal-percurso-step__num">2</span>
+                            <span class="prof-modal-percurso-step__label">Atividades</span>
+                        </button>
+                    </div>
+
+                    <div id="percurso-feedback" class="alert d-none mb-2 mt-0" role="status" aria-live="polite"></div>
+
+                    <!-- Step 1 -->
+                    <section id="percurso-step-1" class="prof-modal-percurso__panel is-active" role="tabpanel" aria-labelledby="percurso-step-1-btn">
+                        <div class="prof-modal-percurso__field">
+                            <label for="percurso-nome" class="prof-modal-percurso__label">Nome do percurso de aprendizagem</label>
+                            <div class="input-group prof-modal-percurso__input-group">
+                                <span class="input-group-text prof-modal-percurso__input-addon" aria-hidden="true"><i class="fas fa-link"></i></span>
+                                <input type="text" class="form-control prof-modal-percurso__input" id="percurso-nome" maxlength="48" placeholder="Digite aqui..." autocomplete="off">
+                            </div>
+                            <p class="prof-modal-percurso__erro text-danger small mb-0 d-none" id="percurso-nome-erro"></p>
+                        </div>
+
+                        <div class="prof-modal-percurso__field">
+                            <label class="prof-modal-percurso__label">Imagem de capa</label>
+                            <div class="prof-modal-percurso-drop" id="percurso-drop">
+                                <input type="file" id="percurso-imagem" class="prof-modal-percurso-drop__file" accept="image/*">
+                                <div class="prof-modal-percurso-drop__inner">
+                                    <div class="prof-modal-percurso-drop__badge" aria-hidden="true"><i class="fas fa-cloud-upload-alt"></i></div>
+                                    <p class="prof-modal-percurso-drop__title">Clique para carregar ou arraste e solte</p>
+                                    <p class="prof-modal-percurso-drop__sub">SVG, PNG, JPG ou GIF (max. 800×400px)</p>
+                                </div>
+                                <div class="prof-modal-percurso-drop__preview d-none" id="percurso-imagem-preview" aria-live="polite"></div>
+                            </div>
+                            <p class="prof-modal-percurso__erro text-danger small mb-0 d-none" id="percurso-imagem-erro"></p>
+                        </div>
+
+                        <div class="prof-modal-percurso__field">
+                            <label class="prof-modal-percurso__label">Classificação do percurso de aprendizagem</label>
+                            <div class="prof-modal-percurso__selects">
+                                <div class="prof-modal-percurso__select-wrap">
+                                    <i class="fas fa-book" aria-hidden="true"></i>
+                                    <select class="form-select prof-modal-percurso__select" id="percurso-disciplina" required>
+                                        <option value="">Disciplina</option>
+                                    </select>
+                                </div>
+                                <p class="prof-modal-percurso__erro text-danger small mb-0 d-none" id="percurso-disciplina-erro"></p>
+                                <div class="prof-modal-percurso__select-wrap prof-modal-percurso__select-wrap--pick">
+                                    <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                                    <div class="dropdown prof-modal-percurso__ano-pick">
+                                        <button type="button" class="btn prof-modal-percurso__ano-pick-btn dropdown-toggle" id="percurso-ano-btn" data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="percurso-ano-label">
+                                            <span class="prof-modal-percurso__ano-pick-label is-placeholder" id="percurso-ano-label">Ano</span>
+                                        </button>
+                                        <div class="dropdown-menu prof-modal-percurso__ano-pick-menu" id="percurso-ano-menu" role="listbox" aria-labelledby="percurso-ano-label">
+                                            <div class="prof-modal-percurso__ano-pick-scroll" id="percurso-ano-menu-scroll"></div>
+                                        </div>
+                                    </div>
+                                    <select class="prof-modal-percurso__ano-pick-native" id="percurso-ano" required tabindex="-1" aria-hidden="true">
+                                        <option value=""></option>
+                                    </select>
+                                </div>
+                                <p class="prof-modal-percurso__erro text-danger small mb-0 d-none" id="percurso-ano-erro"></p>
+                                <div class="prof-modal-percurso__select-wrap">
+                                    <i class="fas fa-tag" aria-hidden="true"></i>
+                                    <select class="form-select prof-modal-percurso__select" id="percurso-tema" required>
+                                        <option value="">Tema</option>
+                                    </select>
+                                </div>
+                                <p class="prof-modal-percurso__erro text-danger small mb-0 d-none" id="percurso-tema-erro"></p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Step 2 -->
+                    <section id="percurso-step-2" class="prof-modal-percurso__panel" role="tabpanel" aria-labelledby="percurso-step-2-btn">
+                        <div class="prof-modal-percurso__head">
+                            <div class="prof-modal-percurso__head-left">
+                                <label class="prof-modal-percurso__label mb-0">Selecione as atividades</label>
+                            </div>
+                            <div class="prof-modal-percurso__count">
+                                <span id="percurso-count">0</span> selecionadas
+                            </div>
+                        </div>
+
+                        <div class="prof-modal-percurso__search">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="percurso-busca" class="form-control" placeholder="Buscar atividade..." autocomplete="off" />
+                        </div>
+
+                        <div class="prof-modal-percurso__filters" role="group" aria-label="Filtros da lista de atividades">
+                            <div class="dropdown prof-modal-percurso__dd">
+                                <button class="btn prof-modal-percurso__dd-btn dropdown-toggle" type="button" id="percurso-dd-disciplina-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-book" aria-hidden="true"></i>
+                                    <span class="prof-modal-percurso__dd-label">Disciplina</span>
+                                </button>
+                                <ul class="dropdown-menu prof-modal-percurso__dd-menu" id="percurso-dd-disciplina-menu" aria-labelledby="percurso-dd-disciplina-btn"></ul>
+                            </div>
+                            <div class="dropdown prof-modal-percurso__dd">
+                                <button class="btn prof-modal-percurso__dd-btn dropdown-toggle" type="button" id="percurso-dd-ano-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-layer-group" aria-hidden="true"></i>
+                                    <span class="prof-modal-percurso__dd-label">Ano</span>
+                                </button>
+                                <ul class="dropdown-menu prof-modal-percurso__dd-menu" id="percurso-dd-ano-menu" aria-labelledby="percurso-dd-ano-btn"></ul>
+                            </div>
+                            <div class="dropdown prof-modal-percurso__dd">
+                                <button class="btn prof-modal-percurso__dd-btn dropdown-toggle" type="button" id="percurso-dd-tema-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-tag" aria-hidden="true"></i>
+                                    <span class="prof-modal-percurso__dd-label">Tema</span>
+                                </button>
+                                <ul class="dropdown-menu prof-modal-percurso__dd-menu" id="percurso-dd-tema-menu" aria-labelledby="percurso-dd-tema-btn"></ul>
+                            </div>
+                            <div class="dropdown prof-modal-percurso__dd">
+                                <button class="btn prof-modal-percurso__dd-btn dropdown-toggle" type="button" id="percurso-dd-professor-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-user" aria-hidden="true"></i>
+                                    <span class="prof-modal-percurso__dd-label">Professor</span>
+                                </button>
+                                <ul class="dropdown-menu prof-modal-percurso__dd-menu" id="percurso-dd-professor-menu" aria-labelledby="percurso-dd-professor-btn"></ul>
+                            </div>
+                        </div>
+
+                        <div class="prof-modal-percurso__list" id="percurso-list" role="list" aria-label="Lista de atividades"></div>
+                        <p class="text-muted small mb-0 mt-3" role="note">Para eliminar o percurso, volta ao passo «Dados do percurso».</p>
+                    </section>
+                </div>
+
+                <div class="modal-footer prof-modal-percurso__footer prof-modal-percurso__footer--curso-edit">
+                    <div class="prof-modal-percurso__footer-left">
+                        <button type="button" class="btn btn-outline-danger prof-modal-percurso__footer-action" id="percurso-btn-excluir">
+                            Eliminar percurso
+                        </button>
+                        <button type="button" class="btn prof-modal-percurso__btn-muted prof-modal-percurso__footer-action d-none" id="percurso-btn-voltar">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i> Voltar
+                        </button>
+                    </div>
+                    <div class="prof-modal-percurso__footer-right">
+                        <button type="button" class="btn prof-modal-percurso__btn-primary prof-modal-percurso__footer-action" id="percurso-btn-proximo">
+                            Próximo <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="btn prof-modal-percurso__btn-primary prof-modal-percurso__footer-action d-none" id="percurso-btn-publicar">
+                            Publicar <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: confirmar eliminação do percurso (mesmo padrão prof-alert-modal que em grupos) -->
+    <div class="modal fade prof-alert-modal" id="modalConfirmarExcluirPercurso" tabindex="-1" aria-labelledby="modalConfirmarExcluirPercursoTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content prof-alert-modal__content">
+                <div class="prof-alert-modal__top" aria-hidden="true">
+                    <img class="prof-alert-modal__bee" src="/assets/img/abelha.svg" alt="" />
+                </div>
+                <div class="prof-alert-modal__bubble">
+                    <h5 class="prof-alert-modal__title" id="modalConfirmarExcluirPercursoTitulo">Atenção!</h5>
+                    <p class="prof-alert-modal__desc" id="curso-excluir-percurso-desc">Tens a certeza que queres eliminar este percurso de aprendizagem? Esta ação não pode ser anulada.</p>
+                </div>
+                <div class="prof-alert-modal__actions">
+                    <button type="button" class="btn prof-alert-modal__cancel" data-bs-dismiss="modal" id="curso-excluir-percurso-cancelar">Cancelar</button>
+                    <button type="button" class="btn prof-modal-atribuir__confirm" id="curso-excluir-percurso-confirmar">
+                        Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'partials/atividade-preview-modal.html.twig' %}
+    {% endif %}
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <script src="/assets/js/stat-info-tip.js" defer></script>
+    <script src="/assets/js/mp-content-placeholders.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/assets/js/home.js"></script>
+    <script src="/assets/js/mp-professor-nome.js"></script>
+    <script src="/assets/js/disciplinas-chips.js"></script>
+    <script src="/assets/js/atividade-preview.js"></script>
+    <script src="/assets/js/vendor/sortable.min.js"></script>
+    <script src="/assets/js/mp-curso-reorder.js"></script>
+    <script>
+        /**
+         * Carrega a Taxa de Conclusão (Geral vs. Meus alunos) deste percurso e popula o card dual no aside.
+         * Só corre para professores (o elemento `#curso-metric-taxa-conclusao` só existe nesse caso).
+         * Erros e estados sem dados degradam silenciosamente para '—', mantendo coerência com a página de listagem.
+         */
+        (function () {
+            var card = document.getElementById('curso-metric-taxa-conclusao');
+            if (!card) return;
+
+            var cursoId = parseInt(card.getAttribute('data-curso-id') || '0', 10);
+            if (!(cursoId > 0)) {
+                card.removeAttribute('aria-busy');
+                return;
+            }
+
+            var token = (document.body && document.body.getAttribute('data-session-api-token')) || '';
+
+            /** Aplica valor + largura da barra + classe de cor para a linha indicada.
+             *  rowKey: 'geral' | 'meus'. Quando não há dados (ou pct inválida), mostra '—' e barra a 0%.
+             *  Para 'meus' sem dados, revela a mensagem contextual em vez do '—' silencioso. */
+            function setRow(rowKey, info, vazioMensagem) {
+                var valEl = card.querySelector('[data-metric-target="' + rowKey + '"]');
+                var fillEl = card.querySelector('[data-metric-fill="' + rowKey + '"]');
+                var trackEl = fillEl && fillEl.parentElement;
+                var emptyEl = card.querySelector('[data-metric-empty="' + rowKey + '"]');
+                if (!valEl || !fillEl) return;
+
+                var temDados = info && info.total > 0 && info.pct != null;
+                fillEl.classList.remove('is-low', 'is-mid', 'is-high');
+
+                if (!temDados) {
+                    valEl.textContent = '—';
+                    fillEl.style.width = '0%';
+                    if (trackEl) trackEl.setAttribute('aria-valuenow', '0');
+                    if (emptyEl && vazioMensagem) {
+                        emptyEl.textContent = vazioMensagem;
+                        emptyEl.hidden = false;
+                    }
+                    return;
+                }
+
+                var pct = Math.max(0, Math.min(100, Number(info.pct) || 0));
+                valEl.textContent = String(info.pct) + '%';
+                fillEl.style.width = pct + '%';
+                if (trackEl) trackEl.setAttribute('aria-valuenow', String(pct));
+                fillEl.classList.add(pct < 30 ? 'is-low' : pct < 70 ? 'is-mid' : 'is-high');
+                if (emptyEl) emptyEl.hidden = true;
+            }
+
+            function finalize() {
+                card.removeAttribute('aria-busy');
+            }
+
+            fetch(window.location.origin + '/api/v1/cursos/' + cursoId + '/taxa-conclusao', {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': token ? ('Bearer ' + token) : ''
+                }
+            }).then(function (res) {
+                if (!res.ok) throw new Error('taxa-conclusao-curso');
+                return res.json();
+            }).then(function (body) {
+                var data = body && body.data ? body.data : {};
+                setRow('geral', data.geral, null);
+                setRow('meus', data.meus, 'Nenhum dos teus alunos iniciou estas atividades ainda.');
+                finalize();
+            }).catch(function () {
+                setRow('geral', null, null);
+                setRow('meus', null, null);
+                finalize();
+            });
+        })();
+
+        // Dados das atividades vindos do PHP/Twig
+        const atividadesData = {{ atividades|json_encode|raw }};
+
+        // Helper: usa `concluida` (novo, calculado dinamicamente na API) e cai no `status`
+        // legado quando o campo ainda não vem populado (ambientes pré-migração).
+        const _atividadeConcluida = (a) => !!(a && (a.concluida === true || a.status === 'completo'));
+
+        // Estado global das atividades
+        const activitiesState = {
+            completed: atividadesData.filter(_atividadeConcluida).map((a, idx) => idx + 1),
+            inList: atividadesData.filter(a => a.naMinhaLista).map((a, idx) => idx + 1), // Lista do card de detalhes
+            inListHeader: atividadesData.filter(a => a.naMinhaLista).map((a, idx) => idx + 1), // Lista do header (independente)
+            progress: {
+                completed: atividadesData.filter(_atividadeConcluida).length,
+                total: atividadesData.length
+            }
+        };
+
+        // Função para truncar texto com "..." baseado no tamanho do elemento
+        function truncateText(element, maxLength = 100) {
+            if (!element) return;
+            
+            const fullText = element.getAttribute('data-full-description') || element.textContent;
+            const containerWidth = element.parentElement ? element.parentElement.offsetWidth : 0;
+            
+            // Estimar caracteres que cabem baseado na largura (aproximadamente 8px por caractere)
+            const estimatedChars = Math.floor(containerWidth / 8);
+            const charsToUse = estimatedChars > 0 ? Math.min(estimatedChars, maxLength) : maxLength;
+            
+            if (fullText && fullText.length > charsToUse) {
+                element.textContent = fullText.substring(0, charsToUse) + '...';
+            } else {
+                element.textContent = fullText || '';
+            }
+        }
+
+        // Função para atualizar a barra de progresso
+        function updateProgress() {
+            // Atualizar apenas a barra de concluídas, não a barra total (que deve permanecer 100%)
+            const progressFillCompleted = document.querySelector('.regras-progress-bar-completed');
+            const progressText = document.querySelector('.regras-progress-text');
+            const totalProg = activitiesState.progress.total;
+            const percentage = totalProg > 0 ? (activitiesState.progress.completed / totalProg) * 100 : 0;
+            
+            if (progressFillCompleted) {
+                progressFillCompleted.style.width = `${percentage}%`;
+            }
+            
+            if (progressText) {
+                progressText.textContent = `${activitiesState.progress.completed} de ${activitiesState.progress.total} atividades concluídas`;
+            }
+        }
+
+        // Função para atualizar o card de detalhes
+        function updateActivityDetails(activityIndex) {
+            // activityIndex é 1-based (vem do data-activity), mas array é 0-based
+            const data = atividadesData[activityIndex - 1];
+            if (!data) {
+                console.warn(`Dados não encontrados para atividade ${activityIndex}`);
+                return;
+            }
+
+            const disciplinaSlug = data.disciplinaSlug || (data.disciplina ? data.disciplina.toLowerCase()
+                .replace(/á/g, 'a').replace(/é/g, 'e').replace(/í/g, 'i')
+                .replace(/ó/g, 'o').replace(/ú/g, 'u').replace(/\s+/g, '-') : 'default');
+
+            /* Item 6 Fase 1: lista canónica de chips a aplicar quando o utilizador
+               troca de atividade ativa. Usa `data.disciplinas` (array vindo do
+               backend); se ausente, embrulha `data.disciplina` numa lista de 1. */
+            const disciplinasParaChips = (Array.isArray(data.disciplinas) && data.disciplinas.length)
+                ? data.disciplinas
+                : (data.disciplina ? [{ id: 0, nome: data.disciplina, slug: disciplinaSlug }] : []);
+
+            // Atualizar título (fallback: "Atividade" ou "Atividade N")
+            const titleElement = document.getElementById('regras-detail-title');
+            if (titleElement) titleElement.textContent = data.titulo || ('Atividade ' + activityIndex) || 'Atividade';
+            
+            // Atualizar meta items (ano, tema, professor)
+            const metaContainer = document.getElementById('regras-detail-meta');
+            if (metaContainer) {
+                const metaWrapper = metaContainer.querySelector('.regras-activity-meta') || document.createElement('div');
+                if (!metaContainer.querySelector('.regras-activity-meta')) {
+                    metaWrapper.className = 'regras-activity-meta';
+                    metaContainer.insertBefore(metaWrapper, metaContainer.querySelector('.regras-activity-tag'));
+                }
+                
+                metaWrapper.innerHTML = '';
+                
+                if (data.ano) {
+                    metaWrapper.innerHTML += `
+                        <span class="regras-activity-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <path d="M14.6666 6.00016L7.99992 3.3335L1.33325 6.00016L7.99992 8.66683L14.6666 6.00016ZM14.6666 6.00016V10.0002M3.99992 7.06681V10.6668C3.99992 11.1972 4.42135 11.706 5.17149 12.081C5.92164 12.4561 6.93905 12.6668 7.99992 12.6668C9.06078 12.6668 10.0782 12.4561 10.8283 12.081C11.5785 11.706 11.9999 11.1972 11.9999 10.6668V7.06681" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            ${data.ano}
+                        </span>
+                    `;
+                }
+                if (data.tema) {
+                    metaWrapper.innerHTML += `
+                        <span class="regras-activity-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            ${data.tema}
+                        </span>
+                    `;
+                }
+                if (data.professor) {
+                    metaWrapper.innerHTML += `
+                        <span class="regras-activity-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="11" viewBox="0 0 15 11" fill="none">
+                                <path d="M3.75 1.375C3.75 0.616602 4.42266 0 5.25 0H13.5C14.3273 0 15 0.616602 15 1.375V7.5625C15 8.3209 14.3273 8.9375 13.5 8.9375H7.89375C7.61719 8.38965 7.19297 7.91699 6.66562 7.5625H9V6.875C9 6.49473 9.33516 6.1875 9.75 6.1875H11.25C11.6648 6.1875 12 6.49473 12 6.875V7.5625H13.5V1.375H5.25V2.42988C4.80937 2.1957 4.29609 2.0625 3.75 2.0625V1.375ZM3.75 2.75C4.04547 2.75 4.33806 2.80335 4.61104 2.907C4.88402 3.01065 5.13206 3.16257 5.34099 3.35409C5.54992 3.54561 5.71566 3.77298 5.82873 4.02322C5.9418 4.27345 6 4.54165 6 4.8125C6 5.08335 5.9418 5.35155 5.82873 5.60178C5.71566 5.85202 5.54992 6.07939 5.34099 6.27091C5.13206 6.46243 4.88402 6.61435 4.61104 6.718C4.33806 6.82165 4.04547 6.875 3.75 6.875C3.45453 6.875 3.16194 6.82165 2.88896 6.718C2.61598 6.61435 2.36794 6.46243 2.15901 6.27091C1.95008 6.07939 1.78434 5.85202 1.67127 5.60178C1.5582 5.35155 1.5 5.08335 1.5 4.8125C1.5 4.54165 1.5582 4.27345 1.67127 4.02322C1.78434 3.77298 1.95008 3.54561 2.15901 3.35409C2.36794 3.16257 2.61598 3.01065 2.88896 2.907C3.16194 2.80335 3.45453 2.75 3.75 2.75ZM3.12422 7.5625H4.37344C6.10078 7.5625 7.5 8.84512 7.5 10.4264C7.5 10.7422 7.22109 11 6.87422 11H0.625781C0.278906 11 0 10.7443 0 10.4264C0 8.84512 1.39922 7.5625 3.12422 7.5625Z" fill="#6B7280"/>
+                            </svg>
+                            ${data.professor}
+                        </span>
+                    `;  
+                }
+                
+                /* Item 6 Fase 1: substituir TODOS os chips de disciplina por novos
+                   (um por disciplina). Usa `MpDisciplinasChips.renderHtml` (assets/js/disciplinas-chips.js).
+                   O primeiro recebe `id="regras-detail-tag"` para preservar selectores. */
+                Array.from(metaContainer.querySelectorAll('.regras-activity-tag')).forEach(function (el) {
+                    el.parentNode && el.parentNode.removeChild(el);
+                });
+                if (disciplinasParaChips.length && window.MpDisciplinasChips) {
+                    var html = window.MpDisciplinasChips.renderHtml(disciplinasParaChips);
+                    if (html) {
+                        var tmp = document.createElement('div');
+                        tmp.innerHTML = html;
+                        var first = true;
+                        Array.from(tmp.children).forEach(function (chip) {
+                            if (first) { chip.id = 'regras-detail-tag'; first = false; }
+                            metaContainer.appendChild(chip);
+                        });
+                    }
+                }
+            }
+            
+            // Atualizar descrição (fallback: "Sem descrição")
+            const descElement = document.getElementById('regras-detail-description');
+            if (descElement) {
+                if (data.descricao) {
+                    descElement.innerHTML = '';
+                    descElement.appendChild(document.createTextNode(data.descricao));
+                } else {
+                    descElement.innerHTML = '<span class="text-muted">Sem descrição</span>';
+                }
+            }
+
+            // Banner: imagem do banco ou placeholder; escuro — bloco textual (dash-a11y + mp-content-placeholders)
+            const PLACEHOLDER_BANNER = '/assets/img/atividade_detalhe/imagem_conteudo/default.png';
+            const bannerInner = document.getElementById('regras-detail-banner-inner');
+            if (bannerInner) {
+                const url = (data.imagem_url && data.imagem_url.trim()) ? (data.imagem_url.indexOf('/') === 0 ? data.imagem_url : '/' + data.imagem_url.replace(/^\//, '')) : PLACEHOLDER_BANNER;
+                const corM = data.disciplina_cor || data.cor || '';
+                const corC = data.disciplina_cor_background || data.cor_clara || '';
+                if (window.mpMediaPlaceholder && typeof window.mpMediaPlaceholder.syncRegrasDetailBanner === 'function') {
+                    window.mpMediaPlaceholder.syncRegrasDetailBanner(bannerInner, url, corM || undefined, corC || undefined);
+                } else {
+                    bannerInner.style.backgroundImage = 'url(' + url + ')';
+                    bannerInner.className = 'regras-detail-banner-bus';
+                }
+                bannerInner.style.backgroundSize = 'cover';
+                bannerInner.style.backgroundPosition = 'center';
+            }
+
+            const mainLayout = document.querySelector('.regras-main-layout');
+            if (mainLayout) mainLayout.style.setProperty('--lista-btn-color', data.disciplina_cor || '');
+
+            // Atualizar seção "O que vais aprender" (ocultar se vazia)
+            const learningSection = document.getElementById('regras-learning-section');
+            const learningList = document.getElementById('regras-learning-list');
+            if (learningList && learningSection) {
+                learningList.innerHTML = '';
+                const oQueVaisAprender = data.o_que_vais_aprender || data.oQueVaisAprender || [];
+                if (Array.isArray(oQueVaisAprender) && oQueVaisAprender.length > 0) {
+                    learningSection.style.display = 'block';
+                    oQueVaisAprender.forEach(item => {
+                        const li = document.createElement('li');
+                        li.className = 'regras-learning-item';
+                        li.innerHTML = `
+                            <div class="regras-learning-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="10" viewBox="0 0 14 10" fill="none">
+                                    <path d="M13.7063 0.292969C14.0969 0.683594 14.0969 1.31797 13.7063 1.70859L5.70627 9.70859C5.31565 10.0992 4.68127 10.0992 4.29065 9.70859L0.290649 5.70859C-0.0999756 5.31797 -0.0999756 4.68359 0.290649 4.29297C0.681274 3.90234 1.31565 3.90234 1.70627 4.29297L5.00002 7.58359L12.2938 0.292969C12.6844 -0.0976562 13.3188 -0.0976562 13.7094 0.292969H13.7063Z" fill="#22C55E"/>
+                                </svg>
+                            </div>
+                            <p class="regras-learning-text">${item}</p>
+                        `;
+                        learningList.appendChild(li);
+                    });
+                } else {
+                    learningSection.style.display = 'none';
+                }
+            }
+
+            // Pontuação: só mostrar quando status completo E há nota
+            const scoreSection = document.getElementById('regras-score-section');
+            const scoreValueEl = document.getElementById('regras-score-value');
+            if (scoreSection && scoreValueEl) {
+                if (data.status === 'completo' && data.ultima_nota != null) {
+                    scoreSection.style.display = 'block';
+                    const notaRaw = parseFloat(data.ultima_nota) || 0;
+                    const nota100 = notaRaw <= 10 ? Math.round(notaRaw * 10 * 10) / 10 : Math.round(notaRaw * 10) / 10;
+                    scoreValueEl.textContent = nota100 + '/100';
+                } else if (data.status === 'completo') {
+                    scoreSection.style.display = 'block';
+                    scoreValueEl.textContent = 'Sem pontuação registada';
+                } else {
+                    scoreSection.style.display = 'none';
+                }
+            }
+            
+            // Atualizar botão "Na minha lista" no card de detalhes
+            const listButton = document.getElementById('regras-list-btn');
+            if (listButton) {
+                // Usar o valor do JSON diretamente (data.naMinhaLista)
+                const isInList = data.naMinhaLista === true;
+                if (data.status === 'bloqueado') {
+                    listButton.style.display = 'none';
+                } else {
+                    listButton.style.display = 'inline-flex';
+                    if (isInList) {
+                        listButton.classList.add('ativo');
+                    } else {
+                        listButton.classList.remove('ativo');
+                    }
+                }
+            }
+            
+            // Atualizar botão de ação
+            const actionButton = document.getElementById('regras-action-button');
+            if (actionButton) {
+                actionButton.innerHTML = '';
+                actionButton.onclick = null;
+                
+                if (data.status === 'completo') {
+                    actionButton.className = 'regras-action-button';
+                    actionButton.style.opacity = '1';
+                    actionButton.style.cursor = 'default';
+                    actionButton.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M16.6667 5L7.50008 14.1667L3.33341 10" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Atividade Concluída</span>
+                    `;
+                } else if (data.status === 'next' || !data.status || data.status === 'incompleto') {
+                    actionButton.className = 'regras-action-button regras-view-button';
+                    actionButton.style.opacity = '1';
+                    actionButton.style.cursor = 'pointer';
+                    actionButton.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="14" viewBox="0 0 12 14" fill="none">
+                            <path d="M2.28125 0.220552C1.81875 -0.0638228 1.2375 -0.0731978 0.765625 0.192427C0.29375 0.458052 0 0.958052 0 1.5018V12.5018C0 13.0456 0.29375 13.5456 0.765625 13.8112C1.2375 14.0768 1.81875 14.0643 2.28125 13.7831L11.2812 8.28305C11.7281 8.01118 12 7.5268 12 7.0018C12 6.4768 11.7281 5.99555 11.2812 5.72055L2.28125 0.220552Z" fill="black"/>
+                        </svg>
+                        <span>Ver Atividade</span>
+                    `;
+                    actionButton.onclick = function() {
+                        window.location.href = `/dash/atividades/detalhes/${data.disciplinaId}/${data.id}`;
+                    };
+                } else if (data.status === 'bloqueado') {
+                    actionButton.className = 'regras-action-button regras-locked-button';
+                    actionButton.style.opacity = '0.6';
+                    actionButton.style.cursor = 'not-allowed';
+                    actionButton.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M6.66675 9.16667V5.83333C6.66675 4.94928 7.01794 4.10143 7.64306 3.47631C8.26818 2.85119 9.11603 2.5 10.0001 2.5C10.8841 2.5 11.732 2.85119 12.3571 3.47631C12.9822 4.10143 13.3334 4.94928 13.3334 5.83333V9.16667M4.16675 10.8333C4.16675 10.3913 4.34234 9.96738 4.6549 9.65482C4.96746 9.34226 5.39139 9.16667 5.83341 9.16667H14.1667C14.6088 9.16667 15.0327 9.34226 15.3453 9.65482C15.6578 9.96738 15.8334 10.3913 15.8334 10.8333V15.8333C15.8334 16.2754 15.6578 16.6993 15.3453 17.0118C15.0327 17.3244 14.6088 17.5 14.1667 17.5H5.83341C5.39139 17.5 4.96746 17.3244 4.6549 17.0118C4.34234 16.6993 4.16675 16.2754 4.16675 15.8333V10.8333Z" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Atividade Bloqueada</span>
+                    `;
+                }
+            }
+        }
+
+        // Token para chamadas à API (mesmo que em atividades/detalhes)
+        function getAuthHeaders() {
+            const token = localStorage.getItem('mini_passageiros_api_key') || localStorage.getItem('token');
+            const h = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+            if (token) h['Authorization'] = 'Bearer ' + token;
+            return h;
+        }
+
+        // Atividade: adicionar/remover dos favoritos via API
+        async function updateAtividadeNaMinhaLista(disciplinaId, atividadeId, naMinhaLista) {
+            try {
+                if (naMinhaLista) {
+                    const response = await fetch('/api/v1/favoritos/atividades', {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify({ atividade_id: atividadeId, disciplina_id: disciplinaId })
+                    });
+                    const result = await response.json();
+                    if (response.status === 409) return { success: false, message: 'Já está nos favoritos' };
+                    return result.success ? result : { success: false, message: (result.error && result.error.message) || 'Erro' };
+                } else {
+                    const response = await fetch('/api/v1/favoritos/atividades/' + disciplinaId + '/' + atividadeId, {
+                        method: 'DELETE',
+                        headers: getAuthHeaders()
+                    });
+                    const result = await response.json();
+                    if (response.status === 404) return { success: false, message: 'Não estava nos favoritos' };
+                    return result.success ? result : { success: false, message: (result.error && result.error.message) || 'Erro' };
+                }
+            } catch (error) {
+                console.error('Erro ao atualizar atividade na lista:', error);
+                return { success: false, message: error.message };
+            }
+        }
+
+        // Curso: adicionar/remover dos favoritos via API
+        async function updateCursoNaMinhaLista(cursoId, naMinhaLista) {
+            try {
+                if (naMinhaLista) {
+                    const response = await fetch('/api/v1/favoritos/cursos', {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify({ curso_id: cursoId })
+                    });
+                    const result = await response.json();
+                    if (response.status === 409) return { success: true };
+                    return result.success ? result : { success: false, message: (result.error && result.error.message) || 'Erro' };
+                } else {
+                    const response = await fetch('/api/v1/favoritos/cursos/' + cursoId, {
+                        method: 'DELETE',
+                        headers: getAuthHeaders()
+                    });
+                    const result = await response.json();
+                    return result.success ? result : { success: false, message: (result.error && result.error.message) || 'Erro' };
+                }
+            } catch (error) {
+                console.error('Erro ao atualizar curso na lista:', error);
+                return { success: false, message: error.message };
+            }
+        }
+
+        // Função para toggle "Na minha lista" do card de detalhes
+        function toggleInList(activityId) {
+            const index = activitiesState.inList.indexOf(activityId);
+            if (index > -1) {
+                activitiesState.inList.splice(index, 1);
+            } else {
+                activitiesState.inList.push(activityId);
+            }
+        }
+
+        // Função para toggle "Na minha lista" do header
+        function toggleInListHeader(activityId) {
+            const index = activitiesState.inListHeader.indexOf(activityId);
+            if (index > -1) {
+                activitiesState.inListHeader.splice(index, 1);
+            } else {
+                activitiesState.inListHeader.push(activityId);
+            }
+        }
+
+        // Função para animar o toggle do botão "Na minha lista" - simplificada (CSS cuida da animação)
+        function animateListButtonToggle(button, isAdding) {
+            if (!button) return;
+            
+            // Toggle da classe ativo (o CSS cuida da animação)
+            if (isAdding) {
+                button.classList.add('ativo');
+            } else {
+                button.classList.remove('ativo');
+            }
+        }
+
+        // Inicialização quando o DOM estiver pronto
+        document.addEventListener('DOMContentLoaded', function() {
+            // Atualizar progresso inicial
+            updateProgress();
+            
+            // Truncar descrições das atividades na lista
+            document.querySelectorAll('.regras-activity-description').forEach(desc => {
+                truncateText(desc, 120); // 120 caracteres máximo
+            });
+            
+            // Ativar item da lista ao clicar
+            document.querySelectorAll('.regras-activity-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const activityIndex = parseInt(this.getAttribute('data-activity'));
+                    const data = atividadesData[activityIndex - 1];
+                    
+                    // Se a atividade estiver bloqueada, não fazer nada ou mostrar mensagem
+                    if (data && data.status === 'bloqueado') {
+                        return; // Não permite clicar em atividades bloqueadas
+                    }
+                    
+                    // Remover active de todos
+                    document.querySelectorAll('.regras-activity-item').forEach(i => i.classList.remove('active'));
+                    // Adicionar active ao clicado
+                    this.classList.add('active');
+                    
+                    // Atualizar detalhes
+                    updateActivityDetails(activityIndex);
+                });
+            });
+
+            // Event listener para o botão "Na minha lista" no card de detalhes (atualiza atividade)
+            const listButton = document.getElementById('regras-list-btn');
+            if (listButton) {
+                listButton.addEventListener('click', async function(e) {
+                    e.stopPropagation();
+                    const activeItem = document.querySelector('.regras-activity-item.active');
+                    if (activeItem) {
+                        const activityIndex = parseInt(activeItem.getAttribute('data-activity'));
+                        const data = atividadesData[activityIndex - 1];
+                        if (data && data.status !== 'bloqueado') {
+                            // Usar o valor real do JSON para determinar o estado atual
+                            const isCurrentlyInList = this.classList.contains('ativo');
+                            const isAdding = !isCurrentlyInList;
+                            
+                            // Atualizar estado local
+                            toggleInList(activityIndex);
+                            
+                            // Atualizar botão (o CSS cuida da animação)
+                            if (isAdding) {
+                                this.classList.add('ativo');
+                            } else {
+                                this.classList.remove('ativo');
+                            }
+                            
+                            // Atualizar JSON via endpoint
+                            await updateAtividadeNaMinhaLista(data.disciplinaId, data.id, isAdding);
+                            
+                            // Atualizar também no array de dados
+                            if (atividadesData[activityIndex - 1]) {
+                                atividadesData[activityIndex - 1].naMinhaLista = isAdding;
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Event listener para o botão "Na minha lista" no header (atualiza curso)
+            const headerListButton = document.getElementById('regras-header-list-btn');
+            if (headerListButton) {
+                headerListButton.addEventListener('click', async function(e) {
+                    e.stopPropagation();
+                    const cursoId = {{ cursoId|default('null') }};
+                    
+                    if (cursoId !== null) {
+                        const isCurrentlyInListHeader = this.classList.contains('ativo');
+                        const isAdding = !isCurrentlyInListHeader;
+                        
+                        // Atualizar botão (o CSS cuida da animação)
+                        if (isAdding) {
+                            this.classList.add('ativo');
+                        } else {
+                            this.classList.remove('ativo');
+                        }
+                        
+                        // Atualizar JSON via endpoint
+                        const result = await updateCursoNaMinhaLista(cursoId, isAdding);
+                        
+                        // Sinalizar mudança para outras páginas (especialmente /dash/atividades)
+                        if (result.success) {
+                            // Obter dados do curso do template (Twig)
+                            const cursoNome = {{ curso.nome|default('null')|json_encode|raw }};
+                            const cursoTema = {{ curso.tema|default('null')|json_encode|raw }};
+                            const cursoAno = {{ curso.ano|default('null')|json_encode|raw }};
+                            // Obter nome da disciplina - usar das atividades completas (que têm o nome correto)
+                            {% if atividades and atividades|length > 0 and atividades[0].disciplina %}
+                            const primeiraDisciplina = {{ atividades[0].disciplina|json_encode|raw }};
+                            {% elseif curso and curso.atividades and curso.atividades|length > 0 %}
+                            const primeiraDisciplina = {{ curso.atividades[0].disciplina|json_encode|raw }};
+                            {% else %}
+                            const primeiraDisciplina = null;
+                            {% endif %}
+                            
+                            // Salvar no localStorage para comunicação entre páginas
+                            localStorage.setItem('cursoFavoritoAtualizado', JSON.stringify({
+                                cursoId: cursoId,
+                                naMinhaLista: isAdding,
+                                titulo: cursoNome,
+                                descricao: cursoTema,
+                                ano: cursoAno,
+                                disciplina: primeiraDisciplina,
+                                timestamp: Date.now()
+                            }));
+                            
+                            // Disparar evento customizado para páginas na mesma janela
+                            window.dispatchEvent(new CustomEvent('cursoFavoritoAtualizado', {
+                                detail: {
+                                    cursoId: cursoId,
+                                    naMinhaLista: isAdding,
+                                    titulo: cursoNome,
+                                    descricao: cursoTema,
+                                    ano: cursoAno,
+                                    disciplina: primeiraDisciplina
+                                }
+                            }));
+                        }
+                    }
+                });
+            }
+            
+            // Inicializar com a primeira atividade
+            if (atividadesData.length > 0) {
+                updateActivityDetails(1);
+            }
+        });
+    </script>
+
+    {% if painel_tipo_usuario() == 'professor' %}
+    <script>
+    (function () {
+        var CURSO_PAGE_SKEL_MIN_MS = 320;
+        var CURSO_PAGE_SKEL_FADE_MS = 480;
+        var cursoSkelStart = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
+        var cursoSkelHideScheduled = false;
+
+        function mpCursoPrefersReducedMotion() {
+            try {
+                return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function ocultarCursoPageSkeletonComTransicao() {
+            var skel = document.getElementById('curso-page-skeleton');
+            if (!skel || skel.hidden) {
+                return;
+            }
+            var reduced = mpCursoPrefersReducedMotion();
+            function finalizar() {
+                skel.hidden = true;
+                skel.setAttribute('aria-hidden', 'true');
+                skel.removeAttribute('aria-busy');
+                skel.classList.remove('curso-page-skel--exiting');
+            }
+            if (reduced) {
+                finalizar();
+                return;
+            }
+            var done = false;
+            function once() {
+                if (done) return;
+                done = true;
+                finalizar();
+            }
+            requestAnimationFrame(function () {
+                skel.classList.add('curso-page-skel--exiting');
+            });
+            skel.addEventListener('transitionend', function onEnd(ev) {
+                if (ev.target !== skel || ev.propertyName !== 'opacity') {
+                    return;
+                }
+                skel.removeEventListener('transitionend', onEnd);
+                once();
+            });
+            window.setTimeout(once, CURSO_PAGE_SKEL_FADE_MS);
+        }
+
+        function agendarOcultacaoCursoPageSkeleton() {
+            if (cursoSkelHideScheduled) {
+                return;
+            }
+            cursoSkelHideScheduled = true;
+            var wait = Math.max(
+                0,
+                CURSO_PAGE_SKEL_MIN_MS - ((typeof performance !== 'undefined' && performance.now) ? (performance.now() - cursoSkelStart) : 0)
+            );
+            window.setTimeout(ocultarCursoPageSkeletonComTransicao, wait);
+        }
+
+        function initCursoPageSkeletonIfNeeded() {
+            if (!document.getElementById('curso-page-skeleton')) {
+                return;
+            }
+            function run() {
+                agendarOcultacaoCursoPageSkeleton();
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', run);
+            } else {
+                run();
+            }
+        }
+
+        var cursoData = {{ curso|json_encode|raw }};
+
+        function token() {
+            var body = document.body;
+            if (body && body.dataset && body.dataset.sessionApiToken) {
+                var s = String(body.dataset.sessionApiToken).trim();
+                if (s) return s;
+            }
+            return localStorage.getItem('mini_passageiros_api_key')
+                || sessionStorage.getItem('mini_passageiros_api_key')
+                || localStorage.getItem('token')
+                || sessionStorage.getItem('token')
+                || '';
+        }
+
+        function esc(s) {
+            var d = document.createElement('div');
+            d.textContent = s == null ? '' : String(s);
+            return d.innerHTML;
+        }
+
+        // Normaliza variações conhecidas para o formato canónico "Nº ano"
+        // (sem ponto). Aceita: "5", "5a", "5o", "5º", "5°", "5º ano",
+        // "5.º ano", etc. Devolve a string original quando não casa.
+        function normalizeAnoLabel(s) {
+            s = String(s || '').trim();
+            if (!s) return '';
+            var m = s.match(/^(\d{1,2})\s*\.?\s*[aoº°]?\s*(?:ano)?$/i);
+            if (m && m[1]) return m[1] + 'º ano';
+            return s;
+        }
+
+        function anoToCicloValue(anoLabel) {
+            return '';
+        }
+
+        function cicloSelectValueFromCursoAno(ano, anoLetivoId) {
+            var id = anoLetivoId != null ? parseInt(String(anoLetivoId), 10) : 0;
+            if (id > 0) return String(id);
+            var s = String(ano || '').trim();
+            if (!s) return '';
+            var found = (percursoAnosProf || []).find(function (a) {
+                return mbNormAno(a.nome) === mbNormAno(s);
+            });
+            if (found && found.id) return String(found.id);
+            return '';
+        }
+
+        function mbNormAno(s) {
+            return normalizeAnoLabel(s).toLowerCase();
+        }
+
+        function labelCursoAnoParaExibicao(ano) {
+            var s = String(ano || '').trim();
+            if (!s || s === '—') return '—';
+            return normalizeAnoLabel(s);
+        }
+
+        function cicloCodeParaPayloadAno(anoEl) {
+            if (!anoEl) return { ano_letivo_id: null, ano: '' };
+            var id = parseInt(String(anoEl.value || '').trim(), 10);
+            if (!id || isNaN(id)) return { ano_letivo_id: null, ano: '' };
+            var nome = '';
+            (percursoAnosProf || []).forEach(function (a) {
+                if (parseInt(String(a.id), 10) === id) nome = String(a.nome || '').trim();
+            });
+            return { ano_letivo_id: id, ano: nome };
+        }
+
+        var percursoAnosProf = [];
+
+        // Temas base (fallback).
+        var DEFAULT_TEMAS = ['Transporte Público', 'Sustentabilidade', 'Cidadania', 'Futuro e Inovação'];
+
+        /** Sem capa personalizada: URL vazia ou logo por defeito gravado historicamente pela API. */
+        function imagemCapaConsideradaAusente(url) {
+            var u = String(url || '').trim();
+            if (!u || u === 'null' || u === 'undefined') return true;
+            var base = u.split('?')[0].toLowerCase();
+            return base === '/assets/img/logo.svg' || base.endsWith('/assets/img/logo.svg');
+        }
+
+        function buildDiscMap(list) {
+            var m = {};
+            (list || []).forEach(function (d) {
+                var id = d.id != null ? parseInt(String(d.id), 10) : 0;
+                if (id) {
+                    m[id] = { nome: d.nome || '', cor: d.cor || d.cor_nome_materia || '#64748b' };
+                }
+            });
+            return m;
+        }
+
+        // ------------------------------------------------------------------
+        // Modal (mesma estrutura do "Criar percurso", mas em modo edição)
+        // ------------------------------------------------------------------
+        var percursoMode = 'edit';
+        var percursoExistingImageUrl = '';
+        var cursoIdPage = parseInt(String({{ cursoId|default(0) }}), 10) || 0;
+
+        var percursoModalEl = document.getElementById('modalCriarPercursoAprendizagem');
+        var percursoStep1 = document.getElementById('percurso-step-1');
+        var percursoStep2 = document.getElementById('percurso-step-2');
+        var percursoStep1Btn = document.getElementById('percurso-step-1-btn');
+        var percursoStep2Btn = document.getElementById('percurso-step-2-btn');
+        var percursoBtnProximo = document.getElementById('percurso-btn-proximo');
+        var percursoBtnVoltar = document.getElementById('percurso-btn-voltar');
+        var percursoBtnPublicar = document.getElementById('percurso-btn-publicar');
+        var PERCURSO_NOME_MAX_LEN = 48;
+        var percursoNomeEl = document.getElementById('percurso-nome');
+        var percursoNomeErro = document.getElementById('percurso-nome-erro');
+        var percursoImagemErro = document.getElementById('percurso-imagem-erro');
+        var percursoDiscErro = document.getElementById('percurso-disciplina-erro');
+        var percursoAnoSel = document.getElementById('percurso-ano');
+        var percursoAnoErro = document.getElementById('percurso-ano-erro');
+        var percursoTemaErro = document.getElementById('percurso-tema-erro');
+        var percursoDiscSel = document.getElementById('percurso-disciplina');
+        var percursoTemaSel = document.getElementById('percurso-tema');
+        var percursoDrop = document.getElementById('percurso-drop');
+        var percursoImgInput = document.getElementById('percurso-imagem');
+        var percursoImgPreview = document.getElementById('percurso-imagem-preview');
+        var percursoBusca = document.getElementById('percurso-busca');
+        var percursoList = document.getElementById('percurso-list');
+        var percursoCountEl = document.getElementById('percurso-count');
+        var percursoFeedback = document.getElementById('percurso-feedback');
+        var percursoBtnExcluir = document.getElementById('percurso-btn-excluir');
+        var modalExcluirPercursoEl = document.getElementById('modalConfirmarExcluirPercurso');
+        var cursoExcluirDescEl = document.getElementById('curso-excluir-percurso-desc');
+        var cursoExcluirConfirmarEl = document.getElementById('curso-excluir-percurso-confirmar');
+        var cursoExcluirCancelarEl = document.getElementById('curso-excluir-percurso-cancelar');
+        var percursoModalInst = null;
+        var excluirPercursoModalInst = null;
+
+        var discMap = {};
+        var percursoAtividades = [];
+        var percursoSelecionadas = new Set();
+        var percursoFiltros = { disciplina: '', ano: '', tema: '', professor: '' };
+        var percursoDraftSnapshotEdit = null;
+        var percursoModalDataReadyEdit = false;
+        var suppressCursoPercursoAutoDraft = false;
+
+        // Estado do modal de pré-visualização de atividade (olho).
+        // (Cache, abort, instance e ids vivem dentro do componente
+        // window.MpAtividadePreview — assets/js/atividade-preview.js)
+
+        function syncPercursoDropCapaPreviewUi() {
+            if (!percursoDrop) return;
+            var has = !!(percursoImgPreview && !percursoImgPreview.classList.contains('d-none')
+                && String(percursoImgPreview.innerHTML || '').trim() !== '');
+            percursoDrop.classList.toggle('prof-modal-percurso-drop--has-preview', has);
+        }
+
+        function serializePercursoDraftStateEdit() {
+            var ids = Array.from(percursoSelecionadas).filter(function (n) { return n > 0; }).sort(function (a, b) { return a - b; });
+            return {
+                nome: percursoNomeEl ? String(percursoNomeEl.value || '').trim() : '',
+                ano: percursoAnoSel ? String(percursoAnoSel.value || '').trim() : '',
+                disc: percursoDiscSel ? String(percursoDiscSel.value || '').trim() : '',
+                tema: percursoTemaSel ? String(percursoTemaSel.value || '').trim() : '',
+                acts: ids.join(','),
+                imgUrl: String(percursoExistingImageUrl || '').trim(),
+                hasNewImage: !!(percursoImgInput && percursoImgInput.files && percursoImgInput.files[0]),
+                step: (percursoStep2 && percursoStep2.classList.contains('is-active')) ? 2 : 1,
+                busca: percursoBusca ? String(percursoBusca.value || '').trim() : ''
+            };
+        }
+
+        function setStep(n) {
+            var is2 = n === 2;
+            if (percursoStep1) percursoStep1.classList.toggle('is-active', !is2);
+            if (percursoStep2) percursoStep2.classList.toggle('is-active', is2);
+            var contentEl = percursoModalEl ? percursoModalEl.querySelector('.prof-modal-percurso__content') : null;
+            if (contentEl) contentEl.classList.toggle('prof-modal-percurso__content--step-2', is2);
+            var barFill = document.getElementById('percurso-steps-bar-fill');
+            if (barFill) barFill.style.width = is2 ? '100%' : '48%';
+            if (percursoStep1Btn) {
+                percursoStep1Btn.classList.toggle('is-active', !is2);
+                percursoStep1Btn.setAttribute('aria-selected', String(!is2));
+            }
+            if (percursoStep2Btn) {
+                percursoStep2Btn.classList.toggle('is-active', is2);
+                percursoStep2Btn.setAttribute('aria-selected', String(is2));
+            }
+            if (percursoBtnProximo) percursoBtnProximo.classList.toggle('d-none', is2);
+            if (percursoBtnVoltar) percursoBtnVoltar.classList.toggle('d-none', !is2);
+            if (percursoBtnPublicar) percursoBtnPublicar.classList.toggle('d-none', !is2);
+            /* Eliminar só no passo 1 — no passo 2 o rodapé fica Voltar | Publicar, simétrico. */
+            if (percursoBtnExcluir) percursoBtnExcluir.classList.toggle('d-none', is2);
+        }
+
+        function showFeedback(msg, kind) {
+            if (!percursoFeedback) return;
+            percursoFeedback.classList.remove('d-none', 'alert-success', 'alert-danger', 'alert-warning');
+            percursoFeedback.classList.add(kind === 'ok' ? 'alert-success' : (kind === 'warn' ? 'alert-warning' : 'alert-danger'));
+            percursoFeedback.textContent = msg;
+            try {
+                percursoFeedback.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            } catch (e) { /* ignorar */ }
+        }
+        function clearFeedback() {
+            if (!percursoFeedback) return;
+            percursoFeedback.classList.add('d-none');
+            percursoFeedback.textContent = '';
+        }
+
+        function validateStep1() {
+            var nome = percursoNomeEl ? String(percursoNomeEl.value || '').trim() : '';
+            var ok = true;
+
+            if (percursoNomeErro) percursoNomeErro.classList.add('d-none');
+            if (percursoImagemErro) percursoImagemErro.classList.add('d-none');
+            if (percursoDiscErro) percursoDiscErro.classList.add('d-none');
+            if (percursoAnoErro) percursoAnoErro.classList.add('d-none');
+            if (percursoTemaErro) percursoTemaErro.classList.add('d-none');
+
+            if (nome.length < 3) {
+                ok = false;
+                if (percursoNomeErro) {
+                    percursoNomeErro.textContent = 'Digite um nome com pelo menos 3 caracteres.';
+                    percursoNomeErro.classList.remove('d-none');
+                }
+            } else if (nome.length > PERCURSO_NOME_MAX_LEN) {
+                ok = false;
+                if (percursoNomeErro) {
+                    percursoNomeErro.textContent = 'O nome pode ter no máximo ' + PERCURSO_NOME_MAX_LEN + ' caracteres.';
+                    percursoNomeErro.classList.remove('d-none');
+                }
+            }
+
+            var hasNewImg = !!(percursoImgInput && percursoImgInput.files && percursoImgInput.files[0]);
+            var existingCapa = String(percursoExistingImageUrl || '').trim();
+            if (existingCapa === 'null' || existingCapa === 'undefined') existingCapa = '';
+            var hasImg = hasNewImg || existingCapa !== '';
+            if (!hasImg) {
+                ok = false;
+                if (percursoImagemErro) {
+                    percursoImagemErro.textContent = 'Selecione uma imagem de capa.';
+                    percursoImagemErro.classList.remove('d-none');
+                }
+            }
+
+            var disc = percursoDiscSel ? String(percursoDiscSel.value || '').trim() : '';
+            if (!disc) {
+                ok = false;
+                if (percursoDiscErro) {
+                    percursoDiscErro.textContent = 'Selecione uma disciplina.';
+                    percursoDiscErro.classList.remove('d-none');
+                }
+            }
+
+            var anoSel = percursoAnoSel ? String(percursoAnoSel.value || '').trim() : '';
+            if (!anoSel) {
+                ok = false;
+                if (percursoAnoErro) {
+                    percursoAnoErro.textContent = 'Selecione o ano.';
+                    percursoAnoErro.classList.remove('d-none');
+                }
+            }
+
+            var tema = percursoTemaSel ? String(percursoTemaSel.value || '').trim() : '';
+            if (!tema) {
+                ok = false;
+                if (percursoTemaErro) {
+                    percursoTemaErro.textContent = 'Selecione um tema.';
+                    percursoTemaErro.classList.remove('d-none');
+                }
+            }
+
+            return ok;
+        }
+
+        /** Igual a validateStep1, sem alterar mensagens visíveis — para decidir publicação automática. */
+        function validateStep1Quiet() {
+            var nome = percursoNomeEl ? String(percursoNomeEl.value || '').trim() : '';
+            if (nome.length < 3 || nome.length > PERCURSO_NOME_MAX_LEN) return false;
+            var hasNewImg = !!(percursoImgInput && percursoImgInput.files && percursoImgInput.files[0]);
+            var existingCapaQ = String(percursoExistingImageUrl || '').trim();
+            if (existingCapaQ === 'null' || existingCapaQ === 'undefined') existingCapaQ = '';
+            var hasImg = hasNewImg || existingCapaQ !== '';
+            if (!hasImg) return false;
+            var disc = percursoDiscSel ? String(percursoDiscSel.value || '').trim() : '';
+            if (!disc) return false;
+            var anoSel = percursoAnoSel ? String(percursoAnoSel.value || '').trim() : '';
+            if (!anoSel) return false;
+            var tema = percursoTemaSel ? String(percursoTemaSel.value || '').trim() : '';
+            if (!tema) return false;
+            return true;
+        }
+
+        /** Se o pedido é rascunho mas os dados cumprem publicação (como o botão Salvar no passo 2), promove a publicado. */
+        function devePublicarAutomaticamenteEdicao() {
+            return validateStep1Quiet() && percursoSelecionadas.size > 0;
+        }
+
+        function atividadeLabel(a) {
+            var titulo = String(a.titulo || a.nome || 'Sem título').trim() || 'Sem título';
+            var ano = normalizeAnoLabel(a.ano_letivo_nome || a.ano || a.ano_nome || '');
+            var tema = String(a.tema || a.atividade_tema || a.tema_nome || '').trim();
+            var prof = String(a.professor_nome || a.professor || '').trim();
+            var parts = [];
+            if (ano) parts.push(ano);
+            if (tema) parts.push(tema);
+            if (prof) parts.push(mpRotuloProfessorPainel(prof));
+            return { titulo: titulo, sub: parts.join(' • ') };
+        }
+
+        function renderList() {
+            if (!percursoList) return;
+            var q = percursoBusca ? String(percursoBusca.value || '').toLowerCase().trim() : '';
+            var out = [];
+            var shown = 0;
+
+            (percursoAtividades || []).forEach(function (a) {
+                var did = a.disciplina_id != null ? parseInt(String(a.disciplina_id), 10) : 0;
+                var disc = discMap[did] && discMap[did].nome ? String(discMap[did].nome) : '';
+                var ano = normalizeAnoLabel(a.ano_letivo_nome || a.ano || a.ano_nome || '');
+                var tema = String(a.tema || a.atividade_tema || a.tema_nome || '').trim();
+                var prof = String(a.professor_nome || a.professor || '').trim();
+                var lab = atividadeLabel(a);
+
+                var hay = (lab.titulo + ' ' + lab.sub + ' ' + disc).toLowerCase();
+                if (q && hay.indexOf(q) === -1) return;
+                if (percursoFiltros.disciplina && disc !== percursoFiltros.disciplina) return;
+                if (percursoFiltros.ano && ano !== percursoFiltros.ano) return;
+                if (percursoFiltros.tema && tema !== percursoFiltros.tema) return;
+                if (percursoFiltros.professor && prof !== percursoFiltros.professor) return;
+
+                var id = a.id != null ? parseInt(String(a.id), 10) : 0;
+                if (!id) return;
+                shown += 1;
+                var checked = percursoSelecionadas.has(id);
+                out.push(
+                    '<label class="prof-modal-percurso__item" role="listitem">' +
+                        '<input type="checkbox" class="prof-modal-percurso__check" data-atividade-id="' + esc(String(id)) + '"' + (checked ? ' checked' : '') + ' />' +
+                        '<span class="prof-modal-percurso__item-text">' +
+                            '<span class="prof-modal-percurso__item-title">' + esc(lab.titulo) + '</span>' +
+                            '<span class="prof-modal-percurso__item-sub">' + esc(lab.sub || '') + '</span>' +
+                        '</span>' +
+                        renderOlhoButtonHtml(id, did, lab.titulo) +
+                    '</label>'
+                );
+            });
+
+            if (shown === 0) {
+                out.push('<div class="prof-modal-percurso__empty" role="status">Nenhuma atividade encontrada com estes critérios.</div>');
+            }
+            percursoList.innerHTML = out.join('');
+
+            percursoList.querySelectorAll('.prof-modal-percurso__check').forEach(function (el) {
+                el.addEventListener('change', function () {
+                    var id = parseInt(String(this.getAttribute('data-atividade-id') || '0'), 10);
+                    if (!id) return;
+                    if (this.checked) percursoSelecionadas.add(id);
+                    else percursoSelecionadas.delete(id);
+                    if (percursoCountEl) percursoCountEl.textContent = String(percursoSelecionadas.size);
+                });
+            });
+
+            wirePercursoOlhoButtons(percursoList);
+        }
+
+        /** HTML do botao olho — delega para o componente MpAtividadePreview. */
+        function renderOlhoButtonHtml(atividadeId, disciplinaId, titulo) {
+            if (!window.MpAtividadePreview) return '';
+            return window.MpAtividadePreview.renderEyeButton(
+                atividadeId, disciplinaId, titulo, { visibleOn: 'always' }
+            );
+        }
+
+        /** Wira o click do olho num container — delega para o componente. */
+        function wirePercursoOlhoButtons(container) {
+            if (!container || !window.MpAtividadePreview) return;
+            window.MpAtividadePreview.wireEyeButtons(container, {
+                headerSubtitle: 'Vê como esta atividade aparece antes de a adicionar ao percurso.',
+                discMap: discMap,
+                getAtividade: function (atvId) { return percursoAtividadePorIdPreview(atvId); },
+                buildHref: function (id, did) {
+                    return (id > 0 && did > 0) ? ('/dash/atividades/detalhes/' + did + '/' + id) : '';
+                },
+                footerLabel: function (id) {
+                    return percursoSelecionadas.has(id) ? 'Remover do percurso' : 'Selecionar para o percurso';
+                },
+                footerIcon: function (id) {
+                    return percursoSelecionadas.has(id) ? 'fas fa-minus' : 'fas fa-plus';
+                },
+                footerClass: function (id) {
+                    return percursoSelecionadas.has(id) ? 'is-remover' : '';
+                },
+                onSelect: function (atvId) {
+                    if (percursoSelecionadas.has(atvId)) {
+                        percursoSelecionadas.delete(atvId);
+                    } else {
+                        percursoSelecionadas.add(atvId);
+                    }
+                    if (percursoCountEl) percursoCountEl.textContent = String(percursoSelecionadas.size);
+                    renderList();
+                }
+            });
+        }
+
+        // =====================================================================
+        // Modal de pré-visualização de atividade
+        // ---------------------------------------------------------------------
+        // Toda a lógica (fetch, cache, render, abort, z-index) vive no
+        // componente reutilizável window.MpAtividadePreview.
+        // =====================================================================
+
+        function percursoAtividadePorIdPreview(id) {
+            for (var i = 0; i < (percursoAtividades || []).length; i++) {
+                var a = percursoAtividades[i];
+                var aid = a && a.id != null ? parseInt(String(a.id), 10) : 0;
+                if (aid === id) return a;
+            }
+            return null;
+        }
+
+        function ddSet(btnEl, key, value) {
+            var labelEl = btnEl ? btnEl.querySelector('.prof-modal-percurso__dd-label') : null;
+            percursoFiltros[key] = value || '';
+            if (labelEl) {
+                var def = btnEl.getAttribute('data-default-label') || labelEl.textContent;
+                labelEl.textContent = value || def;
+            }
+            if (btnEl) btnEl.classList.toggle('prof-modal-percurso__dd-btn--active', !!value);
+            renderList();
+        }
+
+        function buildDdMenu(menuEl, btnEl, key, values) {
+            if (!menuEl || !btnEl) return;
+            var labelEl = btnEl.querySelector('.prof-modal-percurso__dd-label');
+            if (labelEl && !btnEl.getAttribute('data-default-label')) {
+                btnEl.setAttribute('data-default-label', labelEl.textContent);
+            }
+            menuEl.innerHTML = '';
+            var liAll = document.createElement('li');
+            liAll.innerHTML = '<button type="button" class="dropdown-item">Todos</button>';
+            liAll.querySelector('button').addEventListener('click', function () { ddSet(btnEl, key, ''); });
+            menuEl.appendChild(liAll);
+            (values || []).forEach(function (v) {
+                var li = document.createElement('li');
+                li.innerHTML = '<button type="button" class="dropdown-item">' + esc(v) + '</button>';
+                li.querySelector('button').addEventListener('click', function () { ddSet(btnEl, key, v); });
+                menuEl.appendChild(li);
+            });
+        }
+
+        function syncAnoPickLabelFromSelect() {
+            var labelEl = document.getElementById('percurso-ano-label');
+            if (!percursoAnoSel || !labelEl) return;
+            var val = parseInt(String(percursoAnoSel.value || ''), 10);
+            if (!val || isNaN(val)) {
+                labelEl.textContent = 'Ano';
+                labelEl.classList.add('is-placeholder');
+                return;
+            }
+            var nome = '';
+            (percursoAnosProf || []).forEach(function (a) {
+                if (parseInt(String(a.id), 10) === val) {
+                    nome = normalizeAnoLabel(String(a.nome || ''));
+                }
+            });
+            if (!nome && percursoAnoSel.selectedIndex >= 0) {
+                nome = String(percursoAnoSel.options[percursoAnoSel.selectedIndex].textContent || '').trim();
+            }
+            labelEl.textContent = nome || 'Ano';
+            labelEl.classList.toggle('is-placeholder', !nome);
+        }
+
+        function fillAnoSelect(selectedId) {
+            if (!percursoAnoSel) return;
+            var selId = selectedId != null ? parseInt(String(selectedId), 10) : 0;
+            var opts = ['<option value=""></option>'];
+            var scrollEl = document.getElementById('percurso-ano-menu-scroll');
+            if (scrollEl) scrollEl.innerHTML = '';
+            (percursoAnosProf || []).forEach(function (a) {
+                var id = a.id != null ? parseInt(String(a.id), 10) : 0;
+                if (!id) return;
+                var nome = normalizeAnoLabel(String(a.nome || '').trim());
+                var sel = selId > 0 && id === selId;
+                opts.push('<option value="' + esc(String(id)) + '"' + (sel ? ' selected' : '') + '>' + esc(nome) + '</option>');
+                if (scrollEl) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'prof-modal-percurso__ano-pick-option' + (sel ? ' is-active' : '');
+                    btn.setAttribute('data-ano-id', String(id));
+                    btn.setAttribute('role', 'option');
+                    btn.textContent = nome;
+                    btn.addEventListener('click', function () {
+                        percursoAnoSel.value = String(id);
+                        scrollEl.querySelectorAll('.prof-modal-percurso__ano-pick-option').forEach(function (el) {
+                            el.classList.remove('is-active');
+                        });
+                        btn.classList.add('is-active');
+                        syncAnoPickLabelFromSelect();
+                        percursoAnoSel.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                    scrollEl.appendChild(btn);
+                }
+            });
+            percursoAnoSel.innerHTML = opts.join('');
+            if (selId > 0) percursoAnoSel.value = String(selId);
+            syncAnoPickLabelFromSelect();
+        }
+
+        function loadProfessorAnos() {
+            var t = token();
+            if (!t) {
+                percursoAnosProf = [];
+                return Promise.resolve([]);
+            }
+            return fetch(window.location.origin + '/api/v1/cursos/anos-disponiveis', {
+                headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+            }).then(function (res) {
+                if (!res.ok) return null;
+                return res.json();
+            }).then(function (body) {
+                var list = (body && body.data && Array.isArray(body.data.anos)) ? body.data.anos : [];
+                percursoAnosProf = list;
+                return list;
+            }).catch(function () {
+                percursoAnosProf = [];
+                return [];
+            });
+        }
+
+        function fillStep1Selects(selectedAnoId) {
+            fillAnoSelect(selectedAnoId);
+            if (percursoDiscSel) {
+                var opts = ['<option value="">Disciplina</option>'];
+                Object.keys(discMap || {}).forEach(function (k) {
+                    var d = discMap[k];
+                    if (d && d.nome) opts.push('<option value="' + esc(String(k)) + '">' + esc(String(d.nome)) + '</option>');
+                });
+                percursoDiscSel.innerHTML = opts.join('');
+            }
+            if (percursoTemaSel) {
+                var temas = {};
+                (percursoAtividades || []).forEach(function (a) {
+                    var t = String(a.tema || a.atividade_tema || a.tema_nome || '').trim();
+                    if (t) temas[t] = true;
+                });
+                var list = Object.keys(temas).sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+                var temaCursoSalvo = (typeof cursoData !== 'undefined' && cursoData && cursoData.tema != null)
+                    ? String(cursoData.tema).trim() : '';
+                if (temaCursoSalvo && list.indexOf(temaCursoSalvo) === -1) {
+                    list.push(temaCursoSalvo);
+                    list.sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+                }
+                if (!list.length) list = DEFAULT_TEMAS.slice();
+                var h = ['<option value="">Tema</option>'].concat(list.map(function (t) {
+                    return '<option value="' + esc(t) + '">' + esc(t) + '</option>';
+                }));
+                percursoTemaSel.innerHTML = h.join('');
+            }
+        }
+
+        function setExistingImagePreview(url) {
+            var raw = String(url || '').trim();
+            if (raw === 'null' || raw === 'undefined') raw = '';
+            /* Não esconder /assets/img/logo.svg — é o valor canónico da API; o utilizador deve ver a pré-visualização. */
+            percursoExistingImageUrl = raw;
+            if (!percursoImgPreview) return;
+            if (!percursoExistingImageUrl) {
+                percursoImgPreview.classList.add('d-none');
+                percursoImgPreview.innerHTML = '';
+                syncPercursoDropCapaPreviewUi();
+                return;
+            }
+            var src = percursoExistingImageUrl.indexOf('http') === 0
+                ? percursoExistingImageUrl
+                : (window.location.origin + (percursoExistingImageUrl.indexOf('/') === 0 ? '' : '/') + percursoExistingImageUrl);
+            percursoImgPreview.innerHTML =
+                '<img src="' + esc(src) + '" alt="Imagem atual" class="prof-modal-percurso-drop__img">' +
+                '<button type="button" class="btn btn-sm btn-outline-danger prof-modal-percurso-drop__remove" id="percurso-imagem-remover-existente">Remover</button>';
+            percursoImgPreview.classList.remove('d-none');
+            // Se o <img> falhar, não apagar o URL da BD — mantém-se para guardar; só indica falha de pré-visualização.
+            var img = percursoImgPreview.querySelector('img.prof-modal-percurso-drop__img');
+            if (img) {
+                img.addEventListener('error', function () {
+                    var urlTxt = esc(percursoExistingImageUrl);
+                    percursoImgPreview.innerHTML =
+                        '<div class="prof-modal-percurso-drop__noimg" role="status">' +
+                        '<span>Pré-visualização indisponível.</span> ' +
+                        '<span class="text-muted small">(URL guardada: ' + urlTxt + ')</span></div>' +
+                        '<button type="button" class="btn btn-sm btn-outline-danger prof-modal-percurso-drop__remove" id="percurso-imagem-remover-existente">Remover</button>';
+                    var rmErr = document.getElementById('percurso-imagem-remover-existente');
+                    if (rmErr) rmErr.addEventListener('click', function () {
+                        percursoExistingImageUrl = '';
+                        if (percursoImgPreview) { percursoImgPreview.classList.add('d-none'); percursoImgPreview.innerHTML = ''; }
+                        syncPercursoDropCapaPreviewUi();
+                    });
+                    syncPercursoDropCapaPreviewUi();
+                }, { once: true });
+            }
+            var rm = document.getElementById('percurso-imagem-remover-existente');
+            if (rm) rm.addEventListener('click', function () {
+                percursoExistingImageUrl = '';
+                if (percursoImgPreview) { percursoImgPreview.classList.add('d-none'); percursoImgPreview.innerHTML = ''; }
+                syncPercursoDropCapaPreviewUi();
+            });
+            syncPercursoDropCapaPreviewUi();
+        }
+
+        function wireDropzone() {
+            if (!percursoDrop || !percursoImgInput || !percursoImgPreview) return;
+            function setPreview(file) {
+                var url = URL.createObjectURL(file);
+                percursoImgPreview.innerHTML =
+                    '<img src="' + esc(url) + '" alt="Pré-visualização" class="prof-modal-percurso-drop__img">' +
+                    '<button type="button" class="btn btn-sm btn-outline-danger prof-modal-percurso-drop__remove" id="percurso-imagem-remover">Remover</button>';
+                percursoImgPreview.classList.remove('d-none');
+                syncPercursoDropCapaPreviewUi();
+                var rm = document.getElementById('percurso-imagem-remover');
+                if (rm) rm.addEventListener('click', function () {
+                    percursoImgInput.value = '';
+                    setExistingImagePreview(percursoExistingImageUrl);
+                });
+            }
+            percursoImgInput.addEventListener('change', function () {
+                var f = percursoImgInput.files && percursoImgInput.files[0];
+                if (f) setPreview(f);
+            });
+            percursoDrop.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                percursoDrop.classList.add('is-dragover');
+            });
+            percursoDrop.addEventListener('dragleave', function () {
+                percursoDrop.classList.remove('is-dragover');
+            });
+            percursoDrop.addEventListener('drop', function (e) {
+                e.preventDefault();
+                percursoDrop.classList.remove('is-dragover');
+                var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (!f) return;
+                percursoImgInput.files = e.dataTransfer.files;
+                setPreview(f);
+            });
+        }
+
+        function loadDisciplinas() {
+            var t = token();
+            var h = { 'Accept': 'application/json' };
+            if (t) h['Authorization'] = 'Bearer ' + t;
+            return fetch(window.location.origin + '/api/v1/disciplinas', { headers: h })
+                .then(function (res) { if (!res.ok) throw new Error('disc'); return res.json(); })
+                .then(function (body) {
+                    var list = (body && body.data && body.data.disciplinas) ? body.data.disciplinas : [];
+                    discMap = buildDiscMap(list);
+                })
+                .catch(function () { discMap = {}; });
+        }
+
+        function loadAtividadesMinhas() {
+            var t = token();
+            if (!t) return Promise.resolve([]);
+            var limit = 100;
+            var p = 1;
+            var acc = [];
+            function extract(body) {
+                if (!body || !body.success) return [];
+                var d = body.data;
+                if (Array.isArray(d)) return d;
+                if (d && Array.isArray(d.atividades)) return d.atividades;
+                return [];
+            }
+            function nextPage() {
+                return fetch(window.location.origin + '/api/v1/atividades/minhas?limit=' + encodeURIComponent(String(limit)) + '&page=' + encodeURIComponent(String(p)), {
+                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t }
+                }).then(function (res) {
+                    if (!res.ok) return acc;
+                    return res.json().then(function (body) {
+                        var chunk = extract(body);
+                        acc = acc.concat(chunk);
+                        if (!chunk || chunk.length < limit) return acc;
+                        p += 1;
+                        return nextPage();
+                    });
+                });
+            }
+            return nextPage();
+        }
+
+        function resetModalState() {
+            percursoModalDataReadyEdit = false;
+            percursoDraftSnapshotEdit = null;
+            clearFeedback();
+            percursoSelecionadas = new Set();
+            if (percursoCountEl) percursoCountEl.textContent = '0';
+            if (percursoBusca) percursoBusca.value = '';
+            percursoFiltros = { disciplina: '', ano: '', tema: '', professor: '' };
+            if (percursoNomeEl) percursoNomeEl.value = '';
+            if (percursoNomeErro) percursoNomeErro.classList.add('d-none');
+            if (percursoImagemErro) percursoImagemErro.classList.add('d-none');
+            if (percursoDiscErro) percursoDiscErro.classList.add('d-none');
+            if (percursoAnoErro) percursoAnoErro.classList.add('d-none');
+            if (percursoTemaErro) percursoTemaErro.classList.add('d-none');
+            if (percursoImgInput) percursoImgInput.value = '';
+            if (percursoImgPreview) { percursoImgPreview.classList.add('d-none'); percursoImgPreview.innerHTML = ''; }
+            percursoExistingImageUrl = '';
+            syncPercursoDropCapaPreviewUi();
+            if (percursoStep2Btn) percursoStep2Btn.disabled = true;
+
+            // Reset do modal de pré-visualização de atividade.
+            if (window.MpAtividadePreview) window.MpAtividadePreview.close();
+
+            setStep(1);
+        }
+
+        function prefillEdit() {
+            if (!cursoData) return;
+            var nome = String(cursoData.nome || '').trim();
+            var tema = String(cursoData.tema || '').trim();
+            var ano = String(cursoData.ano || '').trim();
+            var anoLetivoId = cursoData.ano_letivo_id != null ? parseInt(String(cursoData.ano_letivo_id), 10) : 0;
+            var anoValue = cicloSelectValueFromCursoAno(ano, anoLetivoId);
+
+            function pickDisciplinaIdMaisFrequente(atividades) {
+                var counts = {};
+                var firstId = 0;
+                (atividades || []).forEach(function (a) {
+                    var id = a.disciplina_id != null ? parseInt(String(a.disciplina_id), 10)
+                        : (a.disciplinaId != null ? parseInt(String(a.disciplinaId), 10) : 0);
+                    if (!id) return;
+                    if (!firstId) firstId = id;
+                    counts[id] = (counts[id] || 0) + 1;
+                });
+                var best = 0;
+                var bestN = 0;
+                Object.keys(counts).forEach(function (k) {
+                    var n = counts[k] || 0;
+                    if (n > bestN) {
+                        bestN = n;
+                        best = parseInt(k, 10);
+                    }
+                });
+                return best || firstId || 0;
+            }
+
+            var atividadesPrefill = (typeof atividadesData !== 'undefined' && Array.isArray(atividadesData))
+                ? atividadesData
+                : (Array.isArray(window.atividadesData) ? window.atividadesData : []);
+            var discIdPref = 0;
+            var cidApi = cursoData.disciplina_id != null ? parseInt(String(cursoData.disciplina_id), 10) : 0;
+            if (cidApi > 0) {
+                discIdPref = cidApi;
+            } else if (atividadesPrefill.length) {
+                discIdPref = pickDisciplinaIdMaisFrequente(atividadesPrefill);
+            }
+
+            if (percursoNomeEl) {
+                percursoNomeEl.value = nome.length > PERCURSO_NOME_MAX_LEN
+                    ? nome.substring(0, PERCURSO_NOME_MAX_LEN)
+                    : nome;
+            }
+            if (percursoAnoSel && anoValue) {
+                percursoAnoSel.value = anoValue;
+                syncAnoPickLabelFromSelect();
+                var scrollEl = document.getElementById('percurso-ano-menu-scroll');
+                if (scrollEl) {
+                    scrollEl.querySelectorAll('.prof-modal-percurso__ano-pick-option').forEach(function (el) {
+                        el.classList.toggle('is-active', String(el.getAttribute('data-ano-id') || '') === String(anoValue));
+                    });
+                }
+            }
+            if (percursoDiscSel && discIdPref > 0 && discMap[discIdPref]) percursoDiscSel.value = String(discIdPref);
+            if (percursoTemaSel && tema) percursoTemaSel.value = tema;
+
+            var imgParaPreview = String(cursoData.imagem || '').trim();
+            if (imgParaPreview === 'null' || imgParaPreview === 'undefined') imgParaPreview = '';
+            setExistingImagePreview(imgParaPreview);
+
+            var ids = [];
+            if (Array.isArray(atividadesPrefill)) {
+                atividadesPrefill.forEach(function (a) {
+                    var id = a && a.id != null ? parseInt(String(a.id), 10) : 0;
+                    if (id) ids.push(id);
+                });
+            }
+            percursoSelecionadas = new Set(ids);
+            if (percursoCountEl) percursoCountEl.textContent = String(percursoSelecionadas.size);
+        }
+
+        var anoPickPortalState = null;
+
+        function syncAnoPickMenuWidth(menu, pick) {
+            if (!menu || !pick) return;
+            var wrap = pick.closest('.prof-modal-percurso__select-wrap--pick');
+            var ref = wrap || pick;
+            var w = Math.round(ref.getBoundingClientRect().width);
+            menu.style.setProperty('width', w + 'px', 'important');
+            menu.style.setProperty('min-width', w + 'px', 'important');
+            menu.style.setProperty('max-width', w + 'px', 'important');
+        }
+
+        function positionAnoPickMenu(pick, menu) {
+            var wrap = pick.closest('.prof-modal-percurso__select-wrap--pick');
+            var ref = wrap || pick;
+            var rect = ref.getBoundingClientRect();
+            var gap = 8;
+            var menuHeight = menu.offsetHeight || menu.scrollHeight || 0;
+            var viewportH = window.innerHeight;
+            var spaceBelow = viewportH - rect.bottom - gap;
+            var spaceAbove = rect.top - gap;
+            var placeAbove = menuHeight > 0 && menuHeight > spaceBelow && spaceAbove > spaceBelow;
+
+            menu.style.setProperty('left', Math.round(rect.left) + 'px', 'important');
+            if (placeAbove) {
+                menu.style.setProperty('top', Math.round(rect.top - gap - menuHeight) + 'px', 'important');
+            } else {
+                menu.style.setProperty('top', Math.round(rect.bottom + gap) + 'px', 'important');
+            }
+        }
+
+        function portalAnoPickMenu(pick, menu) {
+            menu._anoPickPortalParent = pick;
+            if (menu.parentElement !== document.body) {
+                document.body.appendChild(menu);
+            }
+            menu.classList.add('prof-modal-percurso__ano-pick-menu--portaled', 'show');
+            menu.style.transform = 'none';
+            menu.style.setProperty('z-index', '2147483000', 'important');
+            syncAnoPickMenuWidth(menu, pick);
+            positionAnoPickMenu(pick, menu);
+            if (!menu.offsetHeight) {
+                requestAnimationFrame(function () { positionAnoPickMenu(pick, menu); });
+            }
+            anoPickPortalState = { pick: pick, menu: menu };
+        }
+
+        function restoreAnoPickMenu(menu) {
+            if (!menu || !menu._anoPickPortalParent) return;
+            menu.classList.remove('prof-modal-percurso__ano-pick-menu--portaled');
+            menu.style.removeProperty('left');
+            menu.style.removeProperty('top');
+            menu.style.removeProperty('width');
+            menu.style.removeProperty('min-width');
+            menu.style.removeProperty('max-width');
+            menu.style.removeProperty('z-index');
+            menu.style.transform = '';
+            menu._anoPickPortalParent.appendChild(menu);
+            if (anoPickPortalState && anoPickPortalState.menu === menu) anoPickPortalState = null;
+        }
+
+        function repositionAnoPickPortal() {
+            if (!anoPickPortalState) return;
+            syncAnoPickMenuWidth(anoPickPortalState.menu, anoPickPortalState.pick);
+            positionAnoPickMenu(anoPickPortalState.pick, anoPickPortalState.menu);
+        }
+
+        function wireAnoPickDropdown() {
+            if (!percursoModalEl) return;
+            if (percursoModalEl.dataset.anoPickDropdownWired === '1') return;
+            percursoModalEl.dataset.anoPickDropdownWired = '1';
+
+            var anoBtn = document.getElementById('percurso-ano-btn');
+            if (anoBtn && typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
+                var existingDd = bootstrap.Dropdown.getInstance(anoBtn);
+                if (existingDd) existingDd.dispose();
+                bootstrap.Dropdown.getOrCreateInstance(anoBtn);
+            }
+
+            percursoModalEl.addEventListener('shown.bs.dropdown', function (e) {
+                var pick = e.target && e.target.closest ? e.target.closest('.prof-modal-percurso__ano-pick') : null;
+                if (!pick) return;
+                var menu = pick.querySelector('.prof-modal-percurso__ano-pick-menu');
+                if (!menu) return;
+                var toggle = pick.querySelector('[data-bs-toggle="dropdown"]');
+                if (toggle && typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
+                    var ddInst = bootstrap.Dropdown.getInstance(toggle);
+                    if (ddInst && ddInst._popper) {
+                        ddInst._popper.destroy();
+                        ddInst._popper = null;
+                    }
+                }
+                portalAnoPickMenu(pick, menu);
+                window.addEventListener('scroll', repositionAnoPickPortal, true);
+                window.addEventListener('resize', repositionAnoPickPortal);
+                percursoModalEl.addEventListener('scroll', repositionAnoPickPortal, true);
+            });
+
+            percursoModalEl.addEventListener('hide.bs.dropdown', function (e) {
+                var pick = e.target && e.target.closest ? e.target.closest('.prof-modal-percurso__ano-pick') : null;
+                if (!pick) return;
+                window.removeEventListener('scroll', repositionAnoPickPortal, true);
+                window.removeEventListener('resize', repositionAnoPickPortal);
+                percursoModalEl.removeEventListener('scroll', repositionAnoPickPortal, true);
+                var menu = (anoPickPortalState && anoPickPortalState.menu) || document.getElementById('percurso-ano-menu');
+                restoreAnoPickMenu(menu);
+            });
+
+            percursoModalEl.addEventListener('hidden.bs.modal', function () {
+                var menu = document.getElementById('percurso-ano-menu');
+                if (menu && menu.parentElement === document.body) restoreAnoPickMenu(menu);
+            });
+        }
+
+        function wireModal() {
+            if (!percursoModalEl) return;
+            wireDropzone();
+            wireAnoPickDropdown();
+
+            percursoModalEl.addEventListener('show.bs.modal', function () {
+                resetModalState();
+            });
+
+            percursoModalEl.addEventListener('shown.bs.modal', function () {
+                Promise.all([loadDisciplinas(), loadProfessorAnos(), loadAtividadesMinhas()]).then(function (arr) {
+                    percursoAtividades = arr[2] || [];
+                    var preAnoId = (typeof cursoData !== 'undefined' && cursoData && cursoData.ano_letivo_id != null)
+                        ? parseInt(String(cursoData.ano_letivo_id), 10) : 0;
+                    if (!preAnoId && typeof cursoData !== 'undefined' && cursoData && cursoData.ano) {
+                        preAnoId = parseInt(String(cicloSelectValueFromCursoAno(cursoData.ano, null) || '0'), 10) || 0;
+                    }
+                    fillStep1Selects(preAnoId > 0 ? preAnoId : null);
+
+                    // Só depois que options existirem conseguimos setar valores com segurança.
+                    prefillEdit();
+
+                    var discs = {};
+                    var anos = {};
+                    var temas = {};
+                    var profs = {};
+                    (percursoAtividades || []).forEach(function (a) {
+                        var did = a.disciplina_id != null ? parseInt(String(a.disciplina_id), 10) : 0;
+                        var dn = discMap[did] && discMap[did].nome ? String(discMap[did].nome) : '';
+                        if (dn) discs[dn] = true;
+                        var an = normalizeAnoLabel(a.ano_letivo_nome || a.ano || a.ano_nome || '');
+                        if (an) anos[an] = true;
+                        var t = String(a.tema || a.atividade_tema || a.tema_nome || '').trim();
+                        if (t) temas[t] = true;
+                        var p = String(a.professor_nome || a.professor || '').trim();
+                        if (p) profs[p] = true;
+                    });
+                    var discsList = Object.keys(discs).sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+                    var anosList = Object.keys(anos).sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+                    var temasList = Object.keys(temas).sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+                    if (!temasList.length) temasList = DEFAULT_TEMAS.slice();
+                    var profsList = Object.keys(profs).sort(function (a, b) { return a.localeCompare(b, 'pt'); });
+
+                    buildDdMenu(document.getElementById('percurso-dd-disciplina-menu'), document.getElementById('percurso-dd-disciplina-btn'), 'disciplina', discsList);
+                    buildDdMenu(document.getElementById('percurso-dd-ano-menu'), document.getElementById('percurso-dd-ano-btn'), 'ano', anosList);
+                    buildDdMenu(document.getElementById('percurso-dd-tema-menu'), document.getElementById('percurso-dd-tema-btn'), 'tema', temasList);
+                    buildDdMenu(document.getElementById('percurso-dd-professor-menu'), document.getElementById('percurso-dd-professor-btn'), 'professor', profsList);
+
+                    renderList();
+                    percursoDraftSnapshotEdit = serializePercursoDraftStateEdit();
+                    percursoModalDataReadyEdit = true;
+                }).catch(function () {
+                    showFeedback('Não foi possível carregar atividades para o percurso.', 'error');
+                    percursoModalDataReadyEdit = false;
+                });
+                if (percursoNomeEl) percursoNomeEl.focus();
+            });
+
+            percursoModalEl.addEventListener('hidden.bs.modal', function () {
+                if (suppressCursoPercursoAutoDraft) {
+                    suppressCursoPercursoAutoDraft = false;
+                    percursoModalDataReadyEdit = false;
+                    return;
+                }
+                if (!percursoModalDataReadyEdit) return;
+                var t = token();
+                if (!t || !cursoIdPage) {
+                    percursoModalDataReadyEdit = false;
+                    return;
+                }
+                var now = serializePercursoDraftStateEdit();
+                if (JSON.stringify(now) === JSON.stringify(percursoDraftSnapshotEdit)) {
+                    percursoModalDataReadyEdit = false;
+                    return;
+                }
+                percursoModalDataReadyEdit = false;
+                salvarPercursoEditApi(true, { autoClose: true, permitirPromoverPublicacao: true });
+            });
+
+            if (percursoBtnProximo) percursoBtnProximo.addEventListener('click', function () {
+                clearFeedback();
+                if (!validateStep1()) return;
+                if (percursoStep2Btn) percursoStep2Btn.disabled = false;
+                setStep(2);
+                renderList();
+            });
+            if (percursoBtnVoltar) percursoBtnVoltar.addEventListener('click', function () {
+                clearFeedback();
+                setStep(1);
+            });
+            if (percursoBusca) percursoBusca.addEventListener('input', function () { renderList(); });
+
+            function collectPercursoPayload(isDraft) {
+                var nome = percursoNomeEl ? String(percursoNomeEl.value || '').trim() : '';
+                var anoEl = document.getElementById('percurso-ano');
+                var anoPayload = cicloCodeParaPayloadAno(anoEl);
+                var tema = percursoTemaSel ? String(percursoTemaSel.value || '').trim() : '';
+                var cursoDiscId = percursoDiscSel ? parseInt(String(percursoDiscSel.value || '').trim(), 10) : 0;
+                if (!cursoDiscId || isNaN(cursoDiscId)) cursoDiscId = 0;
+                var acts = [];
+                var ordem = 0;
+                percursoAtividades.forEach(function (a) {
+                    var id = parseInt(String(a.id || 0), 10);
+                    if (!percursoSelecionadas.has(id)) return;
+                    var did = a.disciplina_id != null ? parseInt(String(a.disciplina_id), 10) : 0;
+                    if (!did) return;
+                    acts.push({ atividade_id: id, disciplina_id: did, ordem: ordem++ });
+                });
+                var imagem = String(percursoExistingImageUrl || '').trim();
+                if (imagem === 'null' || imagem === 'undefined') imagem = '';
+                /* Evitar gravar string vazia (NOT NULL / capa); logo por defeito como valor canónico. */
+                if (imagemCapaConsideradaAusente(imagem)) imagem = '/assets/img/logo.svg';
+                return {
+                    nome: nome,
+                    ano_letivo_id: anoPayload.ano_letivo_id,
+                    ano: anoPayload.ano,
+                    tema: tema || null,
+                    imagem: imagem,
+                    disciplina_id: cursoDiscId > 0 ? cursoDiscId : null,
+                    eh_rascunho: !!isDraft,
+                    atividades: acts
+                };
+            }
+
+            function uploadCursoCapaAntesDeGuardar(t) {
+                var f = percursoImgInput && percursoImgInput.files && percursoImgInput.files[0];
+                if (!f || !cursoIdPage || !t) return Promise.resolve();
+                var fd = new FormData();
+                fd.append('capa', f);
+                return fetch(window.location.origin + '/api/v1/cursos/' + encodeURIComponent(String(cursoIdPage)) + '/capa', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + t },
+                    body: fd
+                }).then(function (res) {
+                    return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+                }).then(function (x) {
+                    if (!x.ok || !x.body || !x.body.success || !x.body.data) {
+                        var msg = x.body && x.body.error && x.body.error.message
+                            ? String(x.body.error.message)
+                            : 'Não foi possível enviar a imagem de capa.';
+                        throw new Error(msg);
+                    }
+                    var u = x.body.data.imagem || x.body.data.url || '';
+                    u = String(u || '').trim();
+                    if (u) {
+                        percursoExistingImageUrl = u;
+                        if (percursoImgInput) percursoImgInput.value = '';
+                        setExistingImagePreview(u);
+                    }
+                });
+            }
+
+            function salvarPercursoEditApi(isDraft, opts) {
+                opts = opts || {};
+                var autoClose = !!opts.autoClose;
+                var permitirPromover = opts.permitirPromoverPublicacao !== false;
+                var effectiveIsDraft = !!isDraft;
+                if (permitirPromover && isDraft && devePublicarAutomaticamenteEdicao()) {
+                    effectiveIsDraft = false;
+                }
+                var t = token();
+                if (!t) {
+                    if (!autoClose) showFeedback('Sessão sem token. Inicie sessão novamente.', 'error');
+                    return;
+                }
+                if (!cursoIdPage) {
+                    if (!autoClose) showFeedback('Identificador do percurso inválido.', 'error');
+                    return;
+                }
+                uploadCursoCapaAntesDeGuardar(t).then(function () {
+                    var payload = collectPercursoPayload(effectiveIsDraft);
+                    return fetch(window.location.origin + '/api/v1/cursos/' + encodeURIComponent(String(cursoIdPage)), {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'Authorization': 'Bearer ' + t
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                }).then(function (res) {
+                    return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+                }).then(function (x) {
+                    if (!x.ok || !x.body || !x.body.success) {
+                        if (!autoClose) {
+                            var msg = x.body && x.body.error && x.body.error.message
+                                ? String(x.body.error.message)
+                                : 'Não foi possível guardar o percurso.';
+                            showFeedback(msg, 'error');
+                        }
+                        return;
+                    }
+                    if (!autoClose) {
+                        showFeedback(effectiveIsDraft ? 'Rascunho guardado.' : 'Percurso publicado.', 'ok');
+                        if (percursoModalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                            suppressCursoPercursoAutoDraft = true;
+                            var inst = bootstrap.Modal.getInstance(percursoModalEl);
+                            if (inst) inst.hide();
+                        }
+                    }
+                    window.location.reload();
+                }).catch(function (err) {
+                    if (!autoClose) {
+                        showFeedback(err && err.message ? String(err.message) : 'Erro de rede ao guardar.', 'error');
+                    }
+                });
+            }
+
+            if (percursoBtnPublicar) percursoBtnPublicar.addEventListener('click', function () {
+                clearFeedback();
+                if (!validateStep1()) return;
+                if (percursoSelecionadas.size === 0) {
+                    showFeedback('Selecione pelo menos uma atividade para publicar o percurso.', 'error');
+                    return;
+                }
+                salvarPercursoEditApi(false);
+            });
+
+            if (percursoStep1Btn) percursoStep1Btn.addEventListener('click', function () { setStep(1); });
+            if (percursoStep2Btn) percursoStep2Btn.addEventListener('click', function () { if (!percursoStep2Btn.disabled) setStep(2); });
+
+            if (percursoBtnExcluir) percursoBtnExcluir.addEventListener('click', function () {
+                clearFeedback();
+                abrirModalConfirmarExcluirPercurso();
+            });
+            if (cursoExcluirConfirmarEl) cursoExcluirConfirmarEl.addEventListener('click', executarExcluirPercurso);
+        }
+
+        function resetExcluirPercursoUi() {
+            if (cursoExcluirDescEl) {
+                cursoExcluirDescEl.textContent = 'Tens a certeza que queres eliminar este percurso de aprendizagem? Esta a\u00e7\u00e3o n\u00e3o pode ser anulada.';
+            }
+            if (cursoExcluirConfirmarEl) {
+                cursoExcluirConfirmarEl.disabled = false;
+                cursoExcluirConfirmarEl.innerHTML = 'Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>';
+            }
+            if (cursoExcluirCancelarEl) cursoExcluirCancelarEl.disabled = false;
+        }
+
+        function abrirModalConfirmarExcluirPercurso() {
+            if (!cursoIdPage) return;
+            suppressCursoPercursoAutoDraft = true;
+            resetExcluirPercursoUi();
+            function showAlert() {
+                if (excluirPercursoModalInst) excluirPercursoModalInst.show();
+            }
+            if (percursoModalEl && percursoModalEl.classList.contains('show') && percursoModalInst) {
+                percursoModalEl.addEventListener('hidden.bs.modal', function onHiddenEdit() {
+                    percursoModalEl.removeEventListener('hidden.bs.modal', onHiddenEdit);
+                    showAlert();
+                });
+                percursoModalInst.hide();
+                return;
+            }
+            showAlert();
+        }
+
+        function executarExcluirPercurso() {
+            var t = token();
+            if (!t || !cursoIdPage) return;
+            if (cursoExcluirConfirmarEl) cursoExcluirConfirmarEl.disabled = true;
+            if (cursoExcluirCancelarEl) cursoExcluirCancelarEl.disabled = true;
+            fetch(window.location.origin + '/api/v1/cursos/' + encodeURIComponent(String(cursoIdPage)), {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': 'Bearer ' + t
+                }
+            }).then(function (res) {
+                return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+            }).then(function (x) {
+                if (!x.ok || !x.body || !x.body.success) {
+                    var msg = x.body && x.body.error && x.body.error.message
+                        ? String(x.body.error.message)
+                        : 'N\u00e3o foi poss\u00edvel eliminar o percurso.';
+                    if (cursoExcluirDescEl) cursoExcluirDescEl.textContent = msg;
+                    if (cursoExcluirConfirmarEl) {
+                        cursoExcluirConfirmarEl.disabled = false;
+                        cursoExcluirConfirmarEl.innerHTML = 'Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>';
+                    }
+                    if (cursoExcluirCancelarEl) cursoExcluirCancelarEl.disabled = false;
+                    return;
+                }
+                if (excluirPercursoModalInst) excluirPercursoModalInst.hide();
+                window.location.href = '/dash/percursos-aprendizagem';
+            }).catch(function () {
+                if (cursoExcluirDescEl) cursoExcluirDescEl.textContent = 'Erro de rede. Tenta novamente.';
+                if (cursoExcluirConfirmarEl) cursoExcluirConfirmarEl.disabled = false;
+                if (cursoExcluirCancelarEl) cursoExcluirCancelarEl.disabled = false;
+            });
+        }
+
+        if (percursoModalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+            percursoModalInst = bootstrap.Modal.getOrCreateInstance(percursoModalEl);
+        }
+        if (modalExcluirPercursoEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+            excluirPercursoModalInst = bootstrap.Modal.getOrCreateInstance(modalExcluirPercursoEl);
+        }
+
+        initCursoPageSkeletonIfNeeded();
+        wireModal();
+    })();
+    </script>
+
+    {# Reordenação direta de atividades — sem "modo": grip ⋮⋮ sempre visível para o professor dono do percurso. #}
+    {% if podeReordenar|default(false) and atividades|length > 1 %}
+    <div class="visually-hidden" aria-live="polite" id="regras-reorder-live"></div>
+    <div class="mp-toast-area" id="regras-reorder-toast-area" aria-live="polite"></div>
+    <script>
+    /**
+     * Reorder direto (sem modo) para o professor dono do percurso.
+     *
+     * UX:
+     *  - O componente injeta um grip ⋮⋮ à esquerda de cada `.regras-activity-item`.
+     *  - Cursor: grab no grip; grabbing global enquanto arrasta.
+     *  - Drop → PATCH automático para `/api/v1/cursos/{id}/atividades/ordem`.
+     *  - Optimistic UI: rollback + toast de erro se a rede falhar.
+     *  - Click normal no item continua a abrir detalhes (Sortable só atua no grip).
+     */
+    (function () {
+        var list = document.querySelector('.regras-activity-list');
+        if (!list) return;
+        if (typeof window.Sortable !== 'function' || !window.MpCursoReorder) return;
+
+        // Resolve cursoId (preferimos o atributo já existente no card de taxa, com fallback ao URL)
+        var cursoCard = document.getElementById('curso-metric-taxa-conclusao');
+        var cursoIdRaw = cursoCard && cursoCard.getAttribute ? cursoCard.getAttribute('data-curso-id') : '';
+        if (!cursoIdRaw) {
+            var m = String(window.location.pathname || '').match(/\/cursos\/(\d+)/);
+            cursoIdRaw = m ? m[1] : '';
+        }
+        var cursoId = parseInt(cursoIdRaw || '0', 10);
+        if (!(cursoId > 0)) return;
+
+        // Snapshot inicial — para rollback se o primeiro PATCH falhar
+        var snapshotIds = [];
+        list.querySelectorAll('.regras-activity-item').forEach(function (it) {
+            var vid = parseInt(String(it.getAttribute('data-vinculo-id') || '0'), 10);
+            if (vid > 0) snapshotIds.push(vid);
+        });
+        if (snapshotIds.length < 2) return;
+
+        var pendingRequest = false;
+
+        function getToken() {
+            try {
+                return (window.mpAuth && window.mpAuth.getToken && window.mpAuth.getToken())
+                    || localStorage.getItem('mp_token')
+                    || localStorage.getItem('token')
+                    || '';
+            } catch (e) { return ''; }
+        }
+
+        function showToast(message, kind) {
+            var area = document.getElementById('regras-reorder-toast-area');
+            if (!area) return;
+            var t = document.createElement('div');
+            t.className = 'mp-toast ' + (kind === 'error' ? 'mp-toast--error' : 'mp-toast--info');
+            t.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+            t.textContent = message;
+            area.appendChild(t);
+            setTimeout(function () {
+                t.classList.add('mp-toast--out');
+                setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 250);
+            }, 2400);
+        }
+
+        var instance = window.MpCursoReorder.init({
+            container: list,
+            itemSelector: '.regras-activity-item',
+            injectControls: 'grip-only',
+            getId: function (el) { return parseInt(String(el.getAttribute('data-vinculo-id') || '0'), 10); },
+            getLabel: function (el) {
+                var t = el.querySelector('.regras-activity-title, .regras-disable-title');
+                return t ? t.textContent : 'Atividade';
+            },
+            liveRegion: document.getElementById('regras-reorder-live'),
+            onChange: function (newOrder) {
+                if (pendingRequest) return;
+                pendingRequest = true;
+                var token = getToken();
+                fetch(window.location.origin + '/api/v1/cursos/' + cursoId + '/atividades/ordem', {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': token ? ('Bearer ' + token) : ''
+                    },
+                    body: JSON.stringify({ ordem: newOrder })
+                }).then(function (res) {
+                    return res.json().then(function (json) { return { ok: res.ok, json: json }; });
+                }).then(function (r) {
+                    pendingRequest = false;
+                    if (!r.ok || !r.json || r.json.success === false) {
+                        var msg = (r.json && r.json.error && r.json.error.message) || 'Não foi possível guardar a nova ordem.';
+                        if (Array.isArray(snapshotIds)) {
+                            instance.setOrder(snapshotIds);
+                        }
+                        showToast(msg, 'error');
+                        return;
+                    }
+                    snapshotIds = newOrder.slice();
+                    showToast('Ordem guardada.', 'info');
+                }).catch(function () {
+                    pendingRequest = false;
+                    if (Array.isArray(snapshotIds)) {
+                        instance.setOrder(snapshotIds);
+                    }
+                    showToast('Sem ligação. Ordem revertida.', 'error');
+                });
+            }
+        });
+    })();
+    </script>
+    {% endif %}
+    {% endif %}
+</body>
+
+</html>

@@ -1,0 +1,124 @@
+/* ============================================================================
+   Disciplinas — chips reutilizáveis (par visual de assets/js/disciplinas-chips.js)
+   ----------------------------------------------------------------------------
+   `MpDisciplinasChips.renderHtml(disciplinas)` produz spans com a forma
+       <span class="regras-activity-tag {slug}">Nome</span>
+   (slug derivado de `MpDisciplinasChips._slugify`).
+
+   Esta folha contém:
+     - estilo base do chip;
+     - variantes de cor por disciplina (light mode);
+     - variantes equivalentes para dark mode.
+
+   Foi extraída de `assets/css/regras_seguranca.css` (que continua a tê-las por
+   compatibilidade com a página /regras_seguranca e /curso) para poder ser
+   reutilizada noutras páginas — em particular, nos modais "Atribuir Atividade"
+   (`prof-modal-atribuir`) onde a chip indica a(s) disciplina(s) de cada item.
+   Quando uma página nova precisar de chips de disciplina, inclui esta folha
+   em vez de duplicar as regras.
+   ============================================================================ */
+
+.regras-activity-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: calc(11px * var(--mp-font-scale, 1));
+    font-weight: 500;
+    margin: 0;
+}
+
+.regras-activity-tag + .regras-activity-tag {
+    margin-left: 0;
+}
+
+.regras-activity-tag.portugues {
+    background-color: #DBEAFE;
+    color: #07489E;
+}
+
+.regras-activity-tag.matematica {
+    background-color: #DCFCE1;
+    color: #007D08;
+}
+
+.regras-activity-tag.historia-geografia {
+    background-color: #FEF3C7;
+    color: #E69C12;
+}
+
+.regras-activity-tag.ingles {
+    background-color: #CCFBF1;
+    color: #05888F;
+}
+
+.regras-activity-tag.educacao-fisica {
+    background-color: #FCE7F3;
+    color: #AC21A0;
+}
+
+.regras-activity-tag.ciencias-naturais {
+    background-color: #ECFCCB;
+    color: #749200;
+}
+
+.regras-activity-tag.educacao-visual {
+    background-color: #F3E8FF;
+    color: #6B21A8;
+}
+
+.regras-activity-tag.educacao-tecnologica {
+    background-color: #FFEDD5;
+    color: #C04E01;
+}
+
+.regras-activity-tag.educacao-musical {
+    background-color: #FEE2E2;
+    color: #CD0808;
+}
+
+/* Dark mode — paleta alinhada com .prof-modal-preview__chip.disciplina-*
+   em atividade-preview.css (mesma família tonal, mantém legibilidade). */
+html[data-mp-theme="dark"] .regras-activity-tag.portugues {
+    background: rgba(59, 130, 246, 0.18);
+    color: #bfdbfe;
+}
+
+html[data-mp-theme="dark"] .regras-activity-tag.matematica {
+    background: rgba(34, 197, 94, 0.18);
+    color: #bbf7d0;
+}
+
+html[data-mp-theme="dark"] .regras-activity-tag.historia-geografia {
+    background: rgba(202, 138, 4, 0.18);
+    color: #fde68a;
+}
+
+html[data-mp-theme="dark"] .regras-activity-tag.ingles {
+    background: rgba(20, 184, 166, 0.18);
+    color: #99f6e4;
+}
+
+html[data-mp-theme="dark"] .regras-activity-tag.educacao-fisica {
+    background: rgba(217, 70, 239, 0.18);
+    color: #f5d0fe;
+}
+
+html[data-mp-theme="dark"] .regras-activity-tag.ciencias-naturais {
+    background: rgba(244, 114, 182, 0.18);
+    color: #fbcfe8;
+}
+
+html[data-mp-theme="dark"] .regras-activity-tag.educacao-visual {
+    background: rgba(168, 85, 247, 0.18);
+    color: #e9d5ff;
+}
+
+html[data-mp-theme="dark"] .regras-activity-tag.educacao-tecnologica {
+    background: rgba(99, 102, 241, 0.18);
+    color: #c7d2fe;
+}
+
+html[data-mp-theme="dark"] .regras-activity-tag.educacao-musical {
+    background: rgba(249, 115, 22, 0.18);
+    color: #fed7aa;
+}

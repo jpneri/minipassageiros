@@ -1,0 +1,1320 @@
+/* Regras de Segurança - CSS Específico */
+
+.regras-seguranca-wrapper {
+    margin-left: 70px;
+    background-color: #F9FAFB;
+    width: calc(100% - 70px);
+    max-width: none;
+    box-sizing: border-box;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.regras-seguranca-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.regras-header-wrapper {
+    width: 100%;
+    border-bottom: 1px solid #D9D9D9;
+    flex-shrink: 0;
+    background-color: transparent;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header Section */
+.regras-header-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 24px 16px 24px;
+    margin-bottom: 0px;
+    border-bottom: 0px;
+    background-color: #ffffff;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.regras-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+}
+
+.regras-back-button {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: none;
+    background-color: #F5F5F5;
+    color: #6B7280;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.regras-back-button:hover {
+    background-color: #E5E7EB;
+}
+
+.regras-back-button i {
+    font-size: calc(14px * var(--mp-font-scale, 1));
+}
+
+.regras-header-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.regras-header-title-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.regras-main-title {
+    font-size: calc(24px * var(--mp-font-scale, 1));
+    font-weight: 700;
+    color: #1F2937;
+    margin: 0;
+    line-height: normal;
+}
+
+.regras-header-content .regras-back-button {
+    align-self: center;
+    margin: 0;
+}
+
+.regras-header-subtitle {
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    color: #6B7280;
+    margin: 0;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.regras-header-subtitle-item {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    font-weight: 400;
+    color: #6B7280;
+}
+
+.regras-header-subtitle-item i {
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    width: 16px;
+    flex-shrink: 0;
+}
+
+.regras-header-subtitle .regras-activity-tag {
+    margin-left: 8px;
+}
+
+.regras-header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.regras-list-btn {
+    padding: 12px;
+    background-color: #20c17e;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: calc(16px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.05);
+}
+
+.regras-list-btn i {
+    width: 14px;
+    height: 16px;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Estado selecionado (padrão) */
+.regras-list-btn.selected {
+    background-color: #20c17e;
+    color: #ffffff;
+}
+
+.regras-list-btn.selected i {
+    color: #ffffff;
+}
+
+/* Estado deselecionado */
+.regras-list-btn:not(.selected) {
+    width: 50px;
+    min-width: 50px;
+    background-color: #f5f5f5;
+    color: #9CA3AF;
+    transform: translateX(0);
+    transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                background-color 0.3s ease,
+                color 0.3s ease,
+                padding 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                gap 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    padding: 12px;
+    box-sizing: border-box;
+    position: relative;
+    /* Adicionar área de hover maior para evitar flicker */
+    margin: 0 8px;
+}
+
+.regras-list-btn:not(.selected) i {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.regras-list-btn:not(.selected) span {
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: max-width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                margin 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    margin-left: 0;
+    display: inline-block;
+}
+
+.regras-list-btn:not(.selected) i.fa-heart,
+.regras-list-btn:not(.selected) i.far.fa-heart {
+    color: #9CA3AF;
+    background-color: transparent;
+    border-radius: 0;
+    width: 14px;
+    height: 16px;
+    font-size: calc(18px * var(--mp-font-scale, 1));
+    line-height: 16px;
+    font-weight: 300;
+}
+
+/* Hover no estado deselecionado */
+.regras-list-btn:not(.selected):hover {
+    width: auto;
+    min-width: auto;
+    background-color: #20c17e;
+    color: #ffffff;
+    padding-right: 14px;
+    /* Remover translateX para evitar que o botão se mova e cause flicker */
+    transform: translateX(0);
+    transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                background-color 0.3s ease,
+                color 0.3s ease,
+                padding 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                gap 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    gap: 8px;
+    justify-content: flex-start;
+    /* Garantir que o hover seja estável */
+    z-index: 1;
+}
+
+.regras-list-btn:not(.selected):hover span {
+    max-width: 200px;
+    opacity: 1;
+    margin-left: 8px;
+}
+
+.regras-list-btn:not(.selected):hover i.fa-heart,
+.regras-list-btn:not(.selected):hover i.far.fa-heart {
+    position: relative;
+    left: auto;
+    transform: translateX(0);
+    color: #ffffff;
+    background-color: transparent;
+    border-radius: 0;
+    width: 14px;
+    height: 16px;
+    font-size: calc(16px * var(--mp-font-scale, 1));
+    line-height: 16px;
+    font-weight: 300;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Progress Indicator */
+.regras-progress {
+    padding: 25px 24px;
+    padding-top: 0px;
+    background-color: #ffffff;
+    /* border-bottom: 1px solid #E5E7EB; */
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.regras-progress-bar-container {
+    width: 100%;
+    max-width: 100%;
+    height: 8px;
+    background-color: transparent;
+    border-radius: 9999px;
+    overflow: hidden;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.regras-progress-bar-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background-color: #FFD700;
+    border-radius: 9999px;
+    transition: width 0.3s ease;
+}
+
+.regras-progress-bar-total {
+    width: 100%;
+    opacity: 0.3;
+    z-index: 1;
+}
+
+.regras-progress-bar-completed {
+    opacity: 1;
+    z-index: 2;
+    height: 100%;
+    background-color: #FFD700;
+    border-radius: 9999px;
+    width: 37.5%;
+    transition: width 0.3s ease;
+}
+
+.regras-progress-text {
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    color: #6B7280;
+    font-weight: 400;
+    margin: 0;
+    /* margin-top: 4px; */
+}
+
+/* Main Content Layout */
+.regras-main-layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+    width: 100%;
+}
+
+.curso-professor-page .curso-professor-shell {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.curso-professor-page .curso-professor-shell .regras-main-layout {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.curso-professor-page .curso-professor-aside {
+    flex: 0 0 min(300px, 30%);
+    max-width: 360px;
+    min-width: 280px;
+    background: #eef1f4;
+    border-left: 1px solid #e5e7eb;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.curso-professor-page .curso-professor-aside__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px 16px 24px;
+    min-height: 100%;
+    box-sizing: border-box;
+}
+
+.curso-professor-page .curso-professor-aside__logo {
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.curso-professor-page .curso-professor-aside__logo .logo-img {
+    max-height: 48px;
+    width: auto;
+}
+
+.curso-professor-page .curso-professor-aside__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: none;
+    background: #ffd700;
+    color: #111827;
+    font-size: calc(15px * var(--mp-font-scale, 1));
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.curso-professor-page .curso-professor-aside__cta:hover {
+    filter: brightness(1.03);
+    color: #111827;
+}
+
+.curso-professor-page .curso-professor-aside__metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.curso-professor-page .curso-professor-metric {
+    background: #fff;
+    border: 1px solid #e8eaed;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+        "title icon"
+        "value value";
+    gap: 6px 10px;
+}
+
+.curso-professor-page .curso-professor-metric__title {
+    grid-area: title;
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    color: #6b7280;
+    line-height: 1.2;
+    margin: 0;
+}
+
+/* O slot grid `icon` (canto superior direito) é agora ocupado pelo botão
+   `.stat-info-tip--metric` (ícone "i" amarelo clicável com popover). As
+   regras de posicionamento desse botão estão em assets/css/dash-a11y.css
+   (sob `.curso-professor-metric .stat-info-tip--metric`). */
+
+.curso-professor-page .curso-professor-metric__value {
+    grid-area: value;
+    font-size: calc(28px * var(--mp-font-scale, 1));
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.1;
+}
+
+/* Card "dual" — Taxa de Conclusão (Geral vs. Meus alunos) com barras de progresso horizontais.
+   Substitui a antiga grelha de dois sub-blocos lado-a-lado por duas linhas com:
+   head (label + valor) em cima, barra horizontal preenchida em baixo, e mensagem de estado vazio
+   contextual em "Meus alunos" quando não há dados.
+   Slot `icon` (estrela amarela) é o mesmo dos cards padrão da fam\u00edlia — assinatura visual
+   compartilhada para que o card dual perten\u00e7a ao mesmo conjunto visual. */
+.curso-professor-page .curso-professor-metric--dual {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+        "title icon"
+        "bars  bars";
+    padding: 16px 18px;
+    align-items: start;
+}
+
+.curso-professor-page .curso-professor-metric__bars {
+    grid-area: bars;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 6px;
+}
+
+.curso-professor-page .curso-professor-metric__bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.curso-professor-page .curso-professor-metric__bar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+}
+
+.curso-professor-page .curso-professor-metric__bar-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    color: #6b7280;
+    line-height: 1.25;
+    min-width: 0;
+}
+
+.curso-professor-page .curso-professor-metric__bar-info {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #9ca3af;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.curso-professor-page .curso-professor-metric__bar-info > i {
+    font-size: inherit;
+    line-height: 1;
+}
+
+.curso-professor-page .curso-professor-metric__bar-info:hover,
+.curso-professor-page .curso-professor-metric__bar-info:focus-visible {
+    color: #4b5563;
+    outline: none;
+}
+
+.curso-professor-page .curso-professor-metric__bar-value {
+    font-size: calc(22px * var(--mp-font-scale, 1));
+    font-weight: 800;
+    color: #111827;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+
+.curso-professor-page .curso-professor-metric__bar-track {
+    position: relative;
+    width: 100%;
+    height: 8px;
+    background: #f3f4f6;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.curso-professor-page .curso-professor-metric__bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: #d1d5db;
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+}
+
+/* Cores semânticas para "Geral": vermelho (<30%), laranja (30-70%), verde (>=70%). */
+.curso-professor-page .curso-professor-metric__bar-fill.is-low { background: #ef4444; }
+.curso-professor-page .curso-professor-metric__bar-fill.is-mid { background: #f59e0b; }
+.curso-professor-page .curso-professor-metric__bar-fill.is-high { background: #10b981; }
+
+/* Linha "Meus alunos" reforça a identidade Mini Passageiros: amarelo da marca (mantém o vermelho quando <30%). */
+.curso-professor-page .curso-professor-metric__bar-row--mine .curso-professor-metric__bar-fill {
+    background: #FFD300;
+}
+.curso-professor-page .curso-professor-metric__bar-row--mine .curso-professor-metric__bar-fill.is-low {
+    background: #ef4444;
+}
+
+.curso-professor-page .curso-professor-metric__bar-empty {
+    margin: 6px 0 0;
+    font-size: calc(11px * var(--mp-font-scale, 1));
+    font-style: italic;
+    color: #9ca3af;
+    line-height: 1.35;
+}
+
+/* Estado "loading" (aria-busy): valores apagados + barra com shimmer subtil. */
+.curso-professor-page .curso-professor-metric--dual[aria-busy="true"] .curso-professor-metric__bar-value {
+    color: #9ca3af;
+}
+.curso-professor-page .curso-professor-metric--dual[aria-busy="true"] .curso-professor-metric__bar-track {
+    background: linear-gradient(90deg, #f3f4f6 0%, #e5e7eb 50%, #f3f4f6 100%);
+    background-size: 200% 100%;
+    animation: curso-metric-bar-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes curso-metric-bar-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .curso-professor-page .curso-professor-metric__bar-fill {
+        transition: none;
+    }
+    .curso-professor-page .curso-professor-metric--dual[aria-busy="true"] .curso-professor-metric__bar-track {
+        animation: none;
+    }
+}
+
+@media (max-width: 991px) {
+    .curso-professor-page .curso-professor-shell {
+        flex-direction: column;
+    }
+
+    .curso-professor-page .curso-professor-aside {
+        flex: 0 0 auto;
+        max-width: none;
+        min-width: 0;
+        border-left: none;
+        border-top: 1px solid #e5e7eb;
+    }
+}
+
+.regras-left-panel-wrapper {
+    /* Largura fluida com limites: nunca menor que 380px (legibilidade dos
+       títulos das atividades), idealmente 48% do main-layout, nunca maior
+       que 580px (não engolir o painel central de detalhes). Permitir
+       encolher (`flex-shrink: 1`) evita o overflow horizontal em viewports
+       estreitas. */
+    flex: 0 1 clamp(380px, 48%, 580px);
+    width: auto;
+    min-width: 0;
+    display: flex;
+    border-right: 1px solid #D9D9D9;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #ffffff;
+}
+
+.regras-left-panel-wrapper .regras-activity-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* Left Panel - Activity List */
+.regras-activity-list {
+    width: 100%;
+    background-color: #ffffff;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    box-shadow: 1px 0 0 rgba(0, 0, 0, 0.05);
+}
+
+.regras-activity-item {
+    padding: 14px 16px;
+    border-bottom: 1px solid #E5E7EB;
+    border-left: 4px solid transparent;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: background-color 0.2s, border-left-color 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    position: relative;
+}
+
+.regras-activity-item:last-child {
+    border-bottom: none;
+}
+
+.regras-activity-item:hover {
+    background-color: #F9FAFB;
+}
+
+.regras-activity-item.active {
+    background-color: #FFD3001A;
+    border-left-color: #ffd700;
+}
+
+.regras-activity-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    border-radius: 50%;
+}
+
+.regras-activity-icon.completed {
+    background-color: #22C55E;
+    color: #ffffff;
+}
+
+.regras-activity-icon.next {
+    background-color: #FFD300;
+    color: #000000;
+}
+
+.regras-activity-icon.locked {
+    background-color: #D1D5DB;
+    color: #ffffff;
+}
+
+.regras-activity-icon i {
+    font-size: calc(12px * var(--mp-font-scale, 1));
+}
+
+.regras-activity-icon.next i {
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    margin-left: 1px;
+}
+
+.regras-activity-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.regras-activity-title,
+.regras-disable-title {
+    font-size: calc(15px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    color: #1F2937;
+    margin: 0;
+    line-height: 1.25;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.regras-disable-title {
+    color: #9CA3AF;
+}
+
+.regras-activity-item.active .regras-activity-title {
+    color: #1F2937;
+}
+
+/* Chip "Rascunho" inline junto ao titulo da atividade dentro do percurso —
+   visivel apenas para o professor (gating no template). Reusa a paleta dourada
+   da familia `__atrib-counter` para coerencia visual com o resto da plataforma.
+   Fase B.2 do plano "Rascunho real end-to-end" (Jun 2026). */
+.regras-activity-rascunho-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 6px;
+    padding: 2px 8px;
+    background: #FDE68A;
+    color: #92400E;
+    border-radius: 9999px;
+    font-size: calc(11px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    line-height: 1.5;
+    vertical-align: middle;
+    white-space: nowrap;
+    /* O titulo tem `-webkit-line-clamp: 2` com `overflow: hidden` — o chip e
+       inline dentro do clamp, pode ficar cortado em titulos muito longos. E
+       comportamento aceitavel; o `title` nativo do span e suficiente. */
+}
+
+.regras-activity-rascunho-chip > i {
+    font-size: calc(10px * var(--mp-font-scale, 1));
+    color: #B45309;
+}
+
+html[data-mp-theme="dark"] .regras-activity-rascunho-chip {
+    background: rgba(252, 211, 77, 0.20);
+    color: #fcd34d;
+}
+
+html[data-mp-theme="dark"] .regras-activity-rascunho-chip > i {
+    color: #fcd34d;
+}
+
+.regras-activity-description {
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    color: #6B7280;
+    margin: 4px 0 0 0;
+    font-weight: 400;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+.regras-activity-meta-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.regras-activity-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    color: #6B7280;
+    margin: 0;
+    font-weight: 400;
+}
+
+.regras-activity-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: calc(12px * var(--mp-font-scale, 1));
+    font-weight: 400;
+    color: #6B7280;
+}
+
+.regras-activity-meta-item svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.regras-activity-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: calc(11px * var(--mp-font-scale, 1));
+    font-weight: 500;
+    margin: 0;
+}
+
+/* Item 6 Fase 1: atividades passam a ser multi-disciplina, logo o wrapper de
+   meta dados pode conter vários chips `.regras-activity-tag` adjacentes. O
+   container já tem `flex-wrap: wrap` e `gap: 8px`, então a única coisa que
+   reforçamos aqui é a distância entre chips consecutivos quando estiverem na
+   mesma linha do contentor pai — útil também no `regras-detail-tag` onde os
+   chips são inseridos dinamicamente via JS. */
+.regras-activity-tag + .regras-activity-tag {
+    margin-left: 0; /* gap do flex parent já trata o espaçamento */
+}
+
+.regras-activity-tag.portugues {
+    background-color: #DBEAFE;
+    color: #07489E;
+}
+
+.regras-activity-tag.matematica {
+    background-color: #DCFCE1;
+    color: #007D08;
+}
+
+.regras-activity-tag.historia-geografia {
+    background-color: #FEF3C7;
+    color: #E69C12;
+}
+
+.regras-activity-tag.ingles {
+    background-color: #CCFBF1;
+    color: #05888F;
+}
+
+.regras-activity-tag.educacao-fisica {
+    background-color: #FCE7F3;
+    color: #AC21A0;
+}
+
+.regras-activity-tag.ciencias-naturais {
+    background-color: #ECFCCB;
+    color: #749200;
+}
+
+.regras-activity-tag.educacao-visual {
+    background-color: #F3E8FF;
+    color: #6B21A8;
+}
+
+.regras-activity-tag.educacao-tecnologica {
+    background-color: #FFEDD5;
+    color: #C04E01;
+}
+
+.regras-activity-tag.educacao-musical {
+    background-color: #FEE2E2;
+    color: #CD0808;
+}
+
+/* Right Panel - Activity Details */
+.regras-activity-details {
+    flex: 1;
+    background-color: #F9FAFB;
+    overflow-y: auto;
+    padding: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.regras-activity-details-content {
+    background-color: #ffffff;
+    border-radius: 12px;
+    /* Folga reduzida (era padding 32 + margin 120/32 = 128px gastos por
+       cada eixo). Agora ~96px no eixo horizontal — preserva respiro
+       estético sem desperdiçar largura útil em viewports 1024-1440px. */
+    padding: 28px;
+    margin: 56px 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    width: calc(100% - 40px);
+    max-width: none;
+    box-sizing: border-box;
+}
+
+.regras-detail-header {
+    margin-bottom: 24px;
+}
+
+.regras-detail-header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.regras-detail-header-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.regras-detail-header-right {
+    flex-shrink: 0;
+}
+
+.regras-detail-title {
+    font-size: calc(20px * var(--mp-font-scale, 1));
+    font-weight: 700;
+    color: #1F2937;
+    margin: 0 0 0 0;
+    line-height: 1.2;
+}
+
+.regras-detail-subtitle {
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    color: #6B7280;
+    margin: 8px 0 0 0;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.regras-detail-subtitle-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    color: #6B7280;
+}
+
+.regras-detail-subtitle-item svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.regras-detail-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    font-weight: 400;
+    margin-top: 8px;
+}
+
+.regras-detail-badge.portugues {
+    background-color: #DBEAFE;
+    color: #07489E;
+}
+
+.regras-detail-badge.matematica {
+    background-color: #DCFCE1;
+    color: #007D08;
+}
+
+/* Banner */
+.regras-detail-banner {
+    width: 100%;
+    height: 135px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    background-size: cover;
+    background-image: url('/dash/assets/img/banner.png');
+    /* background: linear-gradient(to right, #E9D5FF 0%, #4A5568 100%); */
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    position: relative;
+    overflow: hidden;
+    padding-right: 40px;
+}
+
+/* Banner dinâmico (curso): imagem do banco ou placeholder; sem imagem fixa do CSS */
+.regras-detail-banner.regras-detail-banner-dynamic {
+    background-image: none;
+    padding: 0;
+}
+.regras-detail-banner.regras-detail-banner-dynamic .regras-detail-banner-bus {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.regras-detail-banner-bus:not(.regras-detail-banner-bus--media-placeholder) .mp-content-media-placeholder {
+    display: none;
+}
+
+.regras-detail-banner.regras-detail-banner-dynamic:has(.regras-detail-banner-bus--media-placeholder) {
+    height: 200px;
+}
+
+/* Placeholder multimédia (claro): fundo = cor_clara / disciplina_cor_background (inline); borda e texto alinhados à matéria */
+.regras-detail-banner-dynamic .regras-detail-banner-bus--media-placeholder {
+    background-image: none !important;
+    border-radius: 12px;
+    border: 1px solid #d1d5db;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+    .regras-detail-banner-dynamic .regras-detail-banner-bus--media-placeholder {
+        border: 1px solid color-mix(in srgb, var(--atividade-materia-cor, #166534) 32%, #d1d5db 68%);
+    }
+}
+
+.regras-detail-banner-bus--media-placeholder .mp-content-media-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 12px 16px;
+    border-radius: inherit;
+    background-color: transparent;
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.regras-detail-banner-bus--media-placeholder .mp-content-media-placeholder * {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.regras-detail-banner-bus--media-placeholder .mp-content-media-placeholder__icon,
+.regras-detail-banner-bus--media-placeholder .mp-content-media-placeholder__frame {
+    display: none !important;
+}
+
+.regras-detail-banner-bus--media-placeholder .mp-content-media-placeholder__inner {
+    gap: 0.22em;
+    max-width: none;
+    width: 100%;
+}
+
+.regras-detail-banner-bus--media-placeholder .mp-content-media-placeholder__label {
+    font-size: clamp(1.45rem, 8vw, 2.85rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.08;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+    color: var(--atividade-materia-cor, #166534);
+}
+
+.regras-detail-banner-bus--media-placeholder .mp-content-media-placeholder__label--stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.14em;
+    width: 100%;
+}
+
+.regras-detail-banner-bus--media-placeholder .mp-content-media-placeholder__label-line {
+    display: block;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    line-height: 1.08;
+    color: inherit;
+}
+
+/* Description */
+.regras-detail-description {
+    font-size: calc(16px * var(--mp-font-scale, 1));
+    color: #6B7280;
+    font-weight: 400;
+    line-height: normal;
+    margin-bottom: 22px;
+}
+
+/* Learning Objectives */
+.regras-learning-section {
+    padding: 24px;
+    border-radius: 12px;
+    background-color: #F5F5F580;
+    margin-bottom: 28px;
+}
+
+.regras-learning-title {
+    font-size: calc(16px * var(--mp-font-scale, 1));
+    font-weight: 700;
+    color: #1F2937;
+    margin: 0 0 16px 0;
+}
+
+.regras-learning-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.regras-learning-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.regras-learning-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: #10B981;
+    margin-top: 2px;
+}
+
+.regras-learning-icon i {
+    font-size: calc(16px * var(--mp-font-scale, 1));
+}
+
+.regras-learning-text {
+    font-size: calc(16px * var(--mp-font-scale, 1));
+    color: #6B7280;
+    font-weight: 400;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Score Section */
+.regras-score-section {
+    margin-bottom: 24px;
+}
+
+.regras-score-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.regras-score-title {
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    font-weight: 400;
+    color: #6B7280;
+    margin: 0;
+}
+
+.regras-score-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.regras-score-stars {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.regras-score-stars i {
+    font-size: calc(16px * var(--mp-font-scale, 1));
+    color: #FFD700;
+}
+
+.regras-score-value {
+    font-size: calc(16px * var(--mp-font-scale, 1));
+    font-weight: 700;
+    color: #1F2937;
+}
+
+/* Action Button — concluído/bloqueado: cinza plano; “Ver atividade”: amarelo (background completo evita gradiente por baixo) */
+.regras-action-button {
+    width: 100%;
+    padding: 16px 24px;
+    background-color: #d1d5db;
+    color: #9ca3af;
+    border: none;
+    border-radius: 12px;
+    font-size: calc(16px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: none;
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.regras-action-button:not(.regras-view-button) {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.regras-action-button:not(.regras-view-button):hover {
+    background-color: #e5e7eb;
+}
+
+.regras-action-button svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.regras-view-button {
+    background: #ffd300;
+    background-image: none;
+    color: #000000;
+    border: none;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.regras-view-button:hover {
+    background: #ffc700;
+    background-image: none;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
+}
+
+.regras-view-button svg path {
+    fill: #000000;
+}
+
+/* Responsive
+   Antecipámos o breakpoint de 1024 para 1180px para eliminar a "zona morta"
+   1024-1280px em que a coluna esquerda (679px) engolia o painel central.
+   Abaixo de 1180px o layout passa a coluna (lista em cima, detalhes abaixo). */
+@media (max-width: 1180px) {
+    .regras-main-layout {
+        flex-direction: column;
+    }
+
+    .regras-left-panel-wrapper {
+        flex: 0 0 auto;
+        width: 100%;
+        max-height: 360px;
+        border-right: none;
+        border-bottom: 1px solid #D9D9D9;
+        height: auto;
+    }
+
+    .regras-activity-list {
+        width: 100%;
+        max-height: 300px;
+        border-right: none;
+        border-bottom: 1px solid #E5E7EB;
+    }
+
+    .regras-activity-details {
+        height: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .regras-seguranca-wrapper {
+        margin-left: 0;
+        width: 100%;
+    }
+    
+    .regras-header-section {
+        padding: 16px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    
+    .regras-header-right {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    
+    .regras-activity-details {
+        padding: 20px;
+    }
+    
+    .regras-detail-title {
+        font-size: calc(24px * var(--mp-font-scale, 1));
+    }
+    
+    .regras-detail-banner {
+        height: 150px;
+    }
+    
+    .regras-activity-list {
+        width: 100%;
+        min-width: 100%;
+    }
+}
+

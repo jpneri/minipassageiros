@@ -1,0 +1,412 @@
+/*
+ * Modal de progressão automática de ano letivo.
+ * Paleta e raios alinhados ao resto do dash (ver assets/css/home.css):
+ *   amarelo CTA #FFD300 / hover #FFC700 / soft #FFFBE6
+ *   texto    #1F2937 / muted #6B7280
+ *   border   #E5E7EB
+ *   raios    8 / 12 / 20px
+ */
+
+/* ---------- estrutura geral ---------- */
+
+.progressao-ano-modal-root .progressao-ano-modal__dialog {
+    width: min(520px, 100%);
+    margin: 1.75rem auto;
+}
+
+.progressao-ano-modal {
+    border-radius: 20px;
+    border: none;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.16);
+    background: #ffffff;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+
+/* ---------- cabeçalho ---------- */
+
+.progressao-ano-modal__header {
+    padding: 24px 24px 16px;
+    background: linear-gradient(135deg, #FFFBE6 0%, #FFF6CC 100%);
+    border-bottom: 1px solid rgba(255, 211, 0, 0.32);
+}
+
+.progressao-ano-modal__identidade {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.progressao-ano-modal__icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    background: #FFD300;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(255, 211, 0, 0.4);
+}
+
+.progressao-ano-modal__icon img {
+    display: block;
+}
+
+.progressao-ano-modal__titles {
+    flex: 1;
+    min-width: 0;
+}
+
+.progressao-ano-modal__title {
+    margin: 0 0 4px;
+    font-size: calc(20px * var(--mp-font-scale, 1));
+    font-weight: 800;
+    color: #1F2937;
+    line-height: 1.25;
+}
+
+.progressao-ano-modal__sub {
+    margin: 0;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    font-weight: 500;
+    color: #4B5563;
+    line-height: 1.45;
+}
+
+.progressao-ano-modal__sub strong {
+    color: #1F2937;
+    font-weight: 700;
+}
+
+/* ---------- corpo ---------- */
+
+.progressao-ano-modal__body {
+    padding: 20px 24px 8px;
+}
+
+.progressao-ano-modal__opcoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+/* ---------- cartão-opção (radio rico) ---------- */
+
+.progressao-option {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    background: #ffffff;
+    transition:
+        border-color 0.18s ease,
+        background-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.05s ease;
+    margin: 0;
+}
+
+.progressao-option:hover {
+    border-color: #FFD300;
+    background: #FFFBE6;
+}
+
+.progressao-option:focus-within {
+    outline: 2px solid #FFD300;
+    outline-offset: 2px;
+}
+
+.progressao-option:active {
+    transform: scale(0.998);
+}
+
+.progressao-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.progressao-option__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.progressao-option__title {
+    font-size: calc(15px * var(--mp-font-scale, 1));
+    font-weight: 700;
+    color: #1F2937;
+    line-height: 1.3;
+}
+
+.progressao-option__hint {
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    color: #6B7280;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.progressao-option__check {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #D1D5DB;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    font-size: 12px;
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease;
+}
+
+/* Selecionado */
+.progressao-option input[type="radio"]:checked ~ .progressao-option__check {
+    background: #FFD300;
+    border-color: #FFD300;
+    color: #1F2937;
+}
+
+.progressao-option:has(input[type="radio"]:checked) {
+    border-color: #FFD300;
+    background: #FFFBE6;
+    box-shadow: 0 4px 12px rgba(255, 211, 0, 0.18);
+}
+
+/* Fallback (browsers sem :has): JS aplica .is-selected */
+.progressao-option.is-selected {
+    border-color: #FFD300;
+    background: #FFFBE6;
+    box-shadow: 0 4px 12px rgba(255, 211, 0, 0.18);
+}
+
+.progressao-option.is-selected .progressao-option__check {
+    background: #FFD300;
+    border-color: #FFD300;
+    color: #1F2937;
+}
+
+/* Variante "primária" (recomendada / sugestão) — borda mais marcada */
+.progressao-option--primary {
+    border-color: #FFE57A;
+    background: #FFFEF5;
+}
+
+/* ---------- select aninhado (Estou noutro ano) ---------- */
+
+.progressao-option__select-wrapper {
+    margin-top: 8px;
+    width: 100%;
+}
+
+.progressao-option__select-wrapper.d-none {
+    display: none !important;
+}
+
+.progressao-option__select {
+    border-radius: 8px;
+    border: 1px solid #E5E7EB;
+    padding: 8px 12px;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    font-weight: 500;
+    color: #1F2937;
+    background-color: #ffffff;
+}
+
+.progressao-option__select:focus {
+    border-color: #FFD300;
+    box-shadow: 0 0 0 3px rgba(255, 211, 0, 0.25);
+    outline: none;
+}
+
+/* ---------- currículo adaptado + nota ---------- */
+
+.progressao-ano-modal__adaptado {
+    padding: 12px 14px;
+    background: #F9FAFB;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    margin-top: 14px !important;
+}
+
+.progressao-ano-modal__adaptado .form-check-input {
+    cursor: pointer;
+    margin-top: 0.25rem;
+}
+
+.progressao-ano-modal__adaptado .form-check-input:checked {
+    background-color: #FFD300;
+    border-color: #FFD300;
+}
+
+.progressao-ano-modal__adaptado .form-check-input:focus {
+    box-shadow: 0 0 0 3px rgba(255, 211, 0, 0.25);
+    border-color: #FFD300;
+}
+
+.progressao-ano-modal__adaptado .form-check-label {
+    font-size: calc(13px * var(--mp-font-scale, 1));
+    font-weight: 600;
+    color: #1F2937;
+    cursor: pointer;
+}
+
+.progressao-ano-modal__nota {
+    margin: 14px 0 0;
+    font-size: calc(12.5px * var(--mp-font-scale, 1));
+    color: #6B7280;
+    line-height: 1.45;
+}
+
+.progressao-ano-modal__nota i {
+    color: #9CA3AF;
+    margin-right: 6px;
+}
+
+/* ---------- rodapé ---------- */
+
+.progressao-ano-modal__footer {
+    border-top: 1px solid #F3F4F6;
+    padding: 16px 24px 20px;
+    gap: 10px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.progressao-ano-modal__btn-adiar {
+    background: transparent;
+    color: #6B7280;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: 600;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.progressao-ano-modal__btn-adiar:hover {
+    background: #F9FAFB;
+    color: #1F2937;
+    border-color: #D1D5DB;
+}
+
+.progressao-ano-modal__btn-confirmar {
+    background: #FFD300;
+    color: #1F2937;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 22px;
+    font-weight: 700;
+    font-size: calc(14px * var(--mp-font-scale, 1));
+    display: inline-flex;
+    align-items: center;
+    transition: background-color 0.15s ease, transform 0.05s ease;
+}
+
+.progressao-ano-modal__btn-confirmar:hover {
+    background: #FFC700;
+    color: #1F2937;
+}
+
+.progressao-ano-modal__btn-confirmar:active {
+    transform: scale(0.99);
+}
+
+.progressao-ano-modal__btn-confirmar:disabled,
+.progressao-ano-modal__btn-confirmar[aria-busy="true"] {
+    opacity: 0.7;
+    cursor: progress;
+    background: #FFE57A;
+}
+
+/* ---------- alert ---------- */
+
+#progressao-feedback.alert-danger {
+    background-color: #FEF2F2;
+    border-color: #FCA5A5;
+    color: #991B1B;
+}
+
+#progressao-feedback.alert-success {
+    background-color: #ECFDF5;
+    border-color: #6EE7B7;
+    color: #065F46;
+}
+
+/* ---------- toast "Lembrar amanhã" ---------- */
+
+.progressao-ano-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 24px);
+    z-index: 1090;
+    max-width: min(440px, calc(100vw - 32px));
+    padding: 12px 18px;
+    background: #1F2937;
+    color: #FFFFFF;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.35;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.progressao-ano-toast--show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+@media (max-width: 480px) {
+    .progressao-ano-toast {
+        bottom: 16px;
+        font-size: 0.88rem;
+        padding: 10px 14px;
+    }
+}
+
+/* ---------- responsivo ---------- */
+
+@media (max-width: 480px) {
+    .progressao-ano-modal-root .progressao-ano-modal__dialog {
+        margin: 0.75rem auto;
+    }
+
+    .progressao-ano-modal__header {
+        padding: 18px 18px 14px;
+    }
+
+    .progressao-ano-modal__body {
+        padding: 16px 18px 8px;
+    }
+
+    .progressao-ano-modal__footer {
+        padding: 14px 18px 18px;
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .progressao-ano-modal__btn-adiar,
+    .progressao-ano-modal__btn-confirmar {
+        width: 100%;
+        justify-content: center;
+    }
+}

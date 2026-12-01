@@ -1,0 +1,5 @@
+﻿{% if painel_tipo_usuario() == 'professor' %}
+    {% include 'home/index.professor.html.twig' %}
+                                                            {% else %}
+    {% include 'home/index.aluno.html.twig' %}
+                                            {% endif %}

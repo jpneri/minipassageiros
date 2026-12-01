@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ assunto }}</title>
+  <style>
+    @media only screen and (max-width: 620px) {
+      .mp-wrapper { width: 100% !important; }
+      .mp-padding { padding: 16px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;background:#F3F4F6;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#111827;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+    {{ preview_text }}
+  </div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="padding:22px 10px;background:#F3F4F6;">
+    <tr>
+      <td align="center">
+        <table role="presentation" class="mp-wrapper" width="660" cellspacing="0" cellpadding="0" border="0" style="max-width:660px;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid rgba(0,0,0,0.08);">
+          <tr>
+            <td class="mp-padding" style="padding:22px 28px;background:#FFFFFF;border-bottom:3px solid #0D9488;">
+              <img src="{{ logo_url }}" width="224" alt="Mini Passageiros" style="display:block;border:0;max-width:224px;">
+              <div style="font-size:12px;color:#374151;margin-top:8px;">Novo reporte de suporte</div>
+            </td>
+          </tr>
+          <tr>
+            <td class="mp-padding" style="padding:28px;">
+              <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;">{{ report.referencia|default('MP-000000') }}</h1>
+              <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#374151;">
+                <strong>Tipo:</strong> {{ report.tipo_label|default(report.tipo|default('—')) }}<br>
+                <strong>Assunto:</strong> {{ report.assunto|default('—')|e }}<br>
+                <strong>Data:</strong> {{ report.criado_em|default('—') }}
+              </p>
+
+              <div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;padding:16px;margin-bottom:16px;">
+                <div style="font-size:12px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">Descrição</div>
+                <div style="font-size:15px;line-height:1.6;white-space:pre-wrap;">{{ report.descricao|default('')|e }}</div>
+              </div>
+
+              {% if report.pagina_url|default('') %}
+              <p style="margin:0 0 16px;font-size:14px;line-height:1.5;">
+                <strong>Página:</strong> <a href="{{ report.pagina_url|e('html_attr') }}" style="color:#0D9488;">{{ report.pagina_url|e }}</a>
+              </p>
+              {% endif %}
+
+              <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:16px;">
+                <div style="font-size:12px;font-weight:700;color:#065F46;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">Utilizador</div>
+                <p style="margin:0;font-size:14px;line-height:1.6;">
+                  {{ contexto.nome|default('—')|e }} ({{ contexto.tipo_label|default(contexto.tipo_usuario|default('—'))|e }})<br>
+                  {{ contexto.email|default('—')|e }}
+                  {% if contexto.codigo_unico|default('') %}<br>Código: {{ contexto.codigo_unico|e }}{% endif %}
+                </p>
+                {% if contexto.tutor|default(null) %}
+                <p style="margin:12px 0 0;font-size:14px;line-height:1.6;">
+                  <strong>Tutor:</strong> {{ contexto.tutor.nome|default('—')|e }} — {{ contexto.tutor.email|default('—')|e }}
+                  {% if contexto.tutor.codigo_unico|default('') %}<br>Código tutor: {{ contexto.tutor.codigo_unico|e }}{% endif %}
+                </p>
+                {% endif %}
+                {% if contexto.perfil|default(null) %}
+                <p style="margin:12px 0 0;font-size:14px;line-height:1.6;">
+                  <strong>Perfil:</strong> {{ contexto.perfil.nome|default('—')|e }}
+                  {% if contexto.perfil.ciclo_escolar|default('') %} · {{ contexto.perfil.ciclo_escolar|e }}{% endif %}
+                </p>
+                {% endif %}
+                {% if report.request_ip|default('') %}
+                <p style="margin:12px 0 0;font-size:12px;color:#6B7280;">IP: {{ report.request_ip|e }}</p>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

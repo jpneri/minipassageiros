@@ -1,0 +1,122 @@
+{# ============================================================================
+   Partial: Modal de pré-visualização de atividade
+   ----------------------------------------------------------------------------
+   Reutilizável em qualquer página que precise abrir o preview de uma
+   atividade através do componente JS `window.MpAtividadePreview`.
+
+   Requer:
+     - CSS .................. /assets/css/atividade-preview.css
+     - JS ................... /assets/js/disciplinas-chips.js  (carregar primeiro)
+     - JS ................... /assets/js/atividade-preview.js
+     - Bootstrap 5 (Modal)
+
+   Uso típico no template consumidor:
+
+       {% include 'partials/atividade-preview-modal.html.twig' %}
+       <link rel="stylesheet" href="/assets/css/atividade-preview.css">
+       <script src="/assets/js/disciplinas-chips.js" defer></script>
+       <script src="/assets/js/atividade-preview.js" defer></script>
+
+   E depois no JavaScript que renderiza a lista de atividades:
+
+       html += window.MpAtividadePreview.renderEyeButton(id, disciplinaId, titulo);
+       ...
+       window.MpAtividadePreview.wireEyeButtons(containerEl, {
+           getAtividade: function (atvId) { return atividadesById.get(atvId); },
+           footerLabel: 'Selecionar para atribuir',
+           onSelect: function (atvId) { ... }
+       });
+============================================================================ #}
+<div class="modal fade prof-modal-preview" id="atividade-preview-modal" tabindex="-1"
+     aria-hidden="true" aria-labelledby="atividade-preview-titulo atividade-preview-nome">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content prof-modal-preview__content">
+            <div class="modal-header prof-modal-preview__header">
+                <div class="prof-modal-preview__identidade">
+                    <div class="prof-modal-preview__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path fill="currentColor" d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 11.5A4.5 4.5 0 1 1 16.5 12 4.5 4.5 0 0 1 12 16.5zm0-7A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h5 class="modal-title prof-modal-preview__title" id="atividade-preview-titulo">Pré-visualizar atividade</h5>
+                        <p class="prof-modal-preview__subtitle" id="atividade-preview-subtitulo">Vê como esta atividade aparece antes de a usar.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body prof-modal-preview__body" aria-live="polite">
+                <div class="prof-modal-preview__banner d-none" id="atividade-preview-banner-wrap">
+                    <img class="prof-modal-preview__banner-img" id="atividade-preview-cover" alt="" />
+                </div>
+
+                <div class="prof-modal-preview__lead">
+                    <h4 class="prof-modal-preview__nome" id="atividade-preview-nome">&hellip;</h4>
+                    <div class="prof-modal-preview__chips" id="atividade-preview-meta-chips"></div>
+                </div>
+
+                <div class="prof-modal-preview__skeleton" id="atividade-preview-skeleton" aria-hidden="true">
+                    <div class="ph-line short"></div>
+                    <div class="ph-block"></div>
+                </div>
+
+                <div class="prof-modal-preview__inner d-none" id="atividade-preview-inner">
+                    <section class="prof-modal-preview__section" id="atividade-preview-resumo-wrap">
+                        <h6 class="prof-modal-preview__section-title"><i class="fas fa-align-left" aria-hidden="true"></i> Conteúdo</h6>
+                        <div class="prof-modal-preview__resumo" id="atividade-preview-resumo"></div>
+                    </section>
+                    <section class="prof-modal-preview__section d-none" id="atividade-preview-perguntas-wrap">
+                        <h6 class="prof-modal-preview__section-title">
+                            <i class="fas fa-list-ol" aria-hidden="true"></i> Perguntas
+                            <span class="prof-modal-preview__count" id="atividade-preview-perguntas-count"></span>
+                        </h6>
+                        <ol class="prof-modal-preview__perguntas" id="atividade-preview-perguntas"></ol>
+                    </section>
+                    <section class="prof-modal-preview__section d-none" id="atividade-preview-anexos-wrap">
+                        <h6 class="prof-modal-preview__section-title">
+                            <i class="fas fa-paperclip" aria-hidden="true"></i> Anexos
+                            <span class="prof-modal-preview__count" id="atividade-preview-anexos-count"></span>
+                        </h6>
+                        <ul class="prof-modal-preview__anexos" id="atividade-preview-anexos"></ul>
+                    </section>
+                    <div class="prof-modal-preview__empty d-none" id="atividade-preview-empty" role="status" aria-live="polite">
+                        <div class="prof-modal-preview__empty-icon" aria-hidden="true">
+                            <i class="fa-regular fa-folder-open"></i>
+                        </div>
+                        <div>
+                            <p class="prof-modal-preview__empty-title">Sem pré-visualização disponível</p>
+                            <p class="prof-modal-preview__empty-desc">
+                                Esta atividade ainda não tem texto, perguntas ou anexos para mostrar.
+                                Abre a página completa para veres todos os detalhes.
+                            </p>
+                            <div class="prof-modal-preview__empty-actions">
+                                <button type="button"
+                                        class="prof-modal-preview__empty-btn prof-modal-preview__empty-btn--primary"
+                                        id="atividade-preview-empty-abrir">
+                                    <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>
+                                    Abrir página completa
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="prof-modal-preview__alert d-none" id="atividade-preview-erro" role="alert">
+                    <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+                    <span id="atividade-preview-erro-msg">Não foi possível carregar a pré-visualização.</span>
+                </div>
+            </div>
+            <div class="modal-footer prof-modal-preview__footer">
+                <a class="btn prof-modal-percurso__btn-muted prof-modal-preview__btn-abrir disabled" id="atividade-preview-abrir"
+                   href="#" target="_blank" rel="noopener" aria-disabled="true">
+                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    Abrir página completa
+                </a>
+                <button type="button" class="btn prof-modal-percurso__btn-primary prof-modal-preview__btn-selecionar d-none" id="atividade-preview-selecionar">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    Selecionar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

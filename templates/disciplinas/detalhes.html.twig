@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Mini Passageiros</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/detalhes_disciplinas.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+    {% include '_mp_ca_dialog_assets.html.twig' %}
+    <style>
+        :root {
+            --disciplina-cor: {{ disciplina.cor|default(corDisciplina)|default('#22C55E')|e('html') }};
+        }
+        .teacher-list-item.active {
+            background-color: {{ corDisciplina|default('#22C55E') }}1A;
+            border-left-color: {{ corDisciplina|default('#22C55E') }};
+            border-bottom-color: {{ corDisciplina|default('#22C55E') }};
+        }
+        .teacher-tag-subject {
+            --mp-tag-materia-cor: {{ disciplina.cor|default(corDisciplina)|default('#22C55E')|e('html') }};
+            --mp-tag-materia-bg: {{ disciplina.cor_clara|default(corClaraDisciplina)|default('#DCFCE1')|e('html') }};
+            background-color: {{ disciplina.cor_clara|default(corClaraDisciplina)|default('#DCFCE1')|e('html') }};
+            color: {{ disciplina.cor|default(corDisciplina)|default('#22C55E')|e('html') }};
+        }
+        .teacher-list {
+            border-top: 1px solid {{ corDisciplina|default('#22C55E') }}47;
+        }
+        
+        /* Estilos do botão expansível */
+        .btn-lista {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background-color: #f5f5f5;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-size: 15px;
+            color: #333;
+            width: 48px;
+            height: 48px;
+            overflow: hidden;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .btn-lista .icon-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 19px;
+            position: relative;
+            flex-shrink: 0;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .btn-lista .icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .icon-heart {
+            width: 20px;
+            height: 19px;
+            opacity: 1;
+        }
+
+        .icon-checkmark {
+            width: 14px;
+            height: 16px;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+
+        .btn-lista .icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .btn-lista:hover {
+                background-color: var(--lista-btn-color, #10b981);
+                transition: all 0.3s ease;
+            }
+
+            .btn-lista:hover .icon-heart svg path {
+                stroke: white;
+                fill: white;
+                transition: stroke 0.3s ease, fill 0.3s ease;
+            }
+
+            .btn-lista.ativo:hover {
+                background-color: var(--lista-btn-color, #10b981);
+            }
+
+            .btn-lista.ativo:hover .icon-heart svg path {
+                stroke: transparent;
+                fill: transparent;
+            }
+        }
+
+        .btn-lista .icon-heart svg path {
+            stroke: #9CA3AF;
+            fill: transparent;
+            transition: stroke 0.3s ease, fill 0.3s ease;
+        }
+
+        .btn-lista .texto {
+            opacity: 0;
+            width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-weight: 500;
+            margin-left: 0;
+            font-size: 15px;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-lista.ativo {
+            border-radius: 12px;
+            border: 0 solid #E5E7EB;
+            background: var(--lista-btn-color, #10B981);
+            box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.05);
+            color: white;
+            width: 170px;
+            justify-content: flex-end;
+            flex-direction: row-reverse;
+            padding: 12px 18px;
+            gap: 8px;
+        }
+
+        .btn-lista.ativo .icon-heart {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+
+        .btn-lista.ativo .icon-checkmark {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .btn-lista.ativo .texto {
+            opacity: 1;
+            width: 118px;
+            margin-left: 0;
+            color: #FFF;
+            font-family: Inter;
+            font-size: 16px;
+            font-style: normal;
+            font-weight: 600;
+            line-height: normal;
+        }
+
+        .btn-lista.ativo .icon-container {
+            width: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            {% include 'layouts/sidebar.html.twig' %}
+
+            <!-- Main Content Wrapper -->
+            <div class="main-content-wrapper">
+                <!-- Main Content (Sidebar de Filtros) -->
+                <div class="main-content" style="position: fixed; top: 0; left: 70px; height: 100vh; overflow-y: auto; z-index: 10;">
+                    <!-- Header -->
+                    <header class="main-header">
+                        <div class="header-logo">
+                            <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+                        </div>
+                    </header>
+
+                    <!-- Content Area -->
+                    <div class="content-wrapper">
+                        <h2 class="section-title">Pesquisar</h2>
+
+                        <!-- Search Input -->
+                        <div class="search-container">
+                            <div class="input-wrapper">
+                                <i class="fas fa-search search-icon"></i>
+                                <input type="text" class="search-input" placeholder="Pesquisar...">
+                            </div>
+                        </div>
+
+                        <!-- Active Filters -->
+                        <div class="filters-active" id="active-filters">
+                            <!-- Tags serão adicionadas dinamicamente via JavaScript -->
+                        </div>
+
+                        <!-- Refine Section -->
+                        <h2 class="section-title">Refinar</h2>
+
+                        <div class="refine-options">
+                            <!-- Professor(a) -->
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="professor">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="14" viewBox="0 0 18 14" fill="none">
+                                        <path d="M4.5 1.75C4.5 0.784766 5.30719 0 6.3 0H16.2C17.1928 0 18 0.784766 18 1.75V9.625C18 10.5902 17.1928 11.375 16.2 11.375H9.4725C9.14062 10.6777 8.63156 10.0762 7.99875 9.625H10.8V8.75C10.8 8.26602 11.2022 7.875 11.7 7.875H13.5C13.9978 7.875 14.4 8.26602 14.4 8.75V9.625H16.2V1.75H6.3V3.09258C5.77125 2.79453 5.15531 2.625 4.5 2.625V1.75ZM4.5 3.5C4.85457 3.5 5.20567 3.5679 5.53325 3.69982C5.86083 3.83174 6.15847 4.02509 6.40919 4.26884C6.65991 4.5126 6.85879 4.80198 6.99448 5.12046C7.13016 5.43894 7.2 5.78028 7.2 6.125C7.2 6.46972 7.13016 6.81106 6.99448 7.12954C6.85879 7.44802 6.65991 7.7374 6.40919 7.98116C6.15847 8.22491 5.86083 8.41827 5.53325 8.55018C5.20567 8.6821 4.85457 8.75 4.5 8.75C4.14543 8.75 3.79433 8.6821 3.46675 8.55018C3.13918 8.41827 2.84153 8.22491 2.59081 7.98116C2.34009 7.7374 2.14121 7.44802 2.00553 7.12954C1.86984 6.81106 1.8 6.46972 1.8 6.125C1.8 5.78028 1.86984 5.43894 2.00553 5.12046C2.14121 4.80198 2.34009 4.5126 2.59081 4.26884C2.84153 4.02509 3.13918 3.83174 3.46675 3.69982C3.79433 3.5679 4.14543 3.5 4.5 3.5ZM3.74906 9.625H5.24813C7.32094 9.625 9 11.2574 9 13.2699C9 13.6719 8.66531 14 8.24906 14H0.750938C0.334688 14 0 13.6746 0 13.2699C0 11.2574 1.67906 9.625 3.74906 9.625Z" fill="#6B7280"/>
+                                    </svg>
+                                    <span>Professor(a)</span>
+                                </div>
+                                <div class="refine-dropdown" style="display: none;">
+                                    <label class="filter-option">
+                                        <input type="radio" name="professor" value="meus" class="filter-radio">
+                                        <span>Meus professores</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="radio" name="professor" value="todos" class="filter-radio" checked>
+                                        <span>Todos</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Ano -->
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="ano">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M22 9L12 5L2 9L12 13L22 9ZM22 9V15M6 10.6V16C6 16.7956 6.63214 17.5587 7.75736 18.1213C8.88258 18.6839 10.4087 19 12 19C13.5913 19 15.1174 18.6839 16.2426 18.1213C17.3679 17.5587 18 16.7956 18 16V10.6" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Ano</span>
+                                </div>
+                                <div class="refine-dropdown" style="display: none;">
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="5º Ano" class="filter-checkbox" data-category="ano">
+                                        <span>5º Ano</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="6º Ano" class="filter-checkbox" data-category="ano">
+                                        <span>6º Ano</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="9º Ano" class="filter-checkbox" data-category="ano">
+                                        <span>9º Ano</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Tema -->
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="tema">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M6.5 7.5C6.5 7.76522 6.60536 8.01957 6.79289 8.20711C6.98043 8.39464 7.23478 8.5 7.5 8.5C7.76522 8.5 8.01957 8.39464 8.20711 8.20711C8.39464 8.01957 8.5 7.76522 8.5 7.5C8.5 7.23478 8.39464 6.98043 8.20711 6.79289C8.01957 6.60536 7.76522 6.5 7.5 6.5C7.23478 6.5 6.98043 6.60536 6.79289 6.79289C6.60536 6.98043 6.5 7.23478 6.5 7.5Z" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M3 6V11.172C3.00011 11.7024 3.2109 12.211 3.586 12.586L11.296 20.296C11.748 20.7479 12.3609 21.0017 13 21.0017C13.6391 21.0017 14.252 20.7479 14.704 20.296L20.296 14.704C20.7479 14.252 21.0017 13.6391 21.0017 13C21.0017 12.3609 20.7479 11.748 20.296 11.296L12.586 3.586C12.211 3.2109 11.7024 3.00011 11.172 3H6C5.20435 3 4.44129 3.31607 3.87868 3.87868C3.31607 4.44129 3 5.20435 3 6Z" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Tema</span>
+                                </div>
+                                <div class="refine-dropdown" style="display: none;">
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Transporte Público" class="filter-checkbox" data-category="tema">
+                                        <span>Transporte Público</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Sustentabilidade" class="filter-checkbox" data-category="tema">
+                                        <span>Sustentabilidade</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Cidadania" class="filter-checkbox" data-category="tema">
+                                        <span>Cidadania</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Futuro e Inovação" class="filter-checkbox" data-category="tema">
+                                        <span>Futuro e Inovação</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Disciplina -->
+                            <div class="refine-group">
+                                <div class="refine-item refine-item-toggle" data-filter="disciplina">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M5 18C5 18.5304 5.21071 19.0391 5.58579 19.4142C5.96086 19.7893 6.46957 20 7 20H19V4H7C6.46957 4 5.96086 4.21071 5.58579 4.58579C5.21071 4.96086 5 5.46957 5 6V18ZM5 18C5 17.4696 5.21071 16.9609 5.58579 16.5858C5.96086 16.2107 6.46957 16 7 16H19M9 8H15" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Disciplina</span>
+                                </div>
+                                <div class="refine-dropdown" style="display: none;">
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Português" class="filter-checkbox" data-category="disciplina">
+                                        <span>Português</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Matemática" class="filter-checkbox" data-category="disciplina">
+                                        <span>Matemática</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Inglês" class="filter-checkbox" data-category="disciplina">
+                                        <span>Inglês</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="História e Geografia" class="filter-checkbox" data-category="disciplina">
+                                        <span>História e Geografia</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Ciências Naturais" class="filter-checkbox" data-category="disciplina">
+                                        <span>Ciências Naturais</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Educação Física" class="filter-checkbox" data-category="disciplina">
+                                        <span>Educação Física</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Educação Visual" class="filter-checkbox" data-category="disciplina">
+                                        <span>Educação Visual</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Educação Tecnológica" class="filter-checkbox" data-category="disciplina">
+                                        <span>Educação Tecnológica</span>
+                                    </label>
+                                    <label class="filter-option">
+                                        <input type="checkbox" value="Educação Musical" class="filter-checkbox" data-category="disciplina">
+                                        <span>Educação Musical</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="action-buttons">
+                            <button class="btn btn-clear">Limpar Filtros</button>
+                            <button class="btn btn-apply">Aplicar Filtros</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Miolo (Área Principal) -->
+                <div class="main-miolo" style="    padding-left: 250px;">
+                    <!-- Header Navigation -->
+                    <div class="miolo-header" style="border-bottom: none;">
+                        <button class="back-button" onclick="window.history.back()">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <div class="header-content">
+                            <h1 class="page-title">{{ nomeDisciplina }}</h1>
+                            <p class="page-subtitle">Encontrados {{ totalResultados }} resultados</p>
+                        </div>
+                    </div>
+
+                    <!-- Tabs Navigation -->
+                    <div class="tabs-container" style="border-bottom: none; margin-bottom: 0;">
+                        <button class="tab-button active" data-tab="todas">Todas</button>
+                        <button class="tab-button" data-tab="atividades">Atividades</button>
+                        <button class="tab-button" data-tab="recursos">Recursos</button>
+                    </div>
+                    
+                    <!-- Conteúdo da aba Todas (mostra tudo) -->
+                    <div class="tab-content" id="tab-todas" style="padding: 0 32px;">
+                    <!-- Seção: Continua de onde parou -->
+
+
+                    <!-- Seção: Atividades -->
+                    <div class="teacher-section section-recomendadas">
+                        <h2 class="section-title" style="                                
+                                color: #1F2937;
+                                font-family: Inter;
+                                font-size: 24px;
+                                font-style: normal;
+                                margin-bottom: 16px;
+                                font-weight: 700;
+                                line-height: normal;
+                                margin-left: 0px;">Atividades</h2>
+                        <div class="teacher-layout">
+                            <!-- Lista lateral -->
+                            <div class="teacher-list">
+                                {% for atividade in atividades %}
+                                <div class="teacher-list-item {% if loop.first %}active{% endif %}" data-atividade-id="{{ atividade.id }}">
+                                    <h3 class="teacher-list-title"><a href="/dash/atividades/detalhes/{{ disciplina.id }}/{{ atividade.id }}" style="color: inherit; text-decoration: none; cursor: pointer;">{{ atividade.titulo }}</a></h3>
+                                    <p class="teacher-list-subtitle">{{ atividade.subtitulo }}</p>
+                                </div>
+                                {% endfor %}
+                                {% if atividades|length > 0 %}
+                                <div class="teacher-list-footer">
+                                    chegou ao fim da lista
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Card principal -->
+                            <div class="teacher-card" style="--disciplina-cor: {{ disciplina.cor|default(corDisciplina)|default('#22C55E')|e('html_attr') }};{% if disciplina.cor or corDisciplina %} --lista-btn-color: {{ disciplina.cor|default(corDisciplina)|e('html_attr') }};{% endif %}">
+                                <div class="teacher-card-header">
+                                    <div class="teacher-card-title-group">
+                                        {% if atividades|length > 0 %}
+                                        <h3 class="teacher-card-title"><a href="/dash/atividades/detalhes/{{ disciplina.id }}/{{ atividades[0].id }}" style="color: inherit; text-decoration: none; cursor: pointer;">{{ atividades[0].titulo }}</a></h3>
+                                        {% else %}
+                                        <h3 class="teacher-card-title">Equipamentos de Proteção</h3>
+                                        {% endif %}
+                                        <div class="teacher-card-meta">
+                                            <span class="teacher-meta-item">
+                                                <svg style="margin-right: 6px;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M14.3385 5.99998L7.67179 3.33331L1.00513 5.99998L7.67179 8.66665L14.3385 5.99998ZM14.3385 5.99998V9.99998M3.67179 7.06663V10.6666C3.67179 11.1971 4.09322 11.7058 4.84337 12.0808C5.59351 12.4559 6.61093 12.6666 7.67179 12.6666C8.73266 12.6666 9.75008 12.4559 10.5002 12.0808C11.2504 11.7058 11.6718 11.1971 11.6718 10.6666V7.06663" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                5º Ano
+                                            </span>
+                                            <span class="teacher-meta-item">
+                                                <svg style="margin-right: 6px;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                Cidadania
+                                            </span>
+                                            <span class="teacher-meta-item">
+                                                <svg style="margin-right: 6px;" width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M5.75 5.375C5.75 4.6166 6.42266 4 7.25 4H15.5C16.3273 4 17 4.6166 17 5.375V11.5625C17 12.3209 16.3273 12.9375 15.5 12.9375H9.89375C9.61719 12.3896 9.19297 11.917 8.66562 11.5625H11V10.875C11 10.4947 11.3352 10.1875 11.75 10.1875H13.25C13.6648 10.1875 14 10.4947 14 10.875V11.5625H15.5V5.375H7.25V6.42988C6.80937 6.1957 6.29609 6.0625 5.75 6.0625V5.375ZM5.75 6.75C6.04547 6.75 6.33806 6.80335 6.61104 6.907C6.88402 7.01065 7.13206 7.16257 7.34099 7.35409C7.54992 7.54561 7.71566 7.77298 7.82873 8.02322C7.9418 8.27345 8 8.54165 8 8.8125C8 9.08335 7.9418 9.35155 7.82873 9.60178C7.71566 9.85202 7.54992 10.0794 7.34099 10.2709C7.13206 10.4624 6.88402 10.6144 6.61104 10.718C6.33806 10.8217 6.04547 10.875 5.75 10.875C5.45453 10.875 5.16194 10.8217 4.88896 10.718C4.61598 10.6144 4.36794 10.4624 4.15901 10.2709C3.95008 10.0794 3.78434 9.85202 3.67127 9.60178C3.5582 9.35155 3.5 9.08335 3.5 8.8125C3.5 8.54165 3.5582 8.27345 3.67127 8.02322C3.78434 7.77298 3.95008 7.54561 4.15901 7.35409C4.36794 7.16257 4.61598 7.01065 4.88896 6.907C5.16194 6.80335 5.45453 6.75 5.75 6.75ZM5.12422 11.5625H6.37344C8.10078 11.5625 9.5 12.8451 9.5 14.4264C9.5 14.7422 9.22109 15 8.87422 15H2.62578C2.27891 15 2 14.7443 2 14.4264C2 12.8451 3.39922 11.5625 5.12422 11.5625Z" fill="#6B7280"/>
+                                                </svg>
+                                                Profª Ana Paula
+                                            </span>
+                                            <span class="teacher-tag-subject">{{ disciplina.nome|default('Matemática')|e }}</span>
+                                        </div>
+                                    </div>
+                                    <button class="btn-lista" id="botao-lista">
+                                        <div class="icon-container">
+                                            <div class="icon icon-heart">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 19" fill="none">
+                                                    <path d="M17.513 9.58341L10.013 17.0114L2.513 9.58341C2.0183 9.10202 1.62864 8.52342 1.36854 7.88404C1.10845 7.24466 0.983558 6.55836 1.00173 5.86834C1.01991 5.17832 1.18076 4.49954 1.47415 3.87474C1.76755 3.24994 2.18713 2.69266 2.70648 2.23799C3.22583 1.78331 3.8337 1.4411 4.49181 1.23289C5.14991 1.02468 5.844 0.954991 6.53036 1.02821C7.21673 1.10143 7.8805 1.31596 8.47987 1.65831C9.07925 2.00066 9.60124 2.46341 10.013 3.01741C10.4265 2.46743 10.9491 2.00873 11.5481 1.67001C12.1471 1.3313 12.8095 1.11986 13.4939 1.04893C14.1784 0.977998 14.8701 1.04911 15.5258 1.2578C16.1815 1.46649 16.787 1.80828 17.3045 2.26177C17.8221 2.71526 18.2404 3.27069 18.5334 3.8933C18.8264 4.51591 18.9877 5.19229 19.0073 5.88012C19.0269 6.56794 18.9043 7.2524 18.6471 7.89066C18.39 8.52891 18.0039 9.10723 17.513 9.58941" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                            </div>
+                                            <div class="icon icon-checkmark">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 16" fill="none">
+                                                    <path d="M13.7063 3.2937C14.0969 3.68433 14.0969 4.3187 13.7063 4.70933L5.70627 12.7093C5.31565 13.1 4.68127 13.1 4.29065 12.7093L0.290649 8.70933C-0.0999756 8.3187 -0.0999756 7.68433 0.290649 7.2937C0.681274 6.90308 1.31565 6.90308 1.70627 7.2937L5.00002 10.5843L12.2938 3.2937C12.6844 2.90308 13.3188 2.90308 13.7094 3.2937H13.7063Z" fill="white"/>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <span class="texto">Na minha lista</span>
+                                    </button>
+                                </div>
+
+                                <!-- Área colorida no lugar da imagem -->
+                                {% set miniaturaPadraoAtividade = '/assets/img/atividade_detalhe/atividades_miniaturas/default.png' %}
+                                {% set slugMiniDisciplina = (disciplina.slug|default('default'))|replace({
+                                    'historia-e-geografia': 'historia-geografia',
+                                    'geografia-e-historia': 'historia-geografia'
+                                }) %}
+                                {% set miniaturaPorDisciplina = '/assets/img/atividade_detalhe/atividades_miniaturas/' ~ slugMiniDisciplina ~ '.svg' %}
+                                {% set primeiraMiniaturaAtividade = atividades[0].miniatura_atividade|default(atividades[0].imagem_principal|default(miniaturaPorDisciplina)) %}
+                                {% set primeiraHeroIsPlaceholder = (primeiraMiniaturaAtividade == miniaturaPorDisciplina) or ('/atividades_miniaturas/default.png' in primeiraMiniaturaAtividade) %}
+                                {% set primeira_cor_hero = atividades[0].cor|default(corDisciplina) %}
+                                {% set primeira_cor_clara_hero = atividades[0].cor_clara|default(corClaraDisciplina|default('#DCFCE1')) %}
+                                <div class="teacher-hero{% if primeiraHeroIsPlaceholder %} teacher-hero--placeholder teacher-hero--destaque-placeholder{% endif %}" style='background-image: url({{ primeiraMiniaturaAtividade|json_encode|raw }});'>
+                                    {% if primeiraHeroIsPlaceholder %}
+                                        <div class="disciplina-hero-miniatura-placeholder" role="img" aria-label="Destaque atividade" style="background-color: {{ primeira_cor_clara_hero|e('html_attr') }}; --atividade-materia-cor: {{ primeira_cor_hero|e('html_attr') }};">
+                                            <span class="disciplina-hero-miniatura-placeholder__line">Destaque</span>
+                                            <span class="disciplina-hero-miniatura-placeholder__line">atividade</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Descrição -->
+                                {% if atividades|length > 0 %}
+                                <p class="teacher-card-description">
+                                    {{ atividades[0].descricao }}
+                                </p>
+                                {% endif %}
+
+                                <!-- Botões de ação -->
+                                {% set primeiraAtividade = atividades[0]|default({}) %}
+                                {% set primeiraPdfUrl = primeiraAtividade.pdf_url|default('') %}
+                                {% if primeiraPdfUrl == '' and primeiraAtividade.pdf_anexo_id is defined and primeiraAtividade.pdf_anexo_id %}
+                                    {% set primeiraPdfUrl = '/api/v1/crm/anexos/arquivo/' ~ primeiraAtividade.pdf_anexo_id %}
+                                {% endif %}
+                                {% set primeiraTemPdf = (primeiraAtividade.possui_pdf|default(0) == 1) or (primeiraPdfUrl != '') %}
+                                <div class="teacher-card-actions">
+                                    <button id="btn-aprender" class="teacher-btn teacher-btn-primary mp-teacher-modo-btn" onclick="window.open('/dash/aprender/{{ disciplina.id|default(0) }}/{{ primeiraAtividade.id|default(0) }}', '_blank')" style="{{ (primeiraAtividade.modo_aprender|default(1) == 1) ? '' : 'display: none;' }}">
+                                        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <g clip-path="url(#clip0_282_5702)">
+                                            <path d="M5 2C5 0.896875 5.89687 0 7 0H18C19.1031 0 20 0.896875 20 2V11C20 12.1031 19.1031 13 18 13H10.525C10.1562 12.2031 9.59062 11.5156 8.8875 11H12V10C12 9.44687 12.4469 9 13 9H15C15.5531 9 16 9.44687 16 10V11H18V2H7V3.53437C6.4125 3.19375 5.72813 3 5 3V2ZM5 4C5.39397 4 5.78407 4.0776 6.14805 4.22836C6.51203 4.37913 6.84274 4.6001 7.12132 4.87868C7.3999 5.15726 7.62087 5.48797 7.77164 5.85195C7.9224 6.21593 8 6.60603 8 7C8 7.39397 7.9224 7.78407 7.77164 8.14805C7.62087 8.51203 7.3999 8.84274 7.12132 9.12132C6.84274 9.3999 6.51203 9.62087 6.14805 9.77164C5.78407 9.9224 5.39397 10 5 10C4.60603 10 4.21593 9.9224 3.85195 9.77164C3.48797 9.62087 3.15726 9.3999 2.87868 9.12132C2.6001 8.84274 2.37913 8.51203 2.22836 8.14805C2.0776 7.78407 2 7.39397 2 7C2 6.60603 2.0776 6.21593 2.22836 5.85195C2.37913 5.48797 2.6001 5.15726 2.87868 4.87868C3.15726 4.6001 3.48797 4.37913 3.85195 4.22836C4.21593 4.0776 4.60603 4 5 4ZM4.16563 11H5.83125C8.13437 11 10 12.8656 10 15.1656C10 15.625 9.62812 16 9.16562 16H0.834375C0.371875 16 0 15.6281 0 15.1656C0 12.8656 1.86563 11 4.16563 11Z" fill="#1F2937"/>
+                                            </g>
+                                            <defs>
+                                            <clipPath id="clip0_282_5702_1">
+                                            <path d="M0 0H20V16H0V0Z" fill="white"/>
+                                            </clipPath>
+                                            </defs>
+                                            </svg>
+                                        <span>Aprender</span>
+                                    </button>
+                                    <button id="btn-praticar" class="teacher-btn teacher-btn-secondary mp-teacher-modo-btn" onclick="window.open('/dash/praticar/{{ disciplina.id|default(0) }}/{{ primeiraAtividade.id|default(0) }}', '_blank')" style="{{ (primeiraAtividade.modo_praticar|default(1) == 1) ? '' : 'display: none;' }}">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M14 15L18.07 19.284C18.4128 19.6447 18.8632 19.8844 19.3538 19.9674C19.8444 20.0503 20.3487 19.9719 20.7909 19.744C21.2332 19.516 21.5896 19.1508 21.8067 18.7031C22.0238 18.2554 22.0899 17.7494 21.995 17.261L20.395 9.02899M8 9V11M7 10H9M14 10H16M15.5 5C16.8261 5 18.0978 5.52678 19.0355 6.46447C19.9732 7.40215 20.5 8.67392 20.5 10C20.5 11.3261 19.9732 12.5979 19.0355 13.5355C18.0978 14.4732 16.8261 15 15.5 15H10L5.985 19.227C5.64156 19.5886 5.1899 19.8288 4.69808 19.9113C4.20626 19.9939 3.70094 19.9143 3.25826 19.6847C2.81558 19.4551 2.45952 19.0878 2.24376 18.6382C2.02799 18.1886 1.9642 17.681 2.062 17.192L3.696 9.019C3.92281 7.88546 4.53539 6.86553 5.42949 6.13278C6.3236 5.40003 7.44399 4.99973 8.6 5H15.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        <span>Praticar</span>
+                                    </button>
+                                    <button id="btn-pdf" class="teacher-btn teacher-btn-outline" style="{{ primeiraTemPdf ? '' : 'display: none;' }}">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M4 17V19C4 19.5304 4.21071 20.0391 4.58579 20.4142C4.96086 20.7893 5.46957 21 6 21H18C18.5304 21 19.0391 20.7893 19.4142 20.4142C19.7893 20.0391 20 19.5304 20 19V17M7 11L12 16M12 16L17 11M12 16V4" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        <span>Descarregar PDF</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/auth-fetch.js"></script>
+    <script src="/assets/js/teacher-list-item.js"></script>
+    <script src="/assets/js/dash-a11y.js"></script>
+    <script src="/assets/js/mp-content-placeholders.js"></script>
+    <script src="/assets/js/disciplina_miniatura_slug.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/assets/js/home.js"></script>
+    <script src="/assets/js/atividade.js"></script>
+    <script>
+        // DADOS DINÂMICOS DAS ATIVIDADES - Carregados do JSON via PHP
+        const atividadesData = {
+            recomendadas: {{ atividades|json_encode|raw }}
+        };
+        
+        // ID da disciplina atual
+        const disciplinaId = {{ disciplina.id|default(0) }};
+        const disciplinaSlug = {{ disciplina.slug|default('default')|json_encode|raw }};
+        const corDisciplinaPadrao = {{ corDisciplina|default('#22C55E')|json_encode|raw }};
+        const corClaraDisciplinaPadrao = {{ corClaraDisciplina|default('#DCFCE1')|json_encode|raw }};
+
+        function estiloTagMateria(atividade) {
+            const cor = atividade.disciplina_cor || atividade.cor || corDisciplinaPadrao;
+            const bg = atividade.disciplina_cor_background || atividade.cor_clara || corClaraDisciplinaPadrao;
+            const esc = (v) => String(v || '').replace(/"/g, '&quot;');
+            return `--mp-tag-materia-cor: ${esc(cor)}; --mp-tag-materia-bg: ${esc(bg)}; color: ${esc(cor)}; background-color: ${esc(bg)};`;
+        }
+        const tokenApi = localStorage.getItem('mini_passageiros_api_key')
+            || localStorage.getItem('token')
+            || sessionStorage.getItem('mini_passageiros_api_key')
+            || sessionStorage.getItem('token')
+            || '';
+        const miniaturaPadraoAtividade = '/assets/img/atividade_detalhe/atividades_miniaturas/default.png';
+
+        function obterPlaceholderMiniatura(atividade) {
+            const slugAtividade = atividade?.disciplinaSlug || atividade?.disciplina_slug || '';
+            const raw = slugAtividade || disciplinaSlug || atividade?.disciplina || '';
+            if (typeof window.mpCaminhoMiniaturaDisciplina === 'function') {
+                return window.mpCaminhoMiniaturaDisciplina(raw);
+            }
+            const texto = String(raw || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '') || 'default';
+            return `/assets/img/atividade_detalhe/atividades_miniaturas/${texto}.svg`;
+        }
+
+        // Variável para rastrear a atividade atualmente selecionada
+        let atividadeAtual = null;
+
+        /** Texto para mostrar, ou null se o campo deve ser omitido (evita "undefined"). */
+        function textoExibivel(valor) {
+            if (valor === undefined || valor === null) {
+                return null;
+            }
+            const s = String(valor).trim();
+            if (s === '' || s === 'undefined' || s === 'null') {
+                return null;
+            }
+            return s;
+        }
+
+        function normalizarFlagAtividade(valor, padrao) {
+            if (valor === undefined || valor === null) {
+                return padrao;
+            }
+            if (typeof valor === 'boolean') {
+                return valor;
+            }
+            if (typeof valor === 'number') {
+                return valor === 1;
+            }
+            const texto = String(valor).trim().toLowerCase();
+            if (['1', 'true', 'sim', 'yes'].includes(texto)) {
+                return true;
+            }
+            if (['0', 'false', 'nao', 'não', 'no'].includes(texto)) {
+                return false;
+            }
+            return padrao;
+        }
+
+        function obterUrlPdfAtividade(atividade) {
+            if (!atividade || typeof atividade !== 'object') {
+                return null;
+            }
+            const candidatos = [atividade.pdf_url, atividade.pdf_principal_url, atividade.url_pdf];
+            for (const candidato of candidatos) {
+                if (typeof candidato === 'string' && candidato.trim() !== '') {
+                    return candidato.trim();
+                }
+            }
+
+            const anexoIdRaw = atividade.pdf_anexo_id ?? atividade.pdf_principal_anexo_id;
+            if (anexoIdRaw !== undefined && anexoIdRaw !== null && String(anexoIdRaw).trim() !== '' && !Number.isNaN(Number(anexoIdRaw))) {
+                const anexoId = Number(anexoIdRaw);
+                if (anexoId > 0) {
+                    return `/api/v1/crm/anexos/arquivo/${anexoId}`;
+                }
+            }
+            return null;
+        }
+
+        function obterMiniaturaAtividade(atividade) {
+            if (!atividade || typeof atividade !== 'object') {
+                return obterPlaceholderMiniatura(atividade);
+            }
+            return atividade.miniatura_atividade
+                || atividade.imagem_principal
+                || (atividade.conteudo && atividade.conteudo.imagem_principal)
+                || obterPlaceholderMiniatura(atividade);
+        }
+
+        function atualizarMiniaturaHero(atividade) {
+            const hero = document.querySelector('.teacher-hero');
+            if (!hero) return;
+            const miniatura = String(obterMiniaturaAtividade(atividade) || '').trim();
+            const corM = (atividade && atividade.cor) ? String(atividade.cor) : corDisciplinaPadrao;
+            const corClara = (atividade && atividade.cor_clara) ? String(atividade.cor_clara) : corClaraDisciplinaPadrao;
+            if (window.mpMediaPlaceholder && typeof window.mpMediaPlaceholder.syncTeacherHeroDisciplina === 'function') {
+                window.mpMediaPlaceholder.syncTeacherHeroDisciplina(hero, miniatura, corClara, corM);
+            } else if (window.mpMediaPlaceholder) {
+                window.mpMediaPlaceholder.syncTeacherHero(hero, miniatura, 'Miniatura da atividade');
+            } else {
+                const miniaturaNormalizada = miniatura.replace(/'/g, "\\'");
+                hero.style.backgroundImage = `url('${miniaturaNormalizada}')`;
+            }
+
+            const tester = new Image();
+            tester.onerror = function() {
+                if (window.mpMediaPlaceholder && typeof window.mpMediaPlaceholder.syncTeacherHeroDisciplina === 'function') {
+                    window.mpMediaPlaceholder.syncTeacherHeroDisciplina(hero, miniaturaPadraoAtividade, corClaraDisciplinaPadrao, corDisciplinaPadrao);
+                } else if (window.mpMediaPlaceholder) {
+                    window.mpMediaPlaceholder.syncTeacherHero(hero, miniaturaPadraoAtividade, 'Miniatura da atividade');
+                } else {
+                    hero.style.backgroundImage = `url('${miniaturaPadraoAtividade}')`;
+                }
+            };
+            tester.src = miniatura;
+        }
+
+        function isRotaAnexoProtegida(url) {
+            try {
+                const parsed = new URL(String(url || ''), window.location.origin);
+                return /\/api\/v1\/crm\/anexos\/arquivo\/\d+$/i.test(parsed.pathname);
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function construirCandidatosDownload(url, anexoId) {
+            const candidatos = [];
+            const idNumerico = Number(anexoId);
+            if (Number.isFinite(idNumerico) && idNumerico > 0) {
+                candidatos.push('/dash/anexos/arquivo/' + idNumerico);
+            }
+
+            const bruto = String(url || '').trim();
+            if (!bruto) return candidatos;
+
+            candidatos.push(bruto);
+            try {
+                const parsed = new URL(bruto, window.location.origin);
+                const path = parsed.pathname || '';
+                if (path) {
+                    const matchAnexo = path.match(/\/api\/v1\/crm\/anexos\/arquivo\/(\d+)/i);
+                    if (matchAnexo && matchAnexo[1]) {
+                        candidatos.unshift('/dash/anexos/arquivo/' + matchAnexo[1]);
+                    }
+                    candidatos.push(path + (parsed.search || ''));
+                    candidatos.push(new URL(path + (parsed.search || ''), window.location.origin).toString());
+                }
+                candidatos.push(parsed.toString());
+            } catch (_) {}
+
+            const vistos = new Set();
+            return candidatos.filter(function(candidato) {
+                const chave = String(candidato || '').trim();
+                if (!chave || vistos.has(chave)) return false;
+                vistos.add(chave);
+                return true;
+            });
+        }
+
+        async function descarregarArquivo(url, nomeSugerido, anexoId, urlAlternativa) {
+            const candidatos = construirCandidatosDownload(url, anexoId);
+            if (urlAlternativa) {
+                candidatos.push.apply(candidatos, construirCandidatosDownload(urlAlternativa, anexoId));
+            }
+            if (!candidatos.length) throw new Error('URL de anexo inválida');
+
+            let resposta = null;
+            let ultimoErro = null;
+            const tentativas = [];
+            let absoluteUrl = '';
+
+            for (const candidato of candidatos) {
+                try {
+                    absoluteUrl = new URL(String(candidato || ''), window.location.origin).toString();
+                    const headers = {};
+                    if (tokenApi && isRotaAnexoProtegida(absoluteUrl)) {
+                        headers.Authorization = 'Bearer ' + tokenApi;
+                    }
+                    const tentativa = await fetch(absoluteUrl, { headers });
+                    if (!tentativa.ok) {
+                        tentativas.push(tentativa.status + ' ' + absoluteUrl);
+                        ultimoErro = new Error('Falha ao descarregar o ficheiro (' + tentativa.status + ')');
+                        continue;
+                    }
+                    resposta = tentativa;
+                    break;
+                } catch (erro) {
+                    tentativas.push('erro de rede ' + absoluteUrl);
+                    ultimoErro = erro;
+                }
+            }
+
+            if (!resposta) {
+                const detalhes = tentativas.length ? (' Tentativas: ' + tentativas.join(' | ')) : '';
+                throw new Error((ultimoErro && ultimoErro.message ? ultimoErro.message : 'Falha ao descarregar o ficheiro') + detalhes);
+            }
+
+            const blob = await resposta.blob();
+            const contentDisposition = resposta.headers.get('content-disposition') || '';
+            let nomeFinal = (nomeSugerido || '').trim();
+            const m = contentDisposition.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
+            if (!nomeFinal && m) {
+                nomeFinal = decodeURIComponent(m[1] || m[2] || '').trim();
+            }
+            if (!nomeFinal) {
+                try {
+                    nomeFinal = decodeURIComponent(new URL(absoluteUrl).pathname.split('/').pop() || '').trim();
+                } catch (_) {}
+            }
+            if (!nomeFinal) nomeFinal = 'anexo';
+
+            const blobUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = nomeFinal;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function() { URL.revokeObjectURL(blobUrl); }, 3000);
+        }
+
+        function atualizarBotoesAcao(atividade) {
+            const btnAprender = document.getElementById('btn-aprender');
+            const btnPraticar = document.getElementById('btn-praticar');
+            const btnPdf = document.getElementById('btn-pdf');
+
+            const modoAprenderAtivo = normalizarFlagAtividade(atividade?.modo_aprender, true);
+            const modoPraticarAtivo = normalizarFlagAtividade(atividade?.modo_praticar, true);
+            const possuiPdfFlag = normalizarFlagAtividade(atividade?.possui_pdf, false);
+            const pdfUrl = obterUrlPdfAtividade(atividade);
+            const exibirPdf = possuiPdfFlag || Boolean(pdfUrl);
+
+            if (btnAprender) {
+                btnAprender.style.display = modoAprenderAtivo ? '' : 'none';
+                if (modoAprenderAtivo && atividade?.id) {
+                    btnAprender.setAttribute('onclick', `window.open('/dash/aprender/${disciplinaId}/${atividade.id}', '_blank')`);
+                }
+            }
+
+            if (btnPraticar) {
+                btnPraticar.style.display = modoPraticarAtivo ? '' : 'none';
+                if (modoPraticarAtivo && atividade?.id) {
+                    btnPraticar.setAttribute('onclick', `window.open('/dash/praticar/${disciplinaId}/${atividade.id}', '_blank')`);
+                }
+            }
+
+            if (btnPdf) {
+                btnPdf.style.display = exibirPdf ? '' : 'none';
+                if (exibirPdf && pdfUrl) {
+                    const nomePdf = String(atividade?.pdf_principal_nome || atividade?.titulo || 'PDF principal').trim();
+                    btnPdf.dataset.pdfUrl = pdfUrl;
+                    btnPdf.dataset.pdfNome = nomePdf.toLowerCase().endsWith('.pdf') ? nomePdf : (nomePdf + '.pdf');
+                    if (atividade?.pdf_anexo_id) {
+                        btnPdf.dataset.pdfAnexoId = String(atividade.pdf_anexo_id);
+                    } else {
+                        delete btnPdf.dataset.pdfAnexoId;
+                    }
+                } else {
+                    delete btnPdf.dataset.pdfUrl;
+                    delete btnPdf.dataset.pdfNome;
+                    delete btnPdf.dataset.pdfAnexoId;
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const btnPdf = document.getElementById('btn-pdf');
+            if (!btnPdf) return;
+
+            btnPdf.addEventListener('click', async function(event) {
+                const url = this.dataset.pdfUrl;
+                if (!url) {
+                    event.preventDefault();
+                    return;
+                }
+
+                const nome = (this.dataset.pdfNome || 'pdf-principal.pdf').trim();
+                const anexoId = Number(this.dataset.pdfAnexoId || 0);
+                try {
+                    await descarregarArquivo(url, nome, anexoId, '');
+                } catch (erro) {
+                    console.error('Erro ao descarregar PDF principal:', erro);
+                    await window.mpCaDialog.alert('Nao foi possivel descarregar o PDF agora. ' + (erro && erro.message ? erro.message : 'Tente novamente em instantes.'));
+                }
+            });
+        });
+
+        // Função para selecionar uma atividade e mostrar detalhes
+        function selecionarAtividade(atividade) {
+            // Armazenar referência à atividade atual
+            atividadeAtual = atividade;
+            // Atualizar lista lateral
+            document.querySelectorAll('.teacher-list-item').forEach(item => {
+                item.classList.remove('active');
+                const tituloItem = item.querySelector('.teacher-list-title');
+                if (tituloItem && tituloItem.textContent.trim() === atividade.titulo) {
+                    item.classList.add('active');
+                }
+            });
+
+            // Atualizar card principal
+            const cardTitle = document.querySelector('.teacher-card-title');
+            const cardMeta = document.querySelector('.teacher-card-meta');
+            const cardDescription = document.querySelector('.teacher-card-description');
+            const listButton = document.getElementById('botao-lista');
+
+            if (cardTitle) {
+                const tituloCard = textoExibivel(atividade.titulo);
+                cardTitle.innerHTML = tituloCard
+                    ? `<a href="/dash/atividades/detalhes/${disciplinaId}/${atividade.id}" style="color: inherit; text-decoration: none; cursor: pointer;">${tituloCard}</a>`
+                    : '';
+            }
+
+            if (cardMeta) {
+                const anoTxt = textoExibivel(atividade.ano);
+                const temaTxt = textoExibivel(atividade.tema);
+                const profTxt = textoExibivel(atividade.professor);
+                const discTxt = textoExibivel(atividade.disciplina);
+                let metaHtml = '';
+                if (anoTxt) {
+                    metaHtml += `
+                    <span class="teacher-meta-item">
+                        <svg style="margin-right: 6px;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M14.3385 5.99998L7.67179 3.33331L1.00513 5.99998L7.67179 8.66665L14.3385 5.99998ZM14.3385 5.99998V9.99998M3.67179 7.06663V10.6666C3.67179 11.1971 4.09322 11.7058 4.84337 12.0808C5.59351 12.4559 6.61093 12.6666 7.67179 12.6666C8.73266 12.6666 9.75008 12.4559 10.5002 12.0808C11.2504 11.7058 11.6718 11.1971 11.6718 10.6666V7.06663" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        ${anoTxt}
+                    </span>`;
+                }
+                if (temaTxt) {
+                    metaHtml += `
+                    <span class="teacher-meta-item">
+                        <svg style="margin-right: 6px;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4.33333 5C4.33333 5.17681 4.40357 5.34638 4.5286 5.4714C4.65362 5.59643 4.82319 5.66667 5 5.66667C5.17681 5.66667 5.34638 5.59643 5.4714 5.4714C5.59643 5.34638 5.66667 5.17681 5.66667 5C5.66667 4.82319 5.59643 4.65362 5.4714 4.5286C5.34638 4.40357 5.17681 4.33333 5 4.33333C4.82319 4.33333 4.65362 4.40357 4.5286 4.5286C4.40357 4.65362 4.33333 4.82319 4.33333 5Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 4V7.448C2.00008 7.80159 2.1406 8.14068 2.39067 8.39067L7.53067 13.5307C7.83197 13.8319 8.24059 14.0012 8.66667 14.0012C9.09274 14.0012 9.50137 13.8319 9.80267 13.5307L13.5307 9.80267C13.8319 9.50137 14.0012 9.09274 14.0012 8.66667C14.0012 8.24059 13.8319 7.83197 13.5307 7.53067L8.39067 2.39067C8.14068 2.1406 7.80159 2.00008 7.448 2H4C3.46957 2 2.96086 2.21071 2.58579 2.58579C2.21071 2.96086 2 3.46957 2 4Z" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        ${temaTxt}
+                    </span>`;
+                }
+                if (profTxt) {
+                    metaHtml += `
+                    <span class="teacher-meta-item">
+                        <svg style="margin-right: 6px;" width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5.75 5.375C5.75 4.6166 6.42266 4 7.25 4H15.5C16.3273 4 17 4.6166 17 5.375V11.5625C17 12.3209 16.3273 12.9375 15.5 12.9375H9.89375C9.61719 12.3896 9.19297 11.917 8.66562 11.5625H11V10.875C11 10.4947 11.3352 10.1875 11.75 10.1875H13.25C13.6648 10.1875 14 10.4947 14 10.875V11.5625H15.5V5.375H7.25V6.42988C6.80937 6.1957 6.29609 6.0625 5.75 6.0625V5.375ZM5.75 6.75C6.04547 6.75 6.33806 6.80335 6.61104 6.907C6.88402 7.01065 7.13206 7.16257 7.34099 7.35409C7.54992 7.54561 7.71566 7.77298 7.82873 8.02322C7.9418 8.27345 8 8.54165 8 8.8125C8 9.08335 7.9418 9.35155 7.82873 9.60178C7.71566 9.85202 7.54992 10.0794 7.34099 10.2709C7.13206 10.4624 6.88402 10.6144 6.61104 10.718C6.33806 10.8217 6.04547 10.875 5.75 10.875C5.45453 10.875 5.16194 10.8217 4.88896 10.718C4.61598 10.6144 4.36794 10.4624 4.15901 10.2709C3.95008 10.0794 3.78434 9.85202 3.67127 9.60178C3.5582 9.35155 3.5 9.08335 3.5 8.8125C3.5 8.54165 3.5582 8.27345 3.67127 8.02322C3.78434 7.77298 3.95008 7.54561 4.15901 7.35409C4.36794 7.16257 4.61598 7.01065 4.88896 6.907C5.16194 6.80335 5.45453 6.75 5.75 6.75ZM5.12422 11.5625H6.37344C8.10078 11.5625 9.5 12.8451 9.5 14.4264C9.5 14.7422 9.22109 15 8.87422 15H2.62578C2.27891 15 2 14.7443 2 14.4264C2 12.8451 3.39922 11.5625 5.12422 11.5625Z" fill="#6B7280"/>
+                        </svg>
+                        ${profTxt}
+                    </span>`;
+                }
+                if (discTxt) {
+                    metaHtml += `<span class="teacher-tag-subject" style="${estiloTagMateria(atividade)}">${discTxt}</span>`;
+                }
+                cardMeta.innerHTML = metaHtml;
+            }
+
+            const cardRoot = document.querySelector('.teacher-card');
+            if (cardRoot) {
+                const corVar = atividade.cor || atividade.disciplina_cor || corDisciplinaPadrao;
+                cardRoot.style.setProperty('--disciplina-cor', corVar);
+            }
+
+            if (cardDescription) {
+                const descTxt = textoExibivel(atividade.descricao);
+                cardDescription.textContent = descTxt || '';
+            }
+
+            if (listButton) {
+                if (atividade.naMinhaLista) {
+                    listButton.classList.add('ativo');
+                } else {
+                    listButton.classList.remove('ativo');
+                }
+            }
+
+            atualizarMiniaturaHero(atividade);
+            atualizarBotoesAcao(atividade);
+            
+            // Atualizar contador de resultados baseado no número real de atividades
+            const totalResultados = atividadesData.recomendadas.length;
+            const subtitle = document.querySelector('.page-subtitle');
+            if (subtitle) {
+                subtitle.textContent = `Encontrados ${totalResultados} resultados`;
+            }
+        }
+
+        // Função para atualizar lista de recomendações
+        function atualizarListaRecomendadas(atividades) {
+            const teacherList = document.querySelector('.teacher-list');
+            if (!teacherList) return;
+
+            const footer = teacherList.querySelector('.teacher-list-footer');
+            teacherList.innerHTML = '';
+
+            atividades.forEach((atividade, index) => {
+                const item = document.createElement('div');
+                item.className = 'teacher-list-item' + (index === 0 ? ' active' : '');
+                const titLista = textoExibivel(atividade.titulo);
+                const subLista = textoExibivel(atividade.subtitulo);
+                item.innerHTML = `${titLista ? `<h3 class="teacher-list-title" style="cursor: pointer;">${titLista}</h3>` : ''}${subLista ? `<p class="teacher-list-subtitle">${subLista}</p>` : ''}`;
+                item.setAttribute('data-atividade-id', String(atividade.id));
+                item.setAttribute('data-disciplina-id', String(disciplinaId));
+
+                if (window.MiniPassageirosTeacherList && typeof window.MiniPassageirosTeacherList.bindItem === 'function') {
+                    window.MiniPassageirosTeacherList.bindItem(item, {
+                        getNavigateUrl: function () {
+                            return '/dash/atividades/detalhes/' + disciplinaId + '/' + atividade.id;
+                        },
+                        onSelect: function () {
+                            document.querySelectorAll('.teacher-list-item').forEach(function (i) {
+                                i.classList.remove('active');
+                            });
+                            item.classList.add('active');
+                            selecionarAtividade(atividade);
+                        }
+                    });
+                } else {
+                    item.addEventListener('click', function () {
+                        selecionarAtividade(atividade);
+                    });
+                }
+
+                teacherList.appendChild(item);
+            });
+
+            if (footer) {
+                teacherList.appendChild(footer);
+            }
+        }
+
+        // Função unificada para aplicar pesquisa + filtros (todos se complementam)
+        function aplicarFiltrosEPesquisa() {
+            // Obter termo de pesquisa
+            const searchInput = document.querySelector('.search-input');
+            const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            
+            // Obter filtros selecionados
+            const anoFiltros = Array.from(document.querySelectorAll('.filter-checkbox[data-category="ano"]:checked')).map(cb => cb.value);
+            const temaFiltros = Array.from(document.querySelectorAll('.filter-checkbox[data-category="tema"]:checked')).map(cb => cb.value);
+            const disciplinaFiltros = Array.from(document.querySelectorAll('.filter-checkbox[data-category="disciplina"]:checked')).map(cb => cb.value);
+            const professorFiltro = document.querySelector('.filter-radio[name="professor"]:checked')?.value;
+
+            // Filtrar atividades recomendadas aplicando TODOS os critérios simultaneamente (AND logic)
+            const atividadesFiltradas = atividadesData.recomendadas.filter(atividade => {
+                // Filtro por Ano (se houver seleção)
+                if (anoFiltros.length > 0 && !anoFiltros.includes(atividade.ano)) {
+                    return false;
+                }
+                
+                // Filtro por Tema (se houver seleção)
+                if (temaFiltros.length > 0 && !temaFiltros.includes(atividade.tema)) {
+                    return false;
+                }
+                
+                // Filtro por Disciplina (se houver seleção)
+                if (disciplinaFiltros.length > 0 && !disciplinaFiltros.includes(atividade.disciplina)) {
+                    return false;
+                }
+                
+                // Filtro por Professor (se não for "todos")
+                if (professorFiltro && professorFiltro === 'meus') {
+                    // Aqui poderia filtrar por "meus professores", mas como são dados fixos, vamos manter todos
+                }
+                
+                // Filtro por Pesquisa (se houver termo de pesquisa)
+                if (searchTerm !== '') {
+                    const lc = (v) => (v === undefined || v === null ? '' : String(v).toLowerCase());
+                    const matchSearch = lc(atividade.titulo).includes(searchTerm) ||
+                                       lc(atividade.descricao).includes(searchTerm) ||
+                                       lc(atividade.disciplina).includes(searchTerm) ||
+                                       lc(atividade.tema).includes(searchTerm) ||
+                                       lc(atividade.professor).includes(searchTerm) ||
+                                       lc(atividade.ano).includes(searchTerm);
+                    if (!matchSearch) {
+                        return false;
+                    }
+                }
+                
+                // Se passou por todos os filtros, incluir
+                return true;
+            });
+
+            // Atualizar lista com resultados filtrados
+            atualizarListaRecomendadas(atividadesFiltradas);
+            
+            // Atualizar contador de resultados baseado nos resultados filtrados
+            const subtitle = document.querySelector('.page-subtitle');
+            if (subtitle) {
+                subtitle.textContent = `Encontrados ${atividadesFiltradas.length} resultados`;
+            }
+            
+            // Selecionar primeira atividade se houver resultados
+            if (atividadesFiltradas.length > 0) {
+                // Verificar se a atividade atualmente selecionada ainda está nos resultados
+                const itemAtivo = document.querySelector('.teacher-list-item.active');
+                if (itemAtivo) {
+                    const tituloAtivo = itemAtivo.querySelector('.teacher-list-title')?.textContent.trim();
+                    const atividadeAtiva = atividadesFiltradas.find(a => a.titulo === tituloAtivo);
+                    if (atividadeAtiva) {
+                        selecionarAtividade(atividadeAtiva);
+                    } else {
+                        selecionarAtividade(atividadesFiltradas[0]);
+                    }
+                } else {
+                    selecionarAtividade(atividadesFiltradas[0]);
+                }
+            } else {
+                // Mostrar mensagem de "nenhum resultado"
+                const teacherList = document.querySelector('.teacher-list');
+                if (teacherList) {
+                    const footer = teacherList.querySelector('.teacher-list-footer');
+                    teacherList.innerHTML = '<div class="teacher-list-item" style="text-align: center; padding: 20px; color: #6B7280;">Nenhuma atividade encontrada</div>';
+                    if (footer) {
+                        teacherList.appendChild(footer);
+                    }
+                }
+                // Atualizar contador
+                const subtitle = document.querySelector('.page-subtitle');
+                if (subtitle) {
+                    subtitle.textContent = 'Encontrados 0 resultados';
+                }
+            }
+        }
+
+        // Sistema de Filtros
+        document.addEventListener('DOMContentLoaded', function() {
+            const activeFiltersContainer = document.getElementById('active-filters');
+            
+            // Toggle dropdowns
+            document.querySelectorAll('.refine-item-toggle').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    const dropdown = this.nextElementSibling;
+                    const isOpen = dropdown.classList.contains('open');
+                    
+                    if (isOpen) {
+                        dropdown.classList.remove('open');
+                        this.classList.remove('active');
+                        this.style.backgroundColor = 'transparent';
+                        setTimeout(() => {
+                            this.style.backgroundColor = '';
+                        }, 50);
+                    } else {
+                        // Fechar outros dropdowns
+                        document.querySelectorAll('.refine-dropdown').forEach(d => {
+                            d.classList.remove('open');
+                        });
+                        document.querySelectorAll('.refine-item-toggle').forEach(i => {
+                            i.classList.remove('active');
+                        });
+                        
+                        dropdown.classList.add('open');
+                        this.classList.add('active');
+                    }
+                });
+            });
+            
+            // Atualizar tags de filtro
+            function updateFilterTags(shouldAutoApply = false) {
+                activeFiltersContainer.innerHTML = '';
+                
+                const selectedFilters = Array.from(document.querySelectorAll('.filter-checkbox:checked, .filter-radio:checked'))
+                    .filter(f => f.value !== 'todos');
+                
+                selectedFilters.forEach(filter => {
+                    const tag = document.createElement('div');
+                    tag.className = 'filter-tag';
+                    tag.innerHTML = `
+                        <span>${filter.value}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" class="filter-remove-icon">
+                            <path d="M12 4L4 12M4 4L12 12" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    `;
+                    
+                    tag.querySelector('.filter-remove-icon').addEventListener('click', function() {
+                        filter.checked = false;
+                        updateFilterTags(true); // Passar true para verificar se deve aplicar automaticamente
+                    });
+                    
+                    activeFiltersContainer.appendChild(tag);
+                });
+                
+                // Se shouldAutoApply é true e não há mais filtros ativos, aplicar automaticamente
+                if (shouldAutoApply && selectedFilters.length === 0) {
+                    aplicarFiltrosEPesquisa();
+                }
+            }
+            
+            updateFilterTags();
+            
+            // Botão Limpar Filtros
+            document.querySelector('.btn-clear')?.addEventListener('click', function() {
+                document.querySelectorAll('.filter-checkbox').forEach(cb => cb.checked = false);
+                document.querySelectorAll('.filter-radio[value="todos"]').forEach(rb => rb.checked = true);
+                updateFilterTags();
+                aplicarFiltrosEPesquisa();
+            });
+
+            // Botão Aplicar Filtros
+            document.querySelector('.btn-apply')?.addEventListener('click', function() {
+                aplicarFiltrosEPesquisa();
+            });
+            
+            // Atualizar tags quando os filtros mudarem
+            // Se todos os filtros forem removidos, aplicar automaticamente
+            document.querySelectorAll('.filter-checkbox, .filter-radio').forEach(input => {
+                input.addEventListener('change', function() {
+                    updateFilterTags(false);
+                    
+                    // Verificar se não há mais filtros ativos após a mudança
+                    const filtrosAtivos = Array.from(document.querySelectorAll('.filter-checkbox:checked, .filter-radio:checked'))
+                        .filter(f => f.value !== 'todos').length;
+                    
+                    // Se não há mais filtros ativos, aplicar automaticamente
+                    if (filtrosAtivos === 0) {
+                        aplicarFiltrosEPesquisa();
+                    }
+                });
+            });
+        });
+
+        // Sistema de Pesquisa (usa a função unificada que combina pesquisa + filtros)
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.querySelector('.search-input');
+            
+            if (searchInput) {
+                let searchTimeout;
+                
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(searchTimeout);
+                    
+                    // Aplicar pesquisa + filtros após 300ms de inatividade
+                    searchTimeout = setTimeout(() => {
+                        aplicarFiltrosEPesquisa();
+                    }, 300);
+                });
+            }
+        });
+
+        // Inicializar: selecionar primeira atividade ao carregar e adicionar listeners aos itens iniciais
+        document.addEventListener('DOMContentLoaded', function() {
+            // Adicionar event listeners aos itens iniciais da lista
+            document.querySelectorAll('.teacher-list-item').forEach((item, index) => {
+                if (index < atividadesData.recomendadas.length) {
+                    const atividade = atividadesData.recomendadas[index];
+                    if (window.MiniPassageirosTeacherList && typeof window.MiniPassageirosTeacherList.bindItem === 'function') {
+                        window.MiniPassageirosTeacherList.bindItem(item, {
+                            getNavigateUrl: function () {
+                                return '/dash/atividades/detalhes/' + disciplinaId + '/' + atividade.id;
+                            },
+                            onSelect: function () {
+                                document.querySelectorAll('.teacher-list-item').forEach(i => i.classList.remove('active'));
+                                item.classList.add('active');
+                                selecionarAtividade(atividade);
+                            }
+                        });
+                    } else {
+                        item.addEventListener('click', function(e) {
+                            const link = item.querySelector('a');
+                            if (link && e.target !== link) {
+                                e.preventDefault();
+                            }
+                            document.querySelectorAll('.teacher-list-item').forEach(i => i.classList.remove('active'));
+                            item.classList.add('active');
+                            selecionarAtividade(atividade);
+                        });
+                    }
+                    const titulo = item.querySelector('.teacher-list-title');
+                    if (titulo) {
+                        titulo.style.cursor = 'pointer';
+                    }
+                }
+            });
+
+            // Selecionar primeira atividade
+            if (atividadesData.recomendadas.length > 0) {
+                selecionarAtividade(atividadesData.recomendadas[0]);
+            }
+        });
+
+        // Sistema de Abas
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabTodas = document.getElementById('tab-todas');
+            const secaoAtividades = document.querySelector('.section-recomendadas');
+
+            function aplicarFiltroAba(tabName) {
+                if (!tabTodas) return;
+
+                // Nesta página temos um único container de conteúdo; as abas filtram seções internas.
+                tabTodas.style.display = 'block';
+
+                if (tabName === 'atividades') {
+                    if (secaoAtividades) secaoAtividades.style.display = 'block';
+                    return;
+                }
+
+                if (tabName === 'recursos') {
+                    if (secaoAtividades) secaoAtividades.style.display = 'block';
+                    return;
+                }
+
+                // "Todas": exibe tudo.
+                if (secaoAtividades) secaoAtividades.style.display = 'block';
+            }
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    const tabName = this.getAttribute('data-tab') || 'todas';
+                    aplicarFiltroAba(tabName);
+                });
+            });
+
+            // Estado inicial alinhado com o botão ativo.
+            const botaoAtivoInicial = document.querySelector('.tab-button.active');
+            aplicarFiltroAba(botaoAtivoInicial?.getAttribute('data-tab') || 'todas');
+        });
+
+        // Funcionalidade do botão "Na minha lista" - atualiza os dados no JSON
+        document.addEventListener('DOMContentLoaded', function() {
+            const listButton = document.getElementById('botao-lista');
+            if (listButton) {
+                listButton.addEventListener('click', function() {
+                    if (!atividadeAtual) return;
+                    
+                    // Prevenir múltiplos cliques
+                    if (this.disabled) return;
+                    this.disabled = true;
+                    
+                    // Calcular novo estado
+                    const novoEstado = !atividadeAtual.naMinhaLista;
+                    
+                    // Fazer chamada AJAX para atualizar o JSON
+                    fetch('/dash/disciplinas/atividade/toggle-lista', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            disciplinaId: disciplinaId,
+                            atividadeId: atividadeAtual.id,
+                            naMinhaLista: novoEstado
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(async data => {
+                        if (data.success) {
+                            // Atualizar estado local
+                            atividadeAtual.naMinhaLista = novoEstado;
+                            
+                            // Atualizar também no array de atividades recomendadas
+                            const atividadeNoArray = atividadesData.recomendadas.find(a => a.id === atividadeAtual.id);
+                            if (atividadeNoArray) {
+                                atividadeNoArray.naMinhaLista = novoEstado;
+                            }
+                            
+                            // Toggle da classe ativo (o CSS cuida da animação)
+                            this.classList.toggle('ativo');
+                        } else {
+                            console.error('Erro ao atualizar:', data.message);
+                            await window.mpCaDialog.alert('Erro ao atualizar lista: ' + (data.message || 'Erro desconhecido'));
+                        }
+                        this.disabled = false;
+                    })
+                    .catch(async error => {
+                        console.error('Erro na requisição:', error);
+                        await window.mpCaDialog.alert('Erro ao atualizar lista. Tente novamente.');
+                        this.disabled = false;
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

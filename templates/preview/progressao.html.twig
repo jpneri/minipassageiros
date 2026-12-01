@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview · Progressão de ano · Mini Passageiros</title>
+
+    {# Mesmas fontes/estilos base usados pelo dashboard para o modal cair
+       exatamente igual à produção. #}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    {# CSS específico do modal — mesmo ficheiro usado na home do aluno. #}
+    <link rel="stylesheet" href="/assets/css/progressao-ano.css">
+
+    <style>
+        :root {
+            --preview-bg: #f8f5ef;
+            --preview-card: #ffffff;
+            --preview-border: #e9e2d3;
+            --preview-text: #2b2118;
+            --preview-muted: #6b6258;
+            --preview-accent: #f1c40f;
+            --preview-accent-dark: #c79a06;
+        }
+
+        html, body {
+            background: var(--preview-bg);
+            color: var(--preview-text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .preview-shell {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 48px 24px 64px;
+        }
+
+        .preview-card {
+            background: var(--preview-card);
+            border: 1px solid var(--preview-border);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.04);
+        }
+
+        .preview-card__eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--preview-accent-dark);
+            background: rgba(241, 196, 15, 0.14);
+            padding: 6px 12px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        .preview-card__title {
+            margin: 0 0 8px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .preview-card__lead {
+            margin: 0 0 24px;
+            color: var(--preview-muted);
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+
+        .preview-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .preview-meta__item {
+            background: #fbf7ee;
+            border: 1px solid var(--preview-border);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .preview-meta__label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--preview-muted);
+            margin-bottom: 4px;
+        }
+
+        .preview-meta__value {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--preview-text);
+            word-break: break-word;
+        }
+
+        .preview-meta__value--muted {
+            color: var(--preview-muted);
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        .preview-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-preview-abrir {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--preview-accent);
+            color: #2b2118;
+            font-weight: 700;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 22px;
+            font-size: 0.95rem;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+            cursor: pointer;
+        }
+
+        .btn-preview-abrir:hover {
+            background: var(--preview-accent-dark);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(199, 154, 6, 0.25);
+        }
+
+        .btn-preview-abrir:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .preview-link-back {
+            font-size: 0.9rem;
+            color: var(--preview-muted);
+            text-decoration: none;
+        }
+
+        .preview-link-back:hover {
+            color: var(--preview-text);
+            text-decoration: underline;
+        }
+
+        .preview-warning {
+            margin-top: 20px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #fff7d6;
+            border: 1px solid #f4d35e;
+            color: #6b4f00;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .preview-warning strong { color: #4d3a00; }
+
+        .preview-blocked {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 12px;
+            background: #fdecea;
+            border: 1px solid #f5c2c0;
+            color: #7a1f1c;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body class="preview-progressao-page"{% if sessionToken is defined and sessionToken %} data-session-api-token="{{ sessionToken }}"{% endif %}>
+    <main class="preview-shell">
+        <div class="preview-card">
+            <span class="preview-card__eyebrow">
+                <i class="fas fa-flask" aria-hidden="true"></i>
+                Preview · Progressão de ano
+            </span>
+            <h1 class="preview-card__title">Simular modal de início de ano letivo</h1>
+            <p class="preview-card__lead">
+                Esta página mostra o mesmo modal que aparece no dashboard a 1 de
+                setembro. Clica no botão abaixo para o abrir e testar o fluxo
+                completo, sem precisar de esperar pela janela real nem mexer em
+                variáveis de ambiente.
+            </p>
+
+            {% if progressao.ciclo %}
+            <div class="preview-meta">
+                <div class="preview-meta__item">
+                    <span class="preview-meta__label">Ciclo</span>
+                    <span class="preview-meta__value">{{ progressao.ciclo }}</span>
+                </div>
+                <div class="preview-meta__item">
+                    <span class="preview-meta__label">Ano atual</span>
+                    {% if progressao.ano_atual and progressao.ano_atual.nome %}
+                        <span class="preview-meta__value">{{ progressao.ano_atual.nome }}</span>
+                    {% else %}
+                        <span class="preview-meta__value preview-meta__value--muted">por definir</span>
+                    {% endif %}
+                </div>
+                <div class="preview-meta__item">
+                    <span class="preview-meta__label">Sugestão</span>
+                    {% if progressao.sugestao and progressao.sugestao.nome %}
+                        <span class="preview-meta__value">{{ progressao.sugestao.nome }}</span>
+                    {% else %}
+                        <span class="preview-meta__value preview-meta__value--muted">—</span>
+                    {% endif %}
+                </div>
+                <div class="preview-meta__item">
+                    <span class="preview-meta__label">Currículo adaptado</span>
+                    <span class="preview-meta__value">
+                        {{ progressao.curriculo_adaptado ? 'Sim' : 'Não' }}
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if progressao.precisa %}
+                <div class="preview-actions">
+                    <button id="btn-preview-abrir-modal" type="button" class="btn-preview-abrir">
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                        Abrir modal de progressão
+                    </button>
+                    <a href="/dash/home" class="preview-link-back">
+                        ← Voltar à home
+                    </a>
+                </div>
+
+                <p class="preview-warning">
+                    <strong>Atenção:</strong> clicar em <em>Confirmar</em> dentro
+                    do modal chama mesmo a API real e altera o teu ano letivo na
+                    base de dados (igual à produção). Usa para testes de
+                    ponta-a-ponta.
+                </p>
+            {% else %}
+                <div class="preview-blocked">
+                    Não consegui montar o contexto da progressão para o teu
+                    utilizador. Verifica se estás autenticado como aluno e se
+                    existem anos letivos ativos cadastrados.
+                </div>
+                <div class="preview-actions" style="margin-top: 16px;">
+                    <a href="/dash/home" class="preview-link-back">
+                        ← Voltar à home
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    {# Modal real — mesmo partial usado em produção. `previewMode=true` faz com
+       que o partial emita `data-autoshow="0"`, ou seja, o modal NÃO abre
+       automaticamente; abre apenas quando clicamos no botão acima. #}
+    {% if progressao.precisa %}
+        {% include 'partials/progressao-ano-modal.html.twig' %}
+    {% endif %}
+
+    {# Inline: limpa as flags client-side do ciclo atual para que o preview
+       possa ser reaberto vezes sem conta, mesmo depois de "Lembrar mais
+       tarde" ou de uma confirmação. Sem isto, o JS do modal ignoraria o
+       autoshow=0 ainda assim porque assumiria que já foi confirmado. #}
+    <script>
+        (function () {
+            var ciclo = {{ progressao.ciclo|default('')|json_encode|raw }};
+            if (!ciclo) { return; }
+            try { sessionStorage.removeItem('progressao_ok_' + ciclo); } catch (e) {}
+            try { localStorage.removeItem('progressao_adiar_ate_' + ciclo); } catch (e) {}
+        })();
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% if progressao.precisa %}
+        <script src="/assets/js/auth-fetch.js" defer></script>
+        <script src="/assets/js/ano-letivo-modal.js" defer></script>
+
+        <script>
+            (function () {
+                var btn = document.getElementById('btn-preview-abrir-modal');
+                if (!btn) { return; }
+
+                function abrir() {
+                    if (typeof window.__abrirModalProgressao === 'function') {
+                        window.__abrirModalProgressao();
+                    } else {
+                        // JS do modal ainda não carregou; tenta de novo em breve.
+                        setTimeout(abrir, 80);
+                    }
+                }
+
+                btn.addEventListener('click', abrir);
+
+                // Se o utilizador clica antes do JS estar pronto, esperamos o
+                // sinal "progressao:pronto" emitido pelo ano-letivo-modal.js.
+                document.addEventListener('progressao:pronto', function () {
+                    btn.disabled = false;
+                }, { once: true });
+            })();
+        </script>
+    {% endif %}
+</body>
+
+</html>

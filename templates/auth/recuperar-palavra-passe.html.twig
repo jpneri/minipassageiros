@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar palavra-passe - Mini Passageiros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/login.css">
+    <link rel="stylesheet" href="/assets/css/recuperar-palavra-passe.css">
+</head>
+<body>
+    <a href="{{ login_url|default('/login?role=tutor') }}" class="back-button" aria-label="Voltar ao login">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 16 18" fill="none" aria-hidden="true">
+            <path d="M0.330566 8.20566C-0.108887 8.64512 -0.108887 9.35879 0.330566 9.79824L5.95557 15.4232C6.39502 15.8627 7.10869 15.8627 7.54814 15.4232C7.9876 14.9838 7.9876 14.2701 7.54814 13.8307L3.83916 10.1252H14.6251C15.2474 10.1252 15.7501 9.62246 15.7501 9.0002C15.7501 8.37793 15.2474 7.8752 14.6251 7.8752H3.84268L7.54463 4.16973C7.98408 3.73027 7.98408 3.0166 7.54463 2.57715C7.10518 2.1377 6.3915 2.1377 5.95205 2.57715L0.327051 8.20215L0.330566 8.20566Z" fill="black"/>
+        </svg>
+    </a>
+    <div class="container">
+        <div class="logo">
+            <img src="/assets/img/logo.svg" alt="Logo Mini Passageiros" class="logo-img">
+        </div>
+
+        <div class="login-card" id="recuperarCard">
+            <div class="auth-icon-top auth-icon-top--envelope" aria-hidden="true"></div>
+
+            <div id="recuperarFormPanel">
+                <h1 class="welcome-title">Recuperar palavra-passe</h1>
+                <p class="welcome-subtitle">Introduz o e-mail da tua conta. Enviaremos um link para criares uma nova palavra-passe.</p>
+
+                <div class="login-role-alert login-role-alert--error" id="recuperarAlert" hidden role="alert">
+                    <p class="login-role-alert__text" id="recuperarAlertText"></p>
+                </div>
+
+                <form class="login-form" id="recuperarForm">
+                    <div class="input-group">
+                        <label for="email">E-mail</label>
+                        <div class="input-wrapper">
+                            <input type="email" id="email" name="email" placeholder="Introduz o teu e-mail" class="form-input" autocomplete="email" required>
+                            <svg class="input-icon" width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M7 8C8.06087 8 9.07828 7.57857 9.82843 6.82843C10.5786 6.07828 11 5.06087 11 4C11 2.93913 10.5786 1.92172 9.82843 1.17157C9.07828 0.421427 8.06087 0 7 0C5.93913 0 4.92172 0.421427 4.17157 1.17157C3.42143 1.92172 3 2.93913 3 4C3 5.06087 3.42143 6.07828 4.17157 6.82843C4.92172 7.57857 5.93913 8 7 8ZM5.57188 9.5C2.49375 9.5 0 11.9937 0 15.0719C0 15.5844 0.415625 16 0.928125 16H13.0719C13.5844 16 14 15.5844 14 15.0719C14 11.9937 11.5063 9.5 8.42813 9.5H5.57188Z" fill="#9CA3AF"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="recuperarSubmit">
+                        <span>Enviar link</span>
+                    </button>
+                </form>
+
+                <p class="auth-back-link-wrap">
+                    <a href="{{ login_url|default('/login?role=tutor') }}" class="forgot-link">Voltar ao login</a>
+                </p>
+            </div>
+
+            <div id="recuperarSuccessPanel" class="auth-success-panel" hidden>
+                <h1 class="welcome-title">Verifica o teu e-mail</h1>
+                <p class="auth-success-lead">Enviámos instruções para o endereço abaixo.</p>
+
+                <p class="auth-resend-feedback" id="recuperarResendFeedback" hidden role="status"></p>
+
+                <div class="auth-success-email-box" aria-label="E-mail de destino">
+                    <svg class="auth-success-email-icon" width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M7 8C8.06087 8 9.07828 7.57857 9.82843 6.82843C10.5786 6.07828 11 5.06087 11 4C11 2.93913 10.5786 1.92172 9.82843 1.17157C9.07828 0.421427 8.06087 0 7 0C5.93913 0 4.92172 0.421427 4.17157 1.17157C3.42143 1.92172 3 2.93913 3 4C3 5.06087 3.42143 6.07828 4.17157 6.82843C4.92172 7.57857 5.93913 8 7 8ZM5.57188 9.5C2.49375 9.5 0 11.9937 0 15.0719C0 15.5844 0.415625 16 0.928125 16H13.0719C13.5844 16 14 15.5844 14 15.0719C14 11.9937 11.5063 9.5 8.42813 9.5H5.57188Z" fill="#9CA3AF"/>
+                    </svg>
+                    <span class="auth-success-email" id="recuperarSuccessEmail"></span>
+                </div>
+
+                <ul class="auth-success-tips" role="status">
+                    <li>O link expira em 1 hora.</li>
+                    <li>Verifica também a pasta de spam ou lixo.</li>
+                </ul>
+
+                <div class="auth-success-actions">
+                    <p class="auth-resend-hint" id="recuperarResendHint" hidden>
+                        Podes pedir reenvio em <span id="recuperarResendCountdown">1:00</span>.
+                    </p>
+                    <button type="button" class="btn-secondary auth-resend-btn" id="recuperarResendBtn" hidden disabled>
+                        <span>Reenviar e-mail</span>
+                    </button>
+                </div>
+
+                <p class="auth-back-link-wrap auth-success-back">
+                    <a href="{{ login_url|default('/login?role=tutor') }}" class="forgot-link">Voltar ao login</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p class="footer-text">
+                Ao iniciar sessão, aceita os nossos
+                <a href="/termos" class="footer-link" target="_blank" rel="noopener">Termos de Uso</a>
+                e <br>
+                <a href="/privacidade" class="footer-link" target="_blank" rel="noopener">Política de Privacidade</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="/assets/js/recuperar-palavra-passe.js"></script>
+</body>
+</html>

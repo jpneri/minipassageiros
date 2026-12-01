@@ -1,0 +1,3 @@
+{% if criacaoAtividadeEditarId|default(0) %}
+<button type="button" class="mp-ca-btn mp-ca-btn--danger" id="btn_ca_excluir_atividade_wizard" data-atividade-id="{{ criacaoAtividadeEditarId|e('html_attr') }}">Eliminar atividade</button>
+{% endif %}

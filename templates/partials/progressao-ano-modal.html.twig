@@ -1,0 +1,149 @@
+{#
+    Modal de progressão automática de ano letivo.
+
+    Renderizado apenas quando `progressao.precisa = true` (gating
+    server-side em controllers/HomeController.php). O markup mantém-se
+    inerte se for incluído fora da home — só abre se o JS encontrar o
+    elemento #modalProgressaoAno.
+
+    Variáveis esperadas:
+        progressao.ciclo        -> string "AAAA/AAAA" (recalculada no servidor)
+        progressao.ano_atual    -> { id, nome } | null
+        progressao.sugestao     -> { id, nome } | null
+        progressao.curriculo_adaptado -> bool
+
+    O `<select>` de "Estou noutro ano" é populado em runtime via
+    GET /api/v1/aluno/progressao/estado para evitar duplicar a listagem
+    de anos no Twig.
+#}
+
+<div class="modal fade progressao-ano-modal-root"
+     id="modalProgressaoAno"
+     tabindex="-1"
+     aria-labelledby="modalProgressaoAnoTitulo"
+     aria-hidden="true"
+     data-ciclo="{{ progressao.ciclo|default('') }}"
+     data-ano-atual-id="{{ progressao.ano_atual.id|default(0) }}"
+     data-ano-atual-nome="{{ progressao.ano_atual.nome|default('') }}"
+     data-sugestao-id="{{ progressao.sugestao.id|default(0) }}"
+     data-sugestao-nome="{{ progressao.sugestao.nome|default('') }}"
+     data-curriculo-adaptado="{{ progressao.curriculo_adaptado ? 1 : 0 }}"
+     data-janela-fim-ms="{{ progressao.janela_fim_ms|default(0) }}"
+     data-autoshow="{{ previewMode|default(false) ? '0' : '1' }}">
+    <div class="modal-dialog modal-dialog-centered progressao-ano-modal__dialog">
+        <div class="modal-content progressao-ano-modal">
+
+            <div class="progressao-ano-modal__header">
+                <div class="progressao-ano-modal__identidade">
+                    <div class="progressao-ano-modal__icon" aria-hidden="true">
+                        <img src="/assets/img/abelha.svg" alt="" width="28" height="28">
+                    </div>
+                    <div class="progressao-ano-modal__titles">
+                        <h2 class="progressao-ano-modal__title" id="modalProgressaoAnoTitulo">
+                            Começou um novo ano letivo!
+                        </h2>
+                        <p class="progressao-ano-modal__sub">
+                            Confirma o teu ano para veres as atividades certas no <strong>{{ progressao.ciclo|default('') }}</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-body progressao-ano-modal__body">
+
+                <div id="progressao-feedback"
+                     class="alert d-none mb-3"
+                     role="alert"></div>
+
+                <fieldset class="progressao-ano-modal__opcoes" id="progressao-opcoes">
+                    <legend class="visually-hidden">Escolhe o teu ano letivo</legend>
+
+                    {% if progressao.sugestao and progressao.sugestao.id %}
+                        <label class="progressao-option progressao-option--primary" data-kind="sugestao">
+                            <input type="radio"
+                                   name="progressao-opcao"
+                                   id="progressao-opt-sugestao"
+                                   value="{{ progressao.sugestao.id }}"
+                                   checked>
+                            <span class="progressao-option__main">
+                                <span class="progressao-option__title">Mudei para o {{ progressao.sugestao.nome }}</span>
+                                <span class="progressao-option__hint">É a evolução natural a partir do {{ progressao.ano_atual.nome|default('teu ano atual') }}.</span>
+                            </span>
+                            <span class="progressao-option__check" aria-hidden="true">
+                                <i class="fas fa-check"></i>
+                            </span>
+                        </label>
+                    {% endif %}
+
+                    {% if progressao.ano_atual and progressao.ano_atual.id %}
+                        <label class="progressao-option" data-kind="manter">
+                            <input type="radio"
+                                   name="progressao-opcao"
+                                   id="progressao-opt-manter"
+                                   value="{{ progressao.ano_atual.id }}"
+                                   {% if not (progressao.sugestao and progressao.sugestao.id) %}checked{% endif %}>
+                            <span class="progressao-option__main">
+                                <span class="progressao-option__title">Continuo no {{ progressao.ano_atual.nome }}</span>
+                                <span class="progressao-option__hint">Repeti o ano, fiquei retido, ou o currículo é o mesmo.</span>
+                            </span>
+                            <span class="progressao-option__check" aria-hidden="true">
+                                <i class="fas fa-check"></i>
+                            </span>
+                        </label>
+                    {% endif %}
+
+                    <label class="progressao-option" data-kind="outro">
+                        <input type="radio"
+                               name="progressao-opcao"
+                               id="progressao-opt-outro"
+                               value="">
+                        <span class="progressao-option__main">
+                            <span class="progressao-option__title">Estou noutro ano</span>
+                            <span class="progressao-option__hint">Escolhe o teu ano abaixo.</span>
+                            <span class="progressao-option__select-wrapper d-none">
+                                <select class="form-select progressao-option__select"
+                                        id="progressao-select-outro"
+                                        aria-label="Escolher outro ano letivo">
+                                    <option value="">A carregar anos letivos...</option>
+                                </select>
+                            </span>
+                        </span>
+                        <span class="progressao-option__check" aria-hidden="true">
+                            <i class="fas fa-check"></i>
+                        </span>
+                    </label>
+                </fieldset>
+
+                <div class="progressao-ano-modal__adaptado form-check mt-3">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="chk-curriculo-adaptado"
+                           {% if progressao.curriculo_adaptado %}checked{% endif %}>
+                    <label class="form-check-label" for="chk-curriculo-adaptado">
+                        Tenho currículo adaptado
+                    </label>
+                </div>
+
+                <p class="progressao-ano-modal__nota">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    Esta pergunta só aparece uma vez por ano letivo. Podes ajustar mais tarde em <strong>Definições</strong>.
+                </p>
+
+            </div>
+
+            <div class="modal-footer progressao-ano-modal__footer">
+                <button type="button"
+                        class="btn progressao-ano-modal__btn-adiar"
+                        id="btn-progressao-adiar">
+                    Lembrar amanhã
+                </button>
+                <button type="button"
+                        class="btn progressao-ano-modal__btn-confirmar"
+                        id="btn-progressao-confirmar">
+                    Confirmar <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>

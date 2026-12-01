@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Mini Passageiros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/404.css">
+    <link rel="stylesheet" href="/assets/css/dash-a11y.css">
+    <script src="/assets/js/mp-a11y-boot.js"></script>
+</head>
+<body class="page-404-root">
+    <div class="page-404">
+        <div class="panel-404">
+            <div class="logo-wrap">
+                <a href="/" aria-label="Mini Passageiros — início">
+                    <img src="/assets/img/logo.svg" alt="Mini Passageiros">
+                </a>
+            </div>
+
+            <div class="route-illus" aria-hidden="true">
+                <svg viewBox="0 0 240 72" xmlns="http://www.w3.org/2000/svg">
+                    <path class="route-line" d="M 12 36 L 100 36" />
+                    <circle class="route-break" cx="120" cy="36" r="10" />
+                    <path class="route-line" d="M 140 36 L 228 36" />
+                </svg>
+            </div>
+
+            <div class="code-404">
+                <span class="digit">4</span>
+                <span class="digit-zero" aria-hidden="true">0</span>
+                <span class="digit">4</span>
+            </div>
+
+            <h1 class="title-404">Esta paragem não existe no mapa</h1>
+            <p class="subtitle-404">
+                A página que procuras não foi encontrada. Volta ao ponto de partida e continua a explorar mobilidade e transportes de forma inteligente.
+            </p>
+
+            <div class="actions-404">
+                <a class="btn-home" href="/dash/home">
+                    <span>Ir para o painel</span>
+                    <span class="btn-arrow" aria-hidden="true">→</span>
+                </a>
+                <button type="button" class="btn-back" onclick="history.length > 1 ? history.back() : (location.href='/')">
+                    Voltar à página anterior
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+    "name": "mini-passageiros/api",
+    "description": "API para o sistema Mini Passageiros - Plataforma educacional",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "doctrine/dbal": "^3.6",
+        "ezyang/htmlpurifier": "4.17",
+        "firebase/php-jwt": "^6.8",
+        "monolog/monolog": "^3.4",
+        "phpmailer/phpmailer": "^7.0",
+        "ramsey/uuid": "^4.7",
+        "respect/validation": "^2.2",
+        "slim/http": "^1.3",
+        "slim/psr7": "^1.6",
+        "slim/slim": "^4.12",
+        "twig/twig": "^3.21",
+        "vlucas/phpdotenv": "^5.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.4",
+        "squizlabs/php_codesniffer": "^3.7"
+    },
+    "autoload": {
+        "psr-4": {
+            "MiniPassageiros\\Api\\": "src/"
+        },
+        "files": [
+            "../src/Helpers/NotificacaoHelper.php",
+            "../src/Helpers/PreferenciasUsuarioHelper.php",
+            "../src/Helpers/DisciplinasHelper.php",
+            "../src/Helpers/ProgressaoAnoHelper.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MiniPassageiros\\Api\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "cs-check": "phpcs --standard=PSR12 src/",
+        "cs-fix": "phpcbf --standard=PSR12 src/"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

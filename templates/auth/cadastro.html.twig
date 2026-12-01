@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Conta - Mini Passageiros</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/login.css">
+    <link rel="stylesheet" href="/assets/css/cadastro.css">
+    <!-- Font Awesome para ícones (opcional, usando SVG inline para máxima fidelidade) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% include '_mp_ca_dialog_assets.html.twig' %}
+</head>
+<body>
+    <a href="/" class="back-button" aria-label="Voltar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 16 18" fill="none">
+            <g clip-path="url(#clip0_282_4245)">
+                <path d="M0.330566 8.20566C-0.108887 8.64512 -0.108887 9.35879 0.330566 9.79824L5.95557 15.4232C6.39502 15.8627 7.10869 15.8627 7.54814 15.4232C7.9876 14.9838 7.9876 14.2701 7.54814 13.8307L3.83916 10.1252H14.6251C15.2474 10.1252 15.7501 9.62246 15.7501 9.0002C15.7501 8.37793 15.2474 7.8752 14.6251 7.8752H3.84268L7.54463 4.16973C7.98408 3.73027 7.98408 3.0166 7.54463 2.57715C7.10518 2.1377 6.3915 2.1377 5.95205 2.57715L0.327051 8.20215L0.330566 8.20566Z" fill="black"/>
+            </g>
+            <defs>
+                <clipPath id="clip0_282_4245">
+                    <path d="M0 0H15.75V18H0V0Z" fill="white"/>
+                </clipPath>
+            </defs>
+        </svg>
+    </a>
+    <div class="container">
+        <!-- Logo -->
+        <div class="logo">
+            <img src="/assets/img/logo.svg" alt="Mini Passageiros" class="logo-img" style="width: 240px;">
+        </div>
+
+        <!-- Cadastro Card -->
+        <div class="login-card">
+            
+            <!-- Role Switcher -->
+            <div class="role-switch-container">
+                <button type="button" class="role-btn active" onclick="selectRole('tutor')">
+                    <span class="role-btn-icon role-btn-icon--tutor" aria-hidden="true"></span>
+                    Tutor
+                </button>
+                <button type="button" class="role-btn" onclick="selectRole('professor')">
+                    <span class="role-btn-icon role-btn-icon--prof" aria-hidden="true"></span>
+                    Professor
+                </button>
+            </div>
+
+            <form class="login-form" id="signupForm" data-role="tutor">
+                <!-- Nome Completo -->
+                <div class="input-group">
+                    <label for="fullname">Nome Completo</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="text" 
+                            id="fullname" 
+                            name="fullname" 
+                            placeholder="Introduza o seu nome completo"
+                            class="form-input"
+                            style="padding-left: 15px;" 
+                        >
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="input-group">
+                    <label for="email">E-mail</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            placeholder="Introduza o seu e-mail"
+                            class="form-input"
+                            style="padding-left: 15px;"
+                        >
+                    </div>
+                </div>
+
+                <!-- Senha -->
+                <div class="input-group">
+                    <label for="password">Palavra-passe</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            placeholder="Introduza a sua palavra-passe"
+                            class="form-input"
+                            style="padding-left: 15px;"
+                        >
+                        <div class="input-icon eye-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="16" viewBox="0 0 18 14" fill="#6B7280">
+                                <path d="M8.99922 0C6.47422 0 4.45234 1.15 2.98047 2.51875C1.51797 3.875 0.539844 5.5 0.0773437 6.61562C-0.0257813 6.8625 -0.0257813 7.1375 0.0773437 7.38437C0.539844 8.5 1.51797 10.125 2.98047 11.4812C4.45234 12.85 6.47422 14 8.99922 14C11.5242 14 13.5461 12.85 15.018 11.4812C16.4805 10.1219 17.4586 8.5 17.9242 7.38437C18.0273 7.1375 18.0273 6.8625 17.9242 6.61562C17.4586 5.5 16.4805 3.875 15.018 2.51875C13.5461 1.15 11.5242 0 8.99922 0ZM4.49922 7C4.49922 5.80653 4.97332 4.66193 5.81724 3.81802C6.66115 2.97411 7.80574 2.5 8.99922 2.5C10.1927 2.5 11.3373 2.97411 12.1812 3.81802C13.0251 4.66193 13.4992 5.80653 13.4992 7C13.4992 8.19347 13.0251 9.33807 12.1812 10.182C11.3373 11.0259 10.1927 11.5 8.99922 11.5C7.80574 11.5 6.66115 11.0259 5.81724 10.182C4.97332 9.33807 4.49922 8.19347 4.49922 7ZM8.99922 5C8.99922 6.10313 8.10234 7 6.99922 7C6.77734 7 6.56484 6.9625 6.36484 6.89687C6.19297 6.84062 5.99297 6.94688 5.99922 7.12813C6.00859 7.34375 6.03984 7.55937 6.09922 7.775C6.52734 9.375 8.17422 10.325 9.77422 9.89688C11.3742 9.46875 12.3242 7.82188 11.8961 6.22188C11.5492 4.925 10.4023 4.05312 9.12734 4C8.94609 3.99375 8.83984 4.19062 8.89609 4.36562C8.96172 4.56562 8.99922 4.77812 8.99922 5Z" fill="#6B7280"/>
+                              </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Confirmar Senha -->
+                <div class="input-group">
+                    <label for="confirm-password">Confirmar palavra-passe</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="password" 
+                            id="confirm-password" 
+                            name="confirm-password" 
+                            placeholder="Confirme a sua palavra-passe"
+                            class="form-input"
+                            style="padding-left: 15px;"
+                        >
+                        <div class="input-icon eye-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="14" viewBox="0 0 18 14" fill="none">
+                                <path d="M8.99922 0C6.47422 0 4.45234 1.15 2.98047 2.51875C1.51797 3.875 0.539844 5.5 0.0773437 6.61562C-0.0257813 6.8625 -0.0257813 7.1375 0.0773437 7.38437C0.539844 8.5 1.51797 10.125 2.98047 11.4812C4.45234 12.85 6.47422 14 8.99922 14C11.5242 14 13.5461 12.85 15.018 11.4812C16.4805 10.1219 17.4586 8.5 17.9242 7.38437C18.0273 7.1375 18.0273 6.8625 17.9242 6.61562C17.4586 5.5 16.4805 3.875 15.018 2.51875C13.5461 1.15 11.5242 0 8.99922 0ZM4.49922 7C4.49922 5.80653 4.97332 4.66193 5.81724 3.81802C6.66115 2.97411 7.80574 2.5 8.99922 2.5C10.1927 2.5 11.3373 2.97411 12.1812 3.81802C13.0251 4.66193 13.4992 5.80653 13.4992 7C13.4992 8.19347 13.0251 9.33807 12.1812 10.182C11.3373 11.0259 10.1927 11.5 8.99922 11.5C7.80574 11.5 6.66115 11.0259 5.81724 10.182C4.97332 9.33807 4.49922 8.19347 4.49922 7ZM8.99922 5C8.99922 6.10313 8.10234 7 6.99922 7C6.77734 7 6.56484 6.9625 6.36484 6.89687C6.19297 6.84062 5.99297 6.94688 5.99922 7.12813C6.00859 7.34375 6.03984 7.55937 6.09922 7.775C6.52734 9.375 8.17422 10.325 9.77422 9.89688C11.3742 9.46875 12.3242 7.82188 11.8961 6.22188C11.5492 4.925 10.4023 4.05312 9.12734 4C8.94609 3.99375 8.83984 4.19062 8.89609 4.36562C8.96172 4.56562 8.99922 4.77812 8.99922 5Z" fill="#6B7280"/>
+                              </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Termos -->
+                <div class="terms-wrapper">
+                    <input type="checkbox" id="terms" class="terms-checkbox">
+                    <label for="terms" class="terms-text">
+                        Eu concordo com os <a href="/termos" class="terms-link" target="_blank" rel="noopener">Termos de Uso</a> e <a href="/privacidade" class="terms-link" target="_blank" rel="noopener">Política de Privacidade</a>
+                    </label>
+                </div>
+
+                <!-- Botão Criar Conta -->
+                <button type="submit" class="btn-create">
+                    Criar Conta
+                    <i class="fas fa-arrow-right" style="font-size: 12px;"></i>
+                </button>
+            </form>
+
+            <!-- Footer Link -->
+            <div class="footer-login-text">
+                Já tem uma conta? <a href="/login?role=tutor" class="footer-login-link" id="cadastroLoginLink">Fazer Login</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function persistAuthRole(role) {
+            try {
+                sessionStorage.setItem('mp_auth_role', role);
+            } catch (e) {}
+        }
+
+        function readCadastroRole() {
+            try {
+                var params = new URLSearchParams(window.location.search);
+                var fromQuery = params.get('role');
+                if (fromQuery === 'tutor' || fromQuery === 'professor') {
+                    return fromQuery;
+                }
+                var stored = sessionStorage.getItem('mp_auth_role');
+                if (stored === 'tutor' || stored === 'professor') {
+                    return stored;
+                }
+            } catch (e) {}
+            return 'tutor';
+        }
+
+        function cleanCadastroUrl() {
+            try {
+                if (window.location.search) {
+                    window.history.replaceState({}, '', window.location.pathname);
+                }
+            } catch (e) {}
+        }
+
+        function selectRole(role) {
+            const buttons = document.querySelectorAll('.role-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            if (role === 'tutor') {
+                buttons[0].classList.add('active');
+            } else {
+                buttons[1].classList.add('active');
+            }
+
+            const form = document.getElementById('signupForm');
+            if (form) form.dataset.role = role;
+
+            persistAuthRole(role);
+
+            const loginLink = document.getElementById('cadastroLoginLink');
+            if (loginLink) {
+                loginLink.href = '/login?role=' + encodeURIComponent(role);
+            }
+        }
+
+        // Toggle password visibility no cadastro
+        document.addEventListener('DOMContentLoaded', function() {
+            selectRole(readCadastroRole());
+            cleanCadastroUrl();
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirm-password');
+            
+            if (passwordInput) {
+                const passwordWrapper = passwordInput.closest('.input-wrapper');
+                const passwordToggle = passwordWrapper ? passwordWrapper.querySelector('.eye-icon') : null;
+
+                // Toggle para senha
+                if (passwordToggle) {
+                    passwordToggle.addEventListener('click', function() {
+                        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                        passwordInput.setAttribute('type', type);
+                    });
+                }
+            }
+
+            if (confirmPasswordInput) {
+                const confirmPasswordWrapper = confirmPasswordInput.closest('.input-wrapper');
+                const confirmPasswordToggle = confirmPasswordWrapper ? confirmPasswordWrapper.querySelector('.eye-icon') : null;
+
+                // Toggle para confirmar senha
+                if (confirmPasswordToggle) {
+                    confirmPasswordToggle.addEventListener('click', function() {
+                        const type = confirmPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                        confirmPasswordInput.setAttribute('type', type);
+                    });
+                }
+            }
+        });
+    </script>
+    <script src="/assets/js/senha-strength.js?v=20260619"></script>
+    <script src="/assets/js/cadastro.js"></script>
+</body>
+</html>
